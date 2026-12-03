@@ -16,6 +16,7 @@ Scenario and data in every work are fictional unless the work itself states othe
 | 10 | [SocialReply](socialreply/) | Reusable social reply MVP: signed webhooks, durable outbox, review dashboard; local E2E verified | 2026-11-03 |
 | 11 | [srg](srg/) | Social reply gateway MVP: approved-answer-only replies, human handoff, per-platform capability honesty | 2026-11-03 |
 | 12 | [advisor-router](advisor-router/) | Model advisor that returns only a model name: rules first, default to strongest, sticky and upgrade-only; for anyone using several models | 2026-11-26 |
+| 13 | [incident-report](incident-report/) | Offline single-file generator of statutory incident-reporting drafts (phone script, FSC record form, memo) with the three deadline tracks computed locally | 2026-12-03 |
 
 Renumbered 2026-11-03 to resolve a numbering conflict: ledger-pipe was listed as #7, replybridge as #7, SocialReply as #9.
 
