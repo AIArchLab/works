@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f4ef">
+<title>金融業資安事件通報草稿產生器（參考範本）</title>
+<style>
+:root{
+  --bg:#f6f4ef; --paper:#fff; --ink:#16202b; --sub:#5c6673;
+  --line:#dcd8cf; --accent:#1f3a5f; --warn:#8f2f22; --ok:#2f6b4f;
+  --amber:#8a5a12; --chip:#eeeae1; --soft:#fdfcfa;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:16px; line-height:1.75; -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 18px 60px}
+header.top{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:22px}
+.kicker{font-size:11.5px;letter-spacing:.18em;color:var(--sub);text-transform:uppercase;margin:0 0 8px}
+h1{font-size:clamp(21px,3.2vw,30px);line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:-.01em}
+.lede{margin:0;color:var(--sub);font-size:14.5px;max-width:66ch}
+.badge{display:inline-block;margin-top:12px;padding:5px 11px;border-radius:999px;background:var(--chip);color:var(--sub);font-size:12px}
+
+.grid{display:grid;grid-template-columns:390px minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:960px){.grid{grid-template-columns:1fr}}
+
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px}
+.panel h2{font-size:15px;margin:0 0 4px;letter-spacing:.02em}
+.panel .hint{font-size:12.5px;color:var(--sub);margin:0 0 16px}
+
+.field{margin-bottom:14px}
+label.lbl{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+label.lbl .req{color:var(--warn);font-weight:700;margin-left:2px}
+label.lbl .opt{color:var(--sub);font-weight:400;margin-left:4px;font-size:12px}
+input[type=text],input[type=number],input[type=email],input[type=datetime-local],select,textarea{
+  width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:9px;
+  background:var(--soft);color:var(--ink);font-size:15px;font-family:inherit;line-height:1.5;min-height:44px;
+}
+textarea{min-height:78px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(31,58,95,.26);outline-offset:1px;border-color:var(--accent)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.radios{display:flex;flex-wrap:wrap;gap:14px;padding-top:2px}
+.radios label{display:flex;gap:7px;align-items:center;font-size:14px;cursor:pointer}
+.radios input{width:16px;height:16px;accent-color:var(--accent)}
+.checkline{display:flex;gap:9px;align-items:flex-start;font-size:14px;line-height:1.55;cursor:pointer;padding:4px 0}
+.checkline input{width:17px;height:17px;margin:3px 0 0;flex:0 0 auto;accent-color:var(--accent)}
+.def{font-size:12.5px;color:var(--sub);background:#f4f1ea;border-radius:8px;padding:9px 11px;margin-top:7px;line-height:1.65}
+.group-label{font-size:12px;letter-spacing:.06em;color:var(--sub);margin:22px 0 10px;padding-top:14px;border-top:1px dashed var(--line)}
+.group-label:first-of-type{margin-top:0;padding-top:0;border-top:0}
+
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+button{
+  font-family:inherit;font-size:14px;font-weight:600;padding:11px 17px;border-radius:9px;
+  border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;min-height:44px;
+}
+button.ghost{background:#fff;color:var(--accent)}
+button.sm{font-size:13px;padding:8px 13px;min-height:38px}
+button:active{transform:translateY(1px)}
+
+.alert{border:1px solid #d8b9b2;background:#fbf1ef;color:var(--warn);border-radius:10px;padding:11px 13px;font-size:13.5px;margin-bottom:14px}
+.alert ul{margin:7px 0 0;padding-left:19px}
+.alert li{margin:2px 0}
+
+/* 三線時限 */
+.lines{display:grid;gap:10px;margin-bottom:18px}
+@media (min-width:1180px){.lines{grid-template-columns:1fr 1fr}}
+.line{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:11px 13px;background:var(--soft)}
+.line.urgent{border-left-color:var(--warn);background:#fdf6f4}
+.line.off{border-left-color:#b9b3a6;opacity:.72}
+.line .ln{font-size:11.5px;letter-spacing:.1em;color:var(--sub);margin:0 0 3px}
+.line .lt{font-size:13.5px;font-weight:600;margin:0 0 4px;line-height:1.45}
+.line .lc{font-size:15px;font-weight:700;margin:0;color:var(--accent);font-variant-numeric:tabular-nums}
+.line.urgent .lc{color:var(--warn)}
+.line .lnote{font-size:12px;color:var(--sub);margin:5px 0 0;line-height:1.6}
+
+.out .empty{color:var(--sub);font-size:14px;padding:6px 0}
+.doc{border:1px solid var(--line);border-radius:11px;overflow:hidden;margin-bottom:20px;background:var(--soft)}
+.doc-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 13px;background:#f1eee7;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.doc-head strong{font-size:13px;letter-spacing:.02em}
+.doc-head .btns{display:flex;gap:7px}
+.doc pre{
+  margin:0;padding:15px 15px 18px;white-space:pre-wrap;word-break:break-word;
+  font-family:"Noto Sans Mono CJK TC",ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:13px;line-height:1.85;color:#1b2530;
+}
+.ph{background:#fdf1d8;border-radius:3px;padding:0 3px;color:#7a5518}
+.disclaimer{margin-top:30px;border:1px solid var(--line);border-radius:14px;background:#fff;padding:18px 20px}
+.disclaimer h3{margin:0 0 9px;font-size:13.5px;color:var(--warn);letter-spacing:.02em}
+.disclaimer p{margin:0 0 9px;font-size:13px;color:#3c4653;line-height:1.8}
+.disclaimer p:last-child{margin-bottom:0}
+.refs{margin-top:22px;border:1px solid var(--line);border-radius:14px;background:#fff;padding:18px 20px}
+.refs h3{margin:0 0 9px;font-size:13.5px;letter-spacing:.02em}
+.refs ol{margin:0;padding-left:20px;font-size:12.5px;color:#3c4653;line-height:1.85}
+.refs a{color:var(--accent);word-break:break-all}
+footer{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;font-size:12px;color:var(--sub)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;background:var(--ink);color:#fff;padding:10px 17px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <p class="kicker">AIArchLab · 參考範本 v1.0</p>
+  <h1>金融業資安事件通報草稿產生器</h1>
+  <p class="lede">輸入事件資料，一次算出三條通報線的截止時刻，並產出電話通報腳本、個資侵害事故通報與紀錄表、內部簽呈三份草稿。時限依金管會現行規定計算，實際適用仍須由貴單位法遵確認。</p>
+  <span class="badge">參考範本，非法律意見</span>
+</header>
+
+<div class="grid">
+
+  <section class="panel">
+    <h2>事件資料</h2>
+    <p class="hint">標 <span style="color:#8f2f22;font-weight:700">*</span> 為必填。未填齊會列出缺項，不會產出草稿。</p>
+
+    <div id="alert" class="alert" hidden></div>
+
+    <div class="group-label">基本</div>
+
+    <div class="field">
+      <label class="lbl" for="f_org">機關／公司名稱<span class="req">*</span></label>
+      <input type="text" id="f_org" placeholder="例：○○人壽保險股份有限公司">
+    </div>
+
+    <div class="two">
+      <div class="field">
+        <label class="lbl" for="f_found">事件發現時間<span class="req">*</span></label>
+        <input type="datetime-local" id="f_found">
+      </div>
+      <div class="field">
+        <label class="lbl" for="f_confirm">事件確認時間<span class="req">*</span></label>
+        <input type="datetime-local" id="f_confirm">
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="f_type">事件種類<span class="req">*</span></label>
+      <select id="f_type">
+        <option value="">請選擇</option>
+        <option>竊取</option>
+        <option>洩漏</option>
+        <option>竄改</option>
+        <option>毀損</option>
+        <option>滅失</option>
+        <option>駭客入侵</option>
+        <option>電腦病毒</option>
+        <option>其他</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="f_sys">受影響系統<span class="req">*</span></label>
+      <input type="text" id="f_sys" placeholder="例：電子保單下載系統">
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="f_count">估計受影響人數<span class="req">*</span></label>
+      <input type="number" id="f_count" min="0" step="1" placeholder="例：500">
+    </div>
+
+    <div class="group-label">個資筆數（未明可留空，產出時填「不明」）</div>
+
+    <div class="two">
+      <div class="field">
+        <label class="lbl" for="f_n_general">一般個資筆數</label>
+        <input type="number" id="f_n_general" min="0" step="1" placeholder="例：500">
+      </div>
+      <div class="field">
+        <label class="lbl" for="f_n_special">特種個資筆數</label>
+        <input type="number" id="f_n_special" min="0" step="1" placeholder="例：0">
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="lbl">涉及個資類型說明<span class="opt">選填</span></label>
+      <input type="text" id="f_data" placeholder="例：姓名、身分證字號、保單號碼">
+    </div>
+
+    <div class="group-label">判斷</div>
+
+    <div class="field">
+      <label class="lbl">是否造成客戶權益受損<span class="req">*</span></label>
+      <div class="radios" id="f_harm">
+        <label><input type="radio" name="harm" value="是">是</label>
+        <label><input type="radio" name="harm" value="否">否</label>
+        <label><input type="radio" name="harm" value="評估中">評估中</label>
+      </div>
+      <p class="def">此欄決定 A 線是否適用「確認後 30 分鐘內電話通報」。選「是」即適用；選「否」僅須儘速電話通報。</p>
+    </div>
+
+    <div class="field">
+      <label class="checkline"><input type="checkbox" id="f_major">
+        <span>本事件構成「重大個人資料事故」<span class="req" style="color:#8f2f22">*</span></span></label>
+      <p class="def">法定定義：個人資料遭竊取、竄改、毀損、滅失或洩漏，將危及非公務機關正常營運或大量當事人權益者。勾選後 B 線成立，須於發現後 72 小時內通報金管會，例假日計入。</p>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="f_status">目前應變狀態<span class="req">*</span></label>
+      <select id="f_status">
+        <option value="">請選擇</option>
+        <option>應變中，尚未控制</option>
+        <option>應變中，已初步控制</option>
+        <option>已控制，進行損害清查</option>
+        <option>已結案，進行檢討</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="f_summary">事件摘要<span class="req">*</span></label>
+      <textarea id="f_summary" placeholder="例：境外 IP 以撞庫方式取得保戶帳密登入電子保單下載系統，OTP 驗證遭繞過，逾 500 名保戶保單遭異常下載。"></textarea>
+    </div>
+
+    <div class="group-label">通報聯絡資訊（選填，帶入紀錄表）</div>
+
+    <div class="two">
+      <div class="field">
+        <label class="lbl" for="f_person">通報人</label>
+        <input type="text" id="f_person">
+      </div>
+      <div class="field">
+        <label class="lbl" for="f_title">職稱</label>
+        <input type="text" id="f_title">
+      </div>
+    </div>
+    <div class="two">
+      <div class="field">
+        <label class="lbl" for="f_tel">電話</label>
+        <input type="text" id="f_tel">
+      </div>
+      <div class="field">
+        <label class="lbl" for="f_mail">Email</label>
+        <input type="email" id="f_mail">
+      </div>
+    </div>
+    <div class="field">
+      <label class="lbl" for="f_addr">地址</label>
+      <input type="text" id="f_addr">
+    </div>
+
+    <div class="actions">
+      <button id="btnGen">產出草稿</button>
+      <button id="btnReset" class="ghost">清除</button>
+    </div>
+  </section>
+
+  <section class="panel out">
+    <h2>三條通報線與截止時刻</h2>
+    <p class="hint">各自獨立計算，互不代表已履行其他線。</p>
+    <div id="lines" class="lines">
+      <div class="line off"><p class="ln">A 線 · 重大偶發事件</p><p class="lt">尚未計算</p><p class="lc">—</p></div>
+      <div class="line off"><p class="ln">B 線 · 重大個資事故</p><p class="lt">尚未計算</p><p class="lc">—</p></div>
+    </div>
+    <p class="lnote" style="font-size:12px;color:#5c6673;margin:0 0 4px">另：保險業自律規範要求資安事件應儘速回報所屬公會，時限依公會「資訊安全事件通報應變作業實施原則」（未公開），本工具未計入該線。</p>
+
+    <h2 style="margin-top:22px">產出結果</h2>
+    <p class="hint">三份草稿可分別複製或下載為純文字。</p>
+    <div id="output"><p class="empty">尚未產出。填寫左側欄位後按「產出草稿」。</p></div>
+  </section>
+
+</div>
+
+<section class="disclaimer">
+  <h3>免責聲明</h3>
+  <p>本工具產出為參考範本，須依貴公司情況與主管機關最新要求調整，不保證通過審查，不構成法律意見，亦不取代律師、法遵或資安專業人員之判斷。</p>
+  <p>通報時限、通報窗口、格式與必要記載事項，應以主管機關最新公告及貴公司內部規定為準。使用者送出前須自行核對時限與內容正確性。</p>
+  <p>本工具於瀏覽器本機產生文字，不傳送、不儲存任何輸入資料。請勿於公開或共用裝置輸入真實個人資料。</p>
+</section>
+
+<section class="refs">
+  <h3>法規依據（查證日期 2026-12-03）</h3>
+  <ol>
+    <li>保險業通報重大偶發事件之範圍申報程序及其他應遵循事項（金管會保險局，115.02.23 修正）：<a href="https://law.fsc.gov.tw/LawContent.aspx?id=GL004241">law.fsc.gov.tw/LawContent.aspx?id=GL004241</a></li>
+    <li>金融監督管理委員會指定非公務機關個人資料檔案安全維護辦法第 6 條及其附件「個人資料侵害事故通報與紀錄表」：<a href="https://law.fsc.gov.tw/LawContent.aspx?id=GL000933">law.fsc.gov.tw/LawContent.aspx?id=GL000933</a></li>
+    <li>個人資料保護法第 12 條、個人資料保護法施行細則第 22 條：<a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=I0050021&flno=12">law.moj.gov.tw（§12）</a>、<a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=I0050022&flno=22">law.moj.gov.tw（細則 §22）</a></li>
+    <li>保險業辦理資訊安全防護自律規範：<a href="https://law.fsc.gov.tw/Download.ashx?FileID=19456&id=GL002955&type=LAW">law.fsc.gov.tw（GL002955）</a></li>
+  </ol>
+  <p style="font-size:12px;color:#5c6673;margin:10px 0 0;line-height:1.7">註：個人資料保護法第 12 條於 114.11.11 修正，增訂「符合一定通報範圍應通報主管機關」及授權訂定通報辦法，惟該次修正施行日期由行政院定之，截至查證日尚未生效。目前金融業 72 小時通報義務的依據為金管會上開辦法第 6 條，非個資法第 12 條。</p>
+</section>
+
+<footer>
+  <span>版本日期：2026-12-03（v1.0）</span>
+  <span>AIArchLab 與 Base44（LR）共同建置</span>
+</footer>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== 設定 ===================== */
+var CFG = {
+  version: "v1.0",
+  verified: "2026-12-03",
+  insuranceHotline: "0963-393-283",
+  minuteRule: 30,      // A 線：確認後 30 分鐘（權益受損時）
+  bizDays: 7,          // A 線：次日起 7 個營業日
+  hourRule: 72,        // B 線：發現後 72 小時，例假日計入
+  // 營業日定義：條文未定義，依金融實務排除週六、週日及政府行政機關放假日
+  holidays: [
+    "2026-01-01","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20",
+    "2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28",
+    "2026-10-09","2026-10-26","2026-12-25"
+  ]
+};
+var HOLNOTE = "條文未定義，依金融實務：營業日排除週六、週日及政府行政機關放假日。內建假日表涵蓋 2026 年，須每年依人事行政總處公告更新。";
+
+/* ===================== 時間工具 ===================== */
+function pad(n){ return n < 10 ? "0" + n : "" + n; }
+var WK = ["日","一","二","三","四","五","六"];
+function fmt(d){
+  return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()) +
+    " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + "（週" + WK[d.getDay()] + "）";
+}
+function fmtShort(d){
+  return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+}
+function addMin(d, m){ return new Date(d.getTime() + m*60000); }
+function addHour(d, h){ return new Date(d.getTime() + h*3600000); }
+function isHoliday(d){
+  var k = d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+  return CFG.holidays.indexOf(k) >= 0;
+}
+function addBizDays(from, n){
+  var d = new Date(from.getTime());
+  d.setHours(23,59,0,0);
+  d.setDate(d.getDate() + 1);           // 次日起
+  var c = 0, skipped = [];
+  while (true){
+    var w = d.getDay();
+    var weekend = (w === 0 || w === 6);
+    if (isHoliday(d) && !weekend) skipped.push(fmtShort(d));
+    if (!weekend && !isHoliday(d)){ c++; if (c === n) break; }
+    d.setDate(d.getDate() + 1);
+  }
+  return { date: d, skipped: skipped };
+}
+
+/* ===================== 讀值與驗證 ===================== */
+function val(id){ var e = document.getElementById(id); return e ? e.value.trim() : ""; }
+function collect(){
+  var h = document.querySelector("#f_harm input:checked");
+  return {
+    org: val("f_org"),
+    found: val("f_found") ? new Date(val("f_found")) : null,
+    confirm: val("f_confirm") ? new Date(val("f_confirm")) : null,
+    type: val("f_type"),
+    sys: val("f_sys"),
+    count: val("f_count"),
+    nGeneral: val("f_n_general"),
+    nSpecial: val("f_n_special"),
+    data: val("f_data"),
+    harm: h ? h.value : "",
+    major: document.getElementById("f_major").checked,
+    status: val("f_status"),
+    summary: val("f_summary"),
+    person: val("f_person"),
+    title: val("f_title"),
+    tel: val("f_tel"),
+    mail: val("f_mail"),
+    addr: val("f_addr")
+  };
+}
+function validate(v){
+  var miss = [];
+  if (!v.org) miss.push("機關／公司名稱");
+  if (!v.found || isNaN(v.found.getTime())) miss.push("事件發現時間");
+  if (!v.confirm || isNaN(v.confirm.getTime())) miss.push("事件確認時間");
+  if (v.found && v.confirm && !isNaN(v.found.getTime()) && !isNaN(v.confirm.getTime()) && v.confirm < v.found)
+    miss.push("事件確認時間（早於發現時間，請確認）");
+  if (!v.type) miss.push("事件種類");
+  if (!v.sys) miss.push("受影響系統");
+  if (!v.count) miss.push("估計受影響人數");
+  else if (!(Number(v.count) >= 0)) miss.push("估計受影響人數（須為數字）");
+  if (!v.harm) miss.push("是否造成客戶權益受損");
+  if (!v.status) miss.push("目前應變狀態");
+  if (!v.summary) miss.push("事件摘要");
+  return miss;
+}
+
+/* ===================== 三線計算 ===================== */
+function computeLines(v){
+  var L = {};
+
+  // A1 電話通報
+  var a1 = { name: "A 線 · 重大偶發事件電話通報（保險局）", urgent: false, off: false };
+  a1.text = "通報對象：金管會保險局 " + CFG.insuranceHotline;
+  if (v.harm === "是"){
+    a1.cutoff = fmt(addMin(v.confirm, CFG.minuteRule));
+    a1.note = "客戶權益受損，須於確認後 " + CFG.minuteRule + " 分鐘內電話通報（自確認時間 " + fmt(v.confirm) + " 起算）。";
+    a1.urgent = true;
+  } else if (v.harm === "評估中"){
+    a1.cutoff = fmt(addMin(v.confirm, CFG.minuteRule));
+    a1.note = "權益受損尚在評估。以確認後 " + CFG.minuteRule + " 分鐘作為保守截止；若後續確認為「是」，須依實際確認時點重算。";
+    a1.urgent = true;
+  } else {
+    a1.cutoff = "儘速（無明訂分鐘數）";
+    a1.note = "未造成客戶權益受損，法規要求「儘速」電話通報，未訂分鐘數。";
+  }
+  L.a1 = a1;
+
+  // A2 函報
+  var a2 = { name: "A 線 · 函報詳細資料" };
+  var bd = addBizDays(v.found, CFG.bizDays);
+  a2.text = "自事件發生次日起 " + CFG.bizDays + " 個營業日內函報";
+  a2.cutoff = fmt(bd.date);
+  a2.note = HOLNOTE + (bd.skipped.length ? "本次計算另排除放假日：" + bd.skipped.join("、") + "。" : "本次計算期間未遇放假日。");
+  L.a2 = a2;
+
+  // B 72 小時
+  var b = { name: "B 線 · 重大個資事故通報（金管會）" };
+  if (v.major){
+    b.text = "依第 6 條附件格式，於發現後 " + CFG.hourRule + " 小時內通報";
+    b.cutoff = fmt(addHour(v.found, CFG.hourRule));
+    b.note = "自發現時間 " + fmt(v.found) + " 起算，例假日均納入計算。";
+    b.urgent = true;
+  } else {
+    b.text = "未勾選重大個資事故，B 線不成立";
+    b.cutoff = "不適用";
+    b.note = "若後續認定為重大事故，時限自發現時間起算，須回頭補算。";
+    b.off = true;
+  }
+  L.b = b;
+
+  // C 即時
+  L.c = {
+    name: "C 線 · 個資法第 12 條通知當事人",
+    text: "即時以言詞、書面、電話、簡訊、電子郵件等方式通知",
+    cutoff: "即時",
+    note: "細則第 22 條明定「即時」，內容須含侵害事實與已採取之因應措施；金融業另須含諮詢服務專線（辦法第 6 條）。無分鐘數，屬即時。"
+  };
+
+  return L;
+}
+
+/* ===================== 對照官方欄位 ===================== */
+function officialKind(t){
+  // 紀錄表 6 個勾選項
+  if (["竊取","洩漏","竄改","毀損","滅失"].indexOf(t) >= 0) return t;
+  return "其他侵害事故";
+}
+function incidentCategory(t, harm){
+  // 重大偶發事件案件類別
+  if (t === "駭客入侵") return "電腦駭客事件";
+  if (t === "電腦病毒") return "電腦病毒事件";
+  if (harm === "是") return "資通安全事件且造成客戶權益受損";
+  return "資通安全事件";
+}
+function box(on){ return on ? "■" : "□"; }
+function orPh(s, label){ return s ? s : "〔" + label + "〕"; }
+
+/* ===================== 三份草稿 ===================== */
+function draftScript(v, L){
+  var L1 = [];
+  L1.push("重大偶發事件電話通報腳本（草稿）");
+  L1.push("依「保險業通報重大偶發事件之範圍申報程序及其他應遵循事項」第 3 點");
+  L1.push("==================================================");
+  L1.push("");
+  L1.push("【A 線判定】");
+  L1.push("案件類別：" + incidentCategory(v.type, v.harm));
+  L1.push("客戶權益受損：" + v.harm);
+  L1.push("通報時限：" + L.a1.cutoff);
+  L1.push(L.a1.note);
+  L1.push("");
+  L1.push("通報對象：金融監督管理委員會保險局");
+  L1.push("通報專線：" + CFG.insuranceHotline);
+  L1.push("通報人（須為負責人或其授權人）：" + orPh(v.person, "請填入") + "　職稱：" + orPh(v.title, "請填入"));
+  L1.push("撥出時間：" + "〔撥出時填寫〕");
+  L1.push("受理人姓名／分機：" + "〔通話時填寫〕");
+  L1.push("");
+  L1.push("【通報內容：人、事、時、地、物及估計影響與金額】");
+  L1.push("");
+  L1.push("一、人");
+  L1.push("　通報人：" + orPh(v.person, "請填入") + "，職稱：" + orPh(v.title, "請填入") + "，代表" + v.org + "。");
+  L1.push("　聯繫電話：" + orPh(v.tel, "請填入") + "　Email：" + orPh(v.mail, "請填入"));
+  L1.push("");
+  L1.push("二、事");
+  L1.push("　" + v.org + "於 " + fmt(v.found) + " 發現「" + v.sys + "」發生" + v.type + "事件。");
+  L1.push("　事件摘要：" + v.summary);
+  L1.push("　目前應變狀態：" + v.status + "。");
+  L1.push("");
+  L1.push("三、時");
+  L1.push("　發現時間：" + fmt(v.found));
+  L1.push("　確認時間：" + fmt(v.confirm));
+  L1.push("　本次通報時間：" + "〔撥出時填寫〕");
+  L1.push("");
+  L1.push("四、地");
+  L1.push("　受影響系統：" + v.sys + "（" + v.org + "）。");
+  L1.push("　系統所在位置／機房：" + "〔請填入〕");
+  L1.push("");
+  L1.push("五、物");
+  L1.push("　涉及個人資料：一般個資 " + (v.nGeneral || "不明") + " 筆、特種個資 " + (v.nSpecial || "不明") + " 筆。");
+  L1.push("　資料類型：" + orPh(v.data, "請填入"));
+  L1.push("　受影響人數：約 " + Number(v.count).toLocaleString("en-US") + " 人。");
+  L1.push("");
+  L1.push("六、估計影響與金額");
+  L1.push("　營運影響：" + "〔請填入〕");
+  L1.push("　客戶權益影響：" + v.harm + "（說明：" + "〔請填入〕" + "）");
+  L1.push("　估計損失金額：" + "〔請填入〕");
+  L1.push("");
+  L1.push("七、已採取措施");
+  L1.push("　〔請條列，例：阻擋異常來源 IP、強制重設受影響帳號密碼、暫停受影響功能、日誌保全〕");
+  L1.push("");
+  L1.push("八、後續作為");
+  L1.push("　將於事件發生次日起 " + CFG.bizDays + " 個營業日內函報詳細資料，截止日 " + L.a2.cutoff + "。");
+  L1.push("　（營業日認定：" + HOLNOTE + "）");
+  L1.push("");
+  L1.push("※ 本產出為參考範本，須依貴公司情況與主管機關最新要求調整，不保證通過審查，不構成法律意見。");
+  L1.push("※ 法規依據：來源一（GL004241）、來源四（GL002955）；查證日期 " + CFG.verified + "。");
+  return L1.join("\n");
+}
+
+function draftRecord(v, L){
+  var kind = officialKind(v.type);
+  var L2 = [];
+  L2.push("個人資料侵害事故通報與紀錄表（草稿）");
+  L2.push("依「金融監督管理委員會指定非公務機關個人資料檔案安全維護辦法」第 6 條附件格式");
+  L2.push("==================================================");
+  L2.push("");
+  L2.push("非公務機關名稱：" + v.org);
+  L2.push("通報時間：" + "　　年　　月　　日　　時　　分");
+  L2.push("通報人：" + orPh(v.person, "請填入") + "　　簽名（蓋章）：＿＿＿＿＿＿");
+  L2.push("職稱：" + orPh(v.title, "請填入"));
+  L2.push("通報機關：金融監督管理委員會");
+  L2.push("電話：" + orPh(v.tel, "請填入"));
+  L2.push("Email：" + orPh(v.mail, "請填入"));
+  L2.push("地址：" + orPh(v.addr, "請填入"));
+  L2.push("");
+  L2.push("事件發生時間：" + fmt(v.found));
+  L2.push("");
+  L2.push("事件發生種類：" +
+    box(kind === "竊取") + "竊取　" + box(kind === "洩漏") + "洩漏　" +
+    box(kind === "竄改") + "竄改　" + box(kind === "毀損") + "毀損　" +
+    box(kind === "滅失") + "滅失　" + box(kind === "其他侵害事故") + "其他侵害事故");
+  if (kind !== v.type) L2.push("（工具對照：輸入「" + v.type + "」對應官方欄位「其他侵害事故」，請於摘要敘明）");
+  L2.push("");
+  L2.push("個資侵害之總筆數（大約）：" + box(!!v.nGeneral) + "一般個資 " + (v.nGeneral || "不明") + " 筆　" +
+    box(!!v.nSpecial) + "特種個資 " + (v.nSpecial || "不明") + " 筆");
+  L2.push("");
+  L2.push("發生原因及事件摘要：");
+  L2.push("　" + v.summary);
+  L2.push("　受影響系統：" + v.sys + "；估計受影響人數約 " + Number(v.count).toLocaleString("en-US") + " 人。");
+  L2.push("　涉及個資類型：" + orPh(v.data, "請填入或填不明"));
+  L2.push("");
+  L2.push("損害狀況：");
+  L2.push("　〔請填列；未明得先填「不明」〕");
+  L2.push("");
+  L2.push("個資外洩可能結果：");
+  L2.push("　〔請填列；未明得先填「不明」〕");
+  L2.push("");
+  L2.push("擬採取之因應措施：");
+  L2.push("　一、控制當事人損害之方式：〔請填列〕");
+  L2.push("　二、查明事故後通知當事人之方式：〔請填列〕");
+  L2.push("　三、通知內容：事故事實、所為因應措施、諮詢服務專線。");
+  L2.push("　四、目前應變狀態：" + v.status + "。");
+  L2.push("");
+  L2.push("擬採通知當事人之時間及方式：");
+  L2.push("　時間：即時（知悉後即通知，個資法第 12 條）。");
+  L2.push("　方式：〔請填列，例：簡訊、電子郵件、書面、官網公告〕");
+  L2.push("");
+  if (v.major){
+    L2.push("是否於發現個資外洩後 72 小時通報本會：" + box(true) + "是　" + box(false) + "否，理由：＿＿＿＿");
+    L2.push("　預計通報截止：" + L.b.cutoff + "（自發現時間起算，例假日計入）");
+  } else {
+    L2.push("是否於發現個資外洩後 72 小時通報本會：" + box(false) + "是　" + box(true) + "否，理由：〔本事件未經認定為重大個人資料事故，請敘明認定理由〕");
+  }
+  L2.push("");
+  L2.push("註 1：各欄位資訊若尚未明確，得先填寫「不明」，並俟明確後再通報更新補充。");
+  L2.push("註 2：上開 72 小時通報本會，例假日均納入時效計算。");
+  L2.push("");
+  L2.push("※ 本產出為參考範本，須依貴公司情況與主管機關最新要求調整，不保證通過審查，不構成法律意見。");
+  L2.push("※ 法規依據：來源二（GL000933 第 6 條及附件）；查證日期 " + CFG.verified + "。");
+  return L2.join("\n");
+}
+
+function draftMemo(v, L){
+  var L3 = [];
+  L3.push("簽　呈（草稿）");
+  L3.push("==================================================");
+  L3.push("");
+  L3.push("主旨：關於「" + v.sys + "」" + v.type + "事件之處理與通報情形，簽請核示。");
+  L3.push("");
+  L3.push("說明：");
+  L3.push("");
+  L3.push("一、事件經過");
+  L3.push("　" + v.org + "於 " + fmt(v.found) + " 發現「" + v.sys + "」發生" + v.type + "事件，於 " + fmt(v.confirm) + " 確認。");
+  L3.push("　" + v.summary);
+  L3.push("　目前應變狀態：" + v.status + "。");
+  L3.push("");
+  L3.push("二、影響評估");
+  L3.push("　（一）受影響人數：約 " + Number(v.count).toLocaleString("en-US") + " 人。");
+  L3.push("　（二）受影響個資：一般個資 " + (v.nGeneral || "不明") + " 筆、特種個資 " + (v.nSpecial || "不明") + " 筆；類型 " + orPh(v.data, "請填入") + "。");
+  L3.push("　（三）客戶權益受損：" + v.harm + "。");
+  L3.push("　（四）營運影響：〔請填列〕");
+  L3.push("　（五）法遵影響：本事件同時觸發重大偶發事件通報、重大個資事故通報與個資法當事人通知三條義務線，須分別完成。");
+  L3.push("　（六）財務與商譽影響：〔請填列〕");
+  L3.push("");
+  L3.push("三、應變措施");
+  L3.push("　（一）已採取：〔請條列〕");
+  L3.push("　（二）通報情形：A 線電話通報" + (v.harm === "是" ? "已／未於 30 分鐘內完成" : "儘速辦理") + "；B 線" + (v.major ? "須於期限內通報金管會" : "未成立") + "；C 線當事人通知即時辦理。");
+  L3.push("　（三）紀錄保存：通報與通知紀錄應留存，個資相關軌跡資料至少保存五年。");
+  L3.push("");
+  L3.push("四、後續時程");
+  L3.push("　（一）A 線電話通報（保險局 " + CFG.insuranceHotline + "）：" + L.a1.cutoff);
+  L3.push("　（二）A 線函報詳細資料：" + L.a2.cutoff + "（次日起 " + CFG.bizDays + " 個營業日；" + HOLNOTE + "）");
+  L3.push("　（三）B 線重大個資事故通報（金管會）：" + L.b.cutoff + (v.major ? "（發現後 72 小時，例假日計入）" : "（本件未成立）"));
+  L3.push("　（四）C 線通知當事人：即時，並保存通知紀錄。");
+  L3.push("　（五）根因分析與矯正預防措施：〔請填列日期〕，重大個資事故之矯正預防措施須經公正獨立且具公認認證資格之專家整體診斷及檢視。");
+  L3.push("　（六）通報所屬公會：依保險業資安自律規範應儘速回報，時限依公會「資訊安全事件通報應變作業實施原則」，該原則未公開，須向公會確認。");
+  L3.push("　（七）檢討報告提報：〔請填列日期〕");
+  L3.push("");
+  L3.push("擬辦：陳請　核示。");
+  L3.push("");
+  L3.push("※ 本產出為參考範本，須依貴公司情況與主管機關最新要求調整，不保證通過審查，不構成法律意見。");
+  L3.push("※ 法規依據：來源一至四；查證日期 " + CFG.verified + "。");
+  return L3.join("\n");
+}
+
+/* ===================== 畫面 ===================== */
+var OUT = { script:"", record:"", memo:"" };
+
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function markPh(txt){
+  return esc(txt).replace(/〔[^〕]*〕/g, function(m){ return '<span class="ph">' + m + '</span>'; });
+}
+function renderLine(l){
+  var cls = "line" + (l.urgent ? " urgent" : "") + (l.off ? " off" : "");
+  return '<div class="' + cls + '">' +
+    '<p class="ln">' + esc(l.name) + '</p>' +
+    '<p class="lt">' + esc(l.text || "") + '</p>' +
+    '<p class="lc">' + esc(l.cutoff) + '</p>' +
+    (l.note ? '<p class="lnote">' + esc(l.note) + '</p>' : '') +
+    '</div>';
+}
+function renderDoc(key, title, body){
+  return '<div class="doc"><div class="doc-head"><strong>' + title + '</strong>' +
+    '<span class="btns">' +
+      '<button class="ghost sm" data-act="copy" data-t="' + key + '">複製</button>' +
+      '<button class="ghost sm" data-act="dl" data-t="' + key + '">下載</button>' +
+    '</span></div><pre>' + markPh(body) + '</pre></div>';
+}
+
+function generate(){
+  var v = collect();
+  var miss = validate(v);
+  var alertBox = document.getElementById("alert");
+  var outBox = document.getElementById("output");
+
+  if (miss.length){
+    alertBox.hidden = false;
+    alertBox.innerHTML = "尚缺必填欄位，未產出草稿：<ul>" +
+      miss.map(function(m){ return "<li>" + esc(m) + "</li>"; }).join("") + "</ul>";
+    outBox.innerHTML = '<p class="empty">尚未產出。請補齊左側必填欄位。</p>';
+    document.getElementById("lines").innerHTML =
+      '<div class="line off"><p class="ln">A 線 · 重大偶發事件</p><p class="lt">資料未齊</p><p class="lc">—</p></div>' +
+      '<div class="line off"><p class="ln">B 線 · 重大個資事故</p><p class="lt">資料未齊</p><p class="lc">—</p></div>';
+    OUT = { script:"", record:"", memo:"" };
+    return;
+  }
+  alertBox.hidden = true;
+
+  var L = computeLines(v);
+  document.getElementById("lines").innerHTML = renderLine(L.a1) + renderLine(L.a2) + renderLine(L.b) + renderLine(L.c);
+
+  OUT.script = draftScript(v, L);
+  OUT.record = draftRecord(v, L);
+  OUT.memo = draftMemo(v, L);
+
+  outBox.innerHTML =
+    renderDoc("script", "1. 電話通報腳本", OUT.script) +
+    renderDoc("record", "2. 個資侵害事故通報與紀錄表", OUT.record) +
+    renderDoc("memo", "3. 內部簽呈", OUT.memo);
+}
+
+function toast(m){
+  var t = document.getElementById("toast");
+  t.textContent = m; t.classList.add("on");
+  setTimeout(function(){ t.classList.remove("on"); }, 1700);
+}
+function copyText(text){
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ toast("已複製全文"); })
+      .catch(function(){ fallbackCopy(text); });
+  } else fallbackCopy(text);
+}
+function fallbackCopy(text){
+  var ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.top = "-1000px";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); toast("已複製全文"); }
+  catch(e){ toast("複製失敗，請手動選取"); }
+  document.body.removeChild(ta);
+}
+function download(text, name){
+  var blob = new Blob([text], {type:"text/plain;charset=utf-8"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); document.body.removeChild(a); }, 400);
+  toast("已下載 " + name);
+}
+
+document.getElementById("btnGen").addEventListener("click", generate);
+document.getElementById("btnReset").addEventListener("click", function(){
+  ["f_org","f_found","f_confirm","f_type","f_sys","f_count","f_n_general","f_n_special",
+   "f_data","f_status","f_summary","f_person","f_title","f_tel","f_mail","f_addr"].forEach(function(id){
+    var e = document.getElementById(id); if (e) e.value = "";
+  });
+  document.getElementById("f_major").checked = false;
+  document.querySelectorAll("#f_harm input").forEach(function(r){ r.checked = false; });
+  document.getElementById("alert").hidden = true;
+  document.getElementById("output").innerHTML = '<p class="empty">尚未產出。填寫左側欄位後按「產出草稿」。</p>';
+  document.getElementById("lines").innerHTML =
+    '<div class="line off"><p class="ln">A 線 · 重大偶發事件</p><p class="lt">尚未計算</p><p class="lc">—</p></div>' +
+    '<div class="line off"><p class="ln">B 線 · 重大個資事故</p><p class="lt">尚未計算</p><p class="lc">—</p></div>';
+  OUT = { script:"", record:"", memo:"" };
+});
+document.getElementById("output").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-act]");
+  if (!b) return;
+  var key = b.getAttribute("data-t");
+  var text = OUT[key];
+  if (!text) return;
+  var names = { script:"電話通報腳本.txt", record:"個資侵害事故通報與紀錄表.txt", memo:"內部簽呈.txt" };
+  if (b.getAttribute("data-act") === "copy") copyText(text);
+  else download(text, names[key]);
+});
+</script>
+</body>
+</html>
