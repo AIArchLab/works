@@ -13,7 +13,7 @@ Turning a hard regulatory reporting obligation into a deterministic local tool: 
 Open `index.html` in any modern browser. No install, no server, no network: the file makes no external requests and stores no data. Fill the form, press 產出草稿, then copy or download the three drafts.
 
 ## Contents
-- `index.html` — the tool (Traditional Chinese UI and output; the statutory drafts it produces are Chinese by law and practice)
+- `index.html` — the tool (bilingual UI, Traditional Chinese / English, auto-picked by browser locale with a manual toggle; the statutory drafts it produces are Chinese by law and practice)
 - `tests/acceptance-cases.md` — acceptance checks with expected values, including a holiday-spanning deadline case
 - `manifest.json` — work metadata
 
