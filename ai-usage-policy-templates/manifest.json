@@ -3,7 +3,7 @@
   "slug": "ai-usage-policy-templates",
   "title": "ai-usage-policy-templates: a single reference handbook (zh-Hant) for a Taiwan financial institution's AI use policy and internal controls",
   "published": "2026-12-04",
-  "status": "sample",
+  "status": "unpublished",
   "tags": [
     "ai-governance",
     "financial-industry",
@@ -20,5 +20,6 @@
     "no_private_strategy_layer": true,
     "principal_referred_only_as_founder": true,
     "all_claims_sourced_or_marked_source_missing": true
-  }
+  },
+  "unpublished_at": "2026-12-04"
 }
