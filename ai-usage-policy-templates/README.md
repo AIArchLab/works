@@ -1,9 +1,9 @@
 # ai-usage-policy-templates
 
-A single handbook (Traditional Chinese, about 38 pages) of reference templates for a Taiwan financial institution's internal AI use policy and internal controls, laid out against the structure of the FSC "Guidelines for the Use of AI in the Financial Industry" (2024), and tied to the AI Basic Act and the MODA AI risk classification framework.
+A single handbook (Traditional Chinese, about 39 pages) of reference templates for a Taiwan financial institution's internal AI use policy and internal controls, laid out against the structure of the FSC "Guidelines for the Use of AI in the Financial Industry" (2024), and tied to the AI Basic Act and the MODA AI risk classification framework.
 
 **Status:** Sample
-**Evidence state:** each clause carries its legal or official source; sources were checked against primary documents on 2026-12-03 (links inside the files and on the landing page). Items that could not be confirmed are marked 【待確認】 inside the templates. See Unconfirmed below.
+**Evidence state:** each clause carries its legal or official source; sources were checked against primary documents on 2026-12-04 (links inside the files and on the landing page). Items that could not be confirmed are marked 【待確認】 inside the templates. See Unconfirmed below.
 **Scenario and data:** fictional placeholders (○○, 王○○). Any resemblance to real organizations is coincidental.
 
 ## What it shows
@@ -24,7 +24,7 @@ Passages copied verbatim are limited to text of the AI Basic Act (and its legisl
 ## Limits
 Reference templates only. Not issued, reviewed, endorsed or approved by the FSC or any other authority. Not legal advice, and no guarantee of passing any regulatory review, audit or certification. The FSC guidelines are administrative guidance and not binding. Users must adapt the templates to their own business and verify them against the regulators' latest announcements.
 
-## Unconfirmed (as of 2026-12-03)
+## Unconfirmed (as of 2026-12-04)
 1. Some fields inside the templates are marked 【待確認】 and need the adopting institution's own confirmation (for example the applicable personal-data security regulation and the Cyber Security Management Act coverage).
 2. The templates were not reviewed by a lawyer.
 3. The latest version and formal name of the generative-AI reference guideline cited in the policy template needs a recheck before adoption.
