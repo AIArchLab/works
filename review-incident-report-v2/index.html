@@ -322,7 +322,7 @@ var CFG = {
   bankHotline: "02-89691294",
   cbcHotline: "02-23571433",
   version: "v1.1",
-  verified: "2026-12-03",
+  verified: "2026-12-05",
   insuranceHotline: "0963-393-283",
   minuteRule: 30,
   bizDays: 7,
@@ -454,7 +454,7 @@ zh: {
   disc1: "本工具產出為參考範本草稿，非正式送審文件，須由貴單位法遵人員補齊並檢核後方可使用，不保證通過審查，不構成法律意見，亦不取代律師、法遵或資安專業人員之判斷。",
   disc2: "通報時限、通報窗口、格式與必要記載事項，應以主管機關最新公告及貴公司內部規定為準。使用者送出前須自行核對時限與內容正確性。 日期時間依裝置本機時區解讀，建議使用臺北時間（UTC+8）。",
   disc3: "本工具於瀏覽器本機產生文字，不傳送、不儲存任何輸入資料。請勿於公開或共用裝置輸入真實個人資料。",
-  refH: "法規依據（查證日期 2026-12-03）",
+  refH: "法規依據（查證日期 2026-12-05）",
   refNote: "註：個人資料保護法第 12 條於 114.11.11 修正，增訂「符合一定通報範圍應通報主管機關」及授權訂定通報辦法，惟該次修正施行日期由行政院定之，截至查證日尚未生效。目前金融業 72 小時通報義務的依據為金管會上開辦法第 6 條，非個資法第 12 條。現行第 12 條規定於「查明」後以適當方式通知當事人；修正條文改為「知悉」後通知，待施行後才適用。",
   footVer: "版本日期：2026-12-05（v2.1 審查版）",
   footCredit: "AIArchLab · 參考範本",
@@ -496,7 +496,7 @@ zh: {
     scriptBasis: "依「保險業通報重大偶發事件之範圍申報程序及其他應遵循事項」第 3 點",
     judgeHead: "【A 線判定】",
     category: "案件類別：", harm: "客戶權益受損：", deadline: "通報時限：",
-    target: "通報對象：金融監督管理委員會保險局", hotline: "通報專線：",
+    target: "通報對象：金融監督管理委員會保險局", hotline: "通報專線：", targetOff: "（A 線不成立，若人工改判成立才適用）",
     reporter: "通報人（條文為保險業負責人；如由他人代為通報，建議先取得負責人授權並於通報中敘明，此為內部作業建議）：", titleL: "職稱：", callTime: "撥出時間：", receiver: "受理人姓名／分機：",
     contentHead: "【通報內容：人、事、時、地、物及估計影響及金額】",
     s1: "一、人", s2: "二、事", s3: "三、時", s4: "四、地", s5: "五、物",
@@ -620,7 +620,7 @@ en: {
   disc1: "The output is a reference draft, not a formal submission document. Your compliance function must complete and review it before use. It is not guaranteed to pass review, is not legal advice, and does not replace the judgement of counsel, compliance or security professionals.",
   disc2: "Reporting deadlines, reporting channels, formats and required particulars are governed by the latest official notices and your institution's internal rules. Verify both the deadlines and the content before submission. Dates and times are read in the device's local time zone; use Taipei time (UTC+8).",
   disc3: "All text is generated locally in the browser. No input is transmitted or stored. Do not enter real personal data on a shared or public device.",
-  refH: "Legal basis (verified 2026-12-03)",
+  refH: "Legal basis (verified 2026-12-05)",
   refNote: "Note: Article 12 of the Personal Data Protection Act was amended on 11 November 2025 to add mandatory notification to the competent authority for defined reporting scopes and to authorise implementing regulations. That amendment's commencement date is set by the Executive Yuan and had not taken effect as of the verification date. The current 72-hour obligation for financial institutions rests on Article 6 of the FSC regulations above, not on Article 12. The current Article 12 requires notifying data subjects after the facts have been ascertained; the amended text, once in force, will run from the time the institution becomes aware.",
   footVer: "Version date: 2026-12-05 (v2.1 review build)",
   footCredit: "AIArchLab · Reference template",
@@ -662,7 +662,7 @@ en: {
     scriptBasis: "Per point 3 of the FSC rules on the scope, procedure and other requirements for insurers reporting major incidental events",
     judgeHead: "[Line A assessment]",
     category: "Case category: ", harm: "Customer rights harmed: ", deadline: "Notification deadline: ",
-    target: "Call: Financial Supervisory Commission, Insurance Bureau", hotline: "Hotline: ",
+    target: "Call: Financial Supervisory Commission, Insurance Bureau", hotline: "Hotline: ", targetOff: "(Line A does not arise; applies only if a person reclassifies the event)",
     reporter: "Notifying officer (the rule names the insurer's responsible person; if someone else reports for them, getting the responsible person's authorisation first is an internal practice suggestion): ", titleL: "Title: ",
     callTime: "Time of call: ", receiver: "Officer taking the call / extension: ",
     contentHead: "[Call content: who, what, when, where, what was affected, estimated impact and amount]",
@@ -1063,8 +1063,8 @@ function draftScript(v, L){
   o.push(D.deadline + L.a1.cutoff);
   o.push(L.a1.off ? L.a1.text : L.a1.note);
   o.push("");
-  o.push(D.target);
-  o.push(D.hotline + HOT());
+  if (L.a1.off){ o.push(D.targetOff); }
+  else { o.push(D.target); o.push(D.hotline + HOT()); }
   o.push(D.reporter + orPh(v.person, D.ph) + "   " + D.titleL + orPh(v.title, D.phTitle));
   o.push(D.callTime + D.fillNow);
   o.push(D.receiver + D.fillCall);
