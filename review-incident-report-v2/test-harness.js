@@ -298,7 +298,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
     check(`v2.3 (${lang}) ins pending: A1 note is conditional, not 'must'`, /若 A 線成立|If line A applies/.test(p.L.a1.note) && !/^客戶權益受損，須於|^Customer rights harmed/.test(p.L.a1.note), p.L.a1.note);
     check(`v2.3 (${lang}) pending B estimate has the mark once in memo`, (p.OUT.memo.split("\n").filter(l => /72|B 線|line B|\(c\) Line B|（三）B/.test(l) && /2026-12-10/.test(l)).join("").match(/保守試算|conservative estimate/g) || []).length === 1, "");
   }
-  check("v2.6 footer version", /v2\.6/.test(html) && !/v2\.5/.test(html));
+  check("v2.7 footer version", /v2\.7/.test(html) && !/v2\.6/.test(html));
 
   // ===== v2.4 additions =====
   for (const lang of ["zh", "en"]) {
@@ -388,6 +388,130 @@ for (const [n, o, a1, a2, b, manual] of ins) {
     check(`v2.6 (${lang}) C yes: screen deadline keeps the Article 12 condition`, (lang === "zh" ? /符合第 12 條要件時/ : /Article 12 conditions are met/).test(cy.L.c.cutoff), cy.L.c.cutoff);
     const pn2 = run({ ...base, major: false, pd: "no", leak: "2026-12-07T14:00" });
     check(`v2.6 (${lang}) pd=no with leak time: record omits the leak time line`, !/發現個資外洩時間：2026|leak discovered at: 2026/.test(pn2.OUT.record), "");
+  }
+
+  // ===== v2.7 additions =====
+  for (const lang of ["zh", "en"]) {
+    const base = { lang, found: "2026-12-07T09:00", confirm: "2026-12-07T09:30", report: "2026-12-07T10:00", occur: "2026-12-07T08:00" };
+    const mk = /保守試算|conservative estimate/;
+    for (const sector of ["bank", "ins"]) {
+      const p = run({ ...base, sector, harm: sector === "bank" ? "pending" : "yes", impact: sector === "bank" ? "" : "pending" });
+      check(`v2.7 (${lang}/${sector}) pending: A2 screen cutoff carries the estimate mark`, mk.test(p.L.a2.cutoff), p.L.a2.cutoff);
+      check(`v2.7 (${lang}/${sector}) pending: A1 screen cutoff carries the estimate mark`, mk.test(p.L.a1.cutoff), p.L.a1.cutoff);
+      const m4b = p.OUT.memo.split("\n").filter(l => /（二）A 線函報|\(b\) Line A written/.test(l)).join("");
+      check(`v2.7 (${lang}/${sector}) pending: memo A2 date marked exactly once`, (m4b.match(/保守試算|conservative estimate/g) || []).length === 1, m4b);
+      const sc = p.OUT.script.split("\n").filter(l => /將於|will follow|函報/.test(l)).join("");
+      check(`v2.7 (${lang}/${sector}) pending: script follow-up date marked once`, (sc.match(/保守試算|conservative estimate/g) || []).length >= 1 && (sc.match(/（適用性待評估，保守試算，非已觸發）|\(applicability pending; conservative estimate, not triggered\)/g) || []).length <= 1, sc);
+      const y = run({ ...base, sector, harm: "yes", impact: sector === "bank" ? "" : "yes" });
+      check(`v2.7 (${lang}/${sector}) confirmed: no estimate mark on A1 or A2`, !mk.test(y.L.a1.cutoff) && !mk.test(y.L.a2.cutoff), y.L.a2.cutoff);
+    }
+    const i1 = run({ ...base, impact: "pending", harm: "no" });
+    const st = i1.OUT.memo.split("\n").filter(l => /通報情形|Notification status/.test(l)).join("");
+    check(`v2.7 (${lang}) ins impact=pending harm=no: status says prompt notice rests on major-event premise, pending`, /以屬重大偶發事件為前提|premise that it is a major incidental event/.test(st), st);
+    const i2 = run({ ...base, impact: "yes", harm: "no" });
+    check(`v2.7 (${lang}) ins impact=yes harm=no: plain prompt status`, !/前提|premise/.test(i2.OUT.memo.split("\n").filter(l => /通報情形|Notification status/.test(l)).join("")));
+    const lp = run({ ...base, major: false, pd: "pending", leak: "2026-12-07T14:00" });
+    const l4 = lp.OUT.memo.split("\n").filter(l => /B 線|Line B/.test(l)).join("");
+    check(`v2.7 (${lang}) pending B with leak time: memo names the leak time as the start`, /自填列之發現個資外洩時間起算|counted from the personal data leak discovery time entered/.test(l4), l4);
+    const nl = run({ ...base, major: false, pd: "no", leak: "2026-12-07T07:00" });
+    check(`v2.7 (${lang}) pd=no with an early leak time: not blocked`, nl.miss.length === 0, nl.miss.join("|"));
+    const ny = run({ ...base, major: true, pd: "yes", leak: "2026-12-07T07:00" });
+    check(`v2.7 (${lang}) pd=yes with an early leak time: still blocked`, ny.miss.length === 1, ny.miss.join("|"));
+    const ci = run({ ...base, pd: "yes", major: true });
+    check(`v2.7 (${lang}) record: no website notice in the examples; public means only when individual notice costs too much`, !/官網公告|website notice/.test(ci.OUT.record) && (lang === "zh" ? /需費過鉅/ : /cost too much/).test(ci.OUT.record) && /22/.test(ci.OUT.record), "");
+  }
+  // ===== v2.7 state-matrix scan: every input combination, three outputs =====
+  {
+    const viol = {};
+    let combos = 0, blocked = 0;
+    const note = (k, d) => { (viol[k] = viol[k] || []).push(d); };
+    const CJK = /[\u3400-\u9fff]/;
+    for (const lang of ["zh", "en"]) for (const sector of ["ins", "bank"])
+      for (const harm of ["yes", "no", "pending"]) for (const impact of (sector === "bank" ? [""] : ["yes", "no", "pending"]))
+        for (const pd of ["yes", "no", "pending"]) for (const major of [true, false]) for (const leak of ["", "2026-12-07T14:00"]) for (const occurOn of [true, false]) {
+          const o = { lang, sector, harm, impact, pd, major, leak, found: "2026-12-07T09:00", confirm: "2026-12-07T09:30", report: "2026-12-07T10:00", occur: occurOn ? "2026-12-07T08:00" : "" };
+          const tag = `${lang}/${sector}/h=${harm}/i=${impact}/pd=${pd}/maj=${major}/leak=${!!leak}/occ=${occurOn}`;
+          const r = run(o); combos++;
+          if (r.miss.length) { blocked++; if (!(pd === "no" && major)) note("blocked unexpectedly", tag + " " + r.miss.join("|")); continue; }
+          if (pd === "no" && major) { note("pd=no with major should be blocked", tag); continue; }
+          const L = r.L, S = r.OUT.script, R = r.OUT.record, M = r.OUT.memo;
+          const all = S + R + M + JSON.stringify(L);
+          const T_ = vm.runInContext("T().lines.pendMark", r.ctx);
+          const cnt = (str, sub) => str.split(sub).length - 1;
+          const mem = (re) => M.split("\n").filter(l => re.test(l)).join("\n");
+          const sc = (re) => S.split("\n").filter(l => re.test(l)).join("\n");
+          // I1 junk
+          if (/undefined|NaN|\[object/.test(all)) note("I1 junk text", tag);
+          // I9 language leakage
+          if (lang === "en" && CJK.test(S + R + M + L.a1.text + L.a1.note + L.a2.text + L.a2.note + L.b.text + L.b.note + L.c.text + L.c.cutoff + L.a1.cutoff + L.a2.cutoff + L.b.cutoff)) note("I9 CJK in English output", tag);
+          // I2/I3 A state marks
+          const aOff = L.a1.off, a1p = !!L.a1pend, a2p = L.aState === "pending";
+          const m4a = mem(/（一）A 線電話通報|\(a\) Line A telephone notification/), m4b = mem(/（二）A 線函報|\(b\) Line A written report/);
+          if (aOff) {
+            if (cnt(M + S, T_) > 0) note("I3 pending mark while A off", tag);
+            if (!L.a2.off) note("I3 A2 not off while A1 off", tag);
+          } else {
+            if (cnt(L.a1.cutoff, T_) !== (a1p ? 1 : 0)) note("I2 screen A1 mark", tag + " " + L.a1.cutoff);
+            if (cnt(L.a2.cutoff, T_) !== (a2p ? 1 : 0)) note("I2 screen A2 mark", tag + " " + L.a2.cutoff);
+            if (cnt(m4a, T_) !== (a1p ? 1 : 0)) note("I2 memo A1 mark", tag + " " + m4a);
+            if (cnt(m4b, T_) !== (a2p ? 1 : 0)) note("I2 memo A2 mark", tag + " " + m4b);
+            if (cnt(sc(/通報時限：|Notification deadline:/), T_) !== (a1p ? 1 : 0)) note("I2 script A1 mark", tag);
+            if (a2p && !/保守試算|conservative/.test(sc(/將於|will follow|若 A 線成立|If line A applies/))) note("I2 script A2 mark", tag);
+            if (!a2p && /若 A 線成立|If line A applies/.test(S) && !a1p) note("I2 script conditional follow-up without pending", tag);
+            const a1d = L.a1.cutoff.replace(T_, ""), a2d = L.a2.cutoff.replace(T_, "");
+            if (harm !== "no" && !M.includes(a1d)) note("I12 memo lacks A1 date", tag);
+            if (!M.includes(a2d)) note("I12 memo lacks A2 date", tag);
+          }
+          // I6 phone status coherence
+          const status = mem(/（二）通報情形|\(b\) Notification status/);
+          const m30 = /30 分鐘內完成|within 30 minutes of confirmation|30 minutes/.test(status);
+          if (aOff && /已／未於 30 分鐘內完成|completed \/ not completed/.test(status)) note("I6 completed status while A off", tag);
+          if (!aOff && harm === "yes" && !a1p && !/已／未於 30 分鐘內完成|completed \/ not completed within 30 minutes/.test(status)) note("I6 missing status for confirmed A", tag);
+          if (!aOff && harm === "no" && m30) note("I6 30-minute status although harm=no", tag + " " + status);
+          if (!aOff && harm === "no" && aState(L) === "pending" && !/前提|premise/.test(status)) note("I6 harm=no/pending premise missing", tag);
+          if (a1p && /已／未於 30 分鐘內完成|completed \/ not completed within 30 minutes/.test(status)) note("I6 completed status while pending", tag);
+          // I7 bank harm wording
+          if (sector === "bank" && /未造成客戶權益受損|neither harmed customer rights/.test(all)) note("I7 bank unsupported reason", tag);
+          if (sector === "bank" && harm !== "yes" && !/整體要件|overall conditions|尚待判定|still to be decided|其他款|other items/.test(S + M + L.a1.note + L.a2.note)) note("I7 bank unconfirmed not stated", tag);
+          // I4 B
+          const b = L.b, bm = mem(/（三）B 線|\(c\) Line B/);
+          const bdate = /\d{4}-\d{2}-\d{2} \d{2}:\d{2}/;
+          if (pd === "no") {
+            if (bdate.test(b.cutoff) || /\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(bm)) note("I4 B date with pd=no", tag);
+            if (/發現個資外洩時間：|leak discovered at: /.test(R)) note("I4 leak line with pd=no", tag);
+            if (!/不適用|not applicable/i.test(bm)) note("I4 B not marked n/a in memo", tag);
+            if (/保守試算|conservative/.test(bm)) note("I4 B estimate with pd=no", tag);
+          } else if (major) {
+            if (!bdate.test(b.cutoff) || !bdate.test(bm)) note("I4 B date missing", tag);
+            if (!leak && !/暫估|暫以|provisional|stand-in/.test(b.note + R + bm)) note("I4 stand-in not labelled", tag);
+            if (leak && /stand-in|暫以事件發現時間/.test(bm + R)) note("I4 stand-in wording with leak time", tag);
+            if (leak && !/發現個資外洩時間：|leak discovered at: /.test(R)) note("I4 leak line missing", tag);
+          } else {
+            if (cnt(b.cutoff, vm.runInContext("T().lines.bconsMark", r.ctx)) !== 1) note("I4 B screen estimate mark", tag + " " + b.cutoff);
+            if (!/保守試算|conservative/.test(bm) || !/不代表免報|does not mean no report/.test(M)) note("I4 B memo pending wording", tag);
+            if (!leak && !/暫以事件發現時間代入|stand-in/.test(bm)) note("I4 B memo stand-in missing", tag);
+            if (leak && /暫以事件發現時間代入|stand-in/.test(bm)) note("I4 B memo stand-in with leak", tag);
+            if (/未成立|not activated/.test(bm)) note("I4 B 'not activated' wording", tag);
+          }
+          // I5 C
+          const cm = mem(/（二）通報情形|\(b\) Notification status/) + mem(/（四）C 線|\(d\) Line C/);
+          if (pd === "no") {
+            if (!/不適用|not applicable/i.test(cm)) note("I5 C not n/a in memo", tag);
+            if (/時間：即時|Timing: immediately|時間：已查明|時間：待查明|Timing: compromise|Timing: still/.test(R)) note("I5 notify timing printed with pd=no", tag);
+            if (!/擬採通知當事人之時間及方式：[\s\S]{0,30}不適用|Timing and method of notifying data subjects:[\s\S]{0,30}Not applicable/.test(R)) note("I5 record notify not n/a", tag);
+          } else {
+            if (!/第 12 條要件|Article 12 conditions/.test(cm) || !/第 12 條要件|Article 12/.test(R)) note("I5 Article 12 condition missing", tag);
+            if (/當事人通知即時辦理|handled immediately|尚未通知|Not yet notified/.test(M + R)) note("I5 notice status invented", tag);
+            if (/官網公告|website notice/.test(R)) note("I5 website notice listed", tag);
+            if (L.c.cutoff === vm.runInContext("T().lines.instant", r.ctx)) note("I5 bare immediate on screen", tag);
+          }
+          // police notice
+          if (!aOff && !/治安|police/.test(M)) note("I8 police notice missing in memo", tag);
+        }
+    function aState(L) { return L.aState; }
+    const keys = Object.keys(viol);
+    check(`matrix: ${combos} input combinations scanned (${blocked} blocked by validation as expected)`, combos > 500 && keys.length === 0, keys.map(k => `${k} x${viol[k].length}: ${viol[k].slice(0, 2).join(" ; ")}`).join("\n    "));
+    globalThis.__matrixViol = viol;
   }
   // Copy fallback reports failure honestly
   const cf = run({ found: "2026-12-07T09:00", confirm: "2026-12-07T09:30" });
