@@ -27,9 +27,9 @@ function makeCtx() {
       if (q === "#f_harm input:checked") return els.__harm ? { value: els.__harm } : null;
       return null;
     },
-    querySelectorAll() { return []; },
+    querySelectorAll(q) { if (q === ".lang button") { doc.__langBtns = doc.__langBtns || ["zh", "en"].map((lg) => ({ handlers: {}, getAttribute: (k) => (k === "data-lang" ? lg : null), setAttribute() {}, addEventListener(t, f) { this.handlers[t] = f; } })); return doc.__langBtns; } return []; },
     execCommand() { return doc.__copyOk === true; },
-    createElement() { return { value: "", textContent: "", style: {}, select() {} }; },
+    createElement() { const e = { value: "", textContent: "", style: {}, select() {}, clicked: false, click() { e.clicked = true; } }; doc.__made = e; return e; },
     addEventListener(t, f) { (this.l = this.l || {})[t] = f; }, documentElement: {}, body: { appendChild() {}, removeChild() {} }
   };
   const ctx = vm.createContext({
@@ -48,7 +48,7 @@ if (process.argv.includes("--mutate")) {
   const cp = require("child_process"), os = require("os"), path = require("path");
   const MUT = [
     // the three mutants Pie planted, plus the bank/insurer stand-in start point
-    ["record panel not rendered", 'renderDoc("record", H[1], OUT.record) +', ""],
+    ["record panel not rendered", 'renderDoc("record", H[1], OUT.record)', '""'],
     ["alert text cleared", 'alertBox.innerHTML = T().missHead + "<ul>" + miss.map(function(m){ return "<li>" + esc(m) + "</li>"; }).join("") + "</ul>";', 'alertBox.innerHTML = "";'],
     ["deadline cards not cleared after block", '    emptyLines();\n    OUT = { script:"", record:"", memo:"" };\n    return;', '    OUT = { script:"", record:"", memo:"" };\n    return;'],
     ["bank A2 stand-in start = discovery instead of confirmation", "(isBank ? v.confirm : v.found)", "v.found"],
@@ -67,7 +67,7 @@ if (process.argv.includes("--mutate")) {
     // validation
     ["early leak time check inverted", "v.leak < v.occur)", "v.leak > v.occur)"],
     ["early leak time blocks pd=no", 'if (v.pd !== "no" && v.leak && !isNaN(v.leak.getTime()) && v.occur', "if (v.leak && !isNaN(v.leak.getTime()) && v.occur"],
-    ["pd=no with major no longer blocked", 'if (v.pd === "no" && v.major) miss.push', "if (false) miss.push"],
+    ["pd=no with major no longer blocked", 'if (v.pd === "no" && v.major) pb(', "if (false) pb("],
     ["confirmation before discovery no longer blocked", "v.confirm < v.found)", "false)"],
     ["count format check removed", 'if (v.nGeneral && !/^\\d{1,12}$/.test(v.nGeneral))', "if (false)"],
     ["bank report before confirmation no longer blocked", "v.report < v.confirm)", "false)"],
@@ -78,12 +78,12 @@ if (process.argv.includes("--mutate")) {
     ["system no longer required", "if (!v.sys) miss.push", "if (false) miss.push"],
     ["status no longer required", "if (!v.status) miss.push", "if (false) miss.push"],
     ["incident type no longer required", "if (!v.type) miss.push", "if (false) miss.push"],
-    ["personal data status no longer required", "if (!v.pd) miss.push", "if (false) miss.push"],
-    ["customer harm no longer required", "if (!v.harm) miss.push", "if (false) miss.push"],
+    ["personal data status no longer required", "if (!v.pd) pb(", "if (false) pb("],
+    ["customer harm no longer required", "if (!v.harm) pa(", "if (false) pa("],
     ["people count format check removed", 'else if (!/^\\d{1,12}$/.test(v.count))', "else if (false)"],
     ["special count format check removed", 'if (v.nSpecial && !/^\\d{1,12}$/.test(v.nSpecial))', "if (false)"],
     ["extra holiday errors ignored", "if (v.extra && v.extra.bad.length) miss.push", "if (false) miss.push"],
-    ["insurer impact no longer required", 'if (v.sector !== "bank" && !v.impact) miss.push', "if (false) miss.push"],
+    ["insurer impact no longer required", 'if (v.sector !== "bank" && !v.impact) pa(', "if (false) pa("],
     ["police sentence for pending state dropped", 'L.aState === "pending" ? D.ePolicePend', "false ? D.ePolicePend"],
     // content that no earlier rule reached
     ["insurer hotline digit changed", "0963-393-283", "0963-393-284"],
@@ -99,7 +99,7 @@ if (process.argv.includes("--mutate")) {
     ["verification date changed", 'verified: "2026-12-05"', 'verified: "2026-12-04"'],
     ["disclaimer dropped from drafts", "o.push(D.disc);", ""],
     ["memo subject uses organisation, not system", 'D.memoSubject.replace("{s}", v.sys)', 'D.memoSubject.replace("{s}", v.org)'],
-    ["memo shows discovery time as confirmation time", '.replace("{c}", fmt(v.confirm))', '.replace("{c}", fmt(v.found))'],
+    ["memo shows discovery time as confirmation time", 'L.aBlk ? orPh("", D.ph) : fmt(v.confirm)', 'L.aBlk ? orPh("", D.ph) : fmt(v.found)'],
     ["affected people count not formatted", "o.push(\"   \" + D.m2a.replace(\"{n}\", nf(v.count)));", "o.push(\"   \" + D.m2a.replace(\"{n}\", v.count));"],
     ["record system line uses wrong count", 'D.r_sysline.replace("{s}", v.sys).replace("{n}", nf(v.count))', 'D.r_sysline.replace("{s}", v.sys).replace("{n}", v.count)'],
     ["status line dropped from record", 'o.push("   " + D.r_m4 + v.status);', ""],
@@ -136,7 +136,42 @@ if (process.argv.includes("--mutate")) {
     // form hint
     ["form hint always the old wording", 'return imp === "yes" ? L.harm_def_y : imp === "no" ? L.harm_def_n : L.harm_def;', 'return L.harm_def_y;'],
     ["form hint ignores bank", 'if (SECTOR === "bank") return L.harm_def;', ""],
-    ["form hint not refreshed on impact change", 'document.getElementById("f_impact").addEventListener("change", function(){ document.getElementById("t_harm_def").textContent = harmDefText(T()); });', ""]
+    ["form hint not refreshed on impact change", 'document.getElementById("f_impact").addEventListener("change", function(){ document.getElementById("t_harm_def").textContent = harmDefText(T()); });', ""],
+    // v2.10: independence of lines A, B and C
+    ["a blocked line blocks every line again", "if (common > 0 || (aM.length && bM.length)){", "if (miss.length){"],
+    ["partial-block alert not shown", "if (miss.length){\n    alertBox.hidden = false;\n    alertBox.innerHTML = T().missHeadPart", "if (false){\n    alertBox.hidden = false;\n    alertBox.innerHTML = T().missHeadPart"],
+    ["record still produced when B/C is blocked", 'OUT.record = bM.length ? "" : draftRecord(v, L);', "OUT.record = draftRecord(v, L);"],
+    ["script still produced when A is blocked", 'OUT.script = aM.length ? "" : draftScript(v, L);', "OUT.script = draftScript(v, L);"],
+    ["missing confirmation classed as a B/C defect", "if (!v.confirm || isNaN(v.confirm.getTime())) pa(", "if (!v.confirm || isNaN(v.confirm.getTime())) pb("],
+    ["missing compromise status classed as an A defect", "if (!v.pd) pb(", "if (!v.pd) pa("],
+    ["pd=no with major classed as an A defect", 'if (v.pd === "no" && v.major) pb(', 'if (v.pd === "no" && v.major) pa('],
+    ["early leak classed as an A defect", "v.leak < v.occur)\n    pb(", "v.leak < v.occur)\n    pa("],
+    ["blocked A line shows no placeholder in the memo", "(L.aBlk ? D.m4aBlk : ", "("],
+    ["blocked B line shows no placeholder in the memo", "(L.bBlk ? D.m4cBlk : ", "("],
+    ["blocked A card shows a date", 'out.a1 = { name: L.a1, text: L.blk, cutoff: "—"', 'out.a1 = { name: L.a1, text: L.blk, cutoff: "2026-01-01"'],
+    ["blocked B/C cards not marked off", 'out.b = { name: L.b, text: L.blk, cutoff: "—", note: "", off: true, blocked: true };', 'out.b = { name: L.b, text: L.blk, cutoff: "—", note: "", off: false, blocked: true };'],
+    ["memo confirm time shows a date when A is blocked", 'L.aBlk ? orPh("", D.ph) : fmt(v.confirm)', "fmt(v.confirm)"],
+    // v2.10: provisional start for line B
+    ["line B stand-in start not marked provisional", ' + (leakKnown ? "" : L.bStandMark);', ";"],
+    // v2.10: counts in the phone script
+    ["script prints entered counts although compromise is not established", '(v.pd === "yes" && v.nGeneral) || D.r_unknown).replace("{b}", (v.pd === "yes" && v.nSpecial) || D.r_unknown)', "v.nGeneral || D.r_unknown).replace(\"{b}\", v.nSpecial || D.r_unknown)"],
+    ["script count line removed", 'o.push("   " + (v.pd === "no" ? D.pdLineNo', 'void ("   " + (v.pd === "no" ? D.pdLineNo'],
+    ["script count line ignores pd=no", 'v.pd === "no" ? D.pdLineNo :', 'false ? D.pdLineNo :'],
+    // v2.10: buttons, handlers, styling
+    ["Generate button not bound", 'document.getElementById("btnGen").addEventListener("click", generate);', ""],
+    ["Reset button not bound", 'document.getElementById("btnReset").addEventListener("click", function(){', 'document.getElementById("btnReset").addEventListener("clickX", function(){'],
+    ["copy and download buttons not bound", 'document.getElementById("output").addEventListener("click", function(e){', 'document.getElementById("output").addEventListener("clickX", function(e){'],
+    ["language buttons not bound", 'b.addEventListener("click", function(){ applyLang(', 'b.addEventListener("clickX", function(){ applyLang('],
+    ["sector select not bound", 'document.getElementById("f_sector").addEventListener("change", function(){', 'document.getElementById("f_sector").addEventListener("changeX", function(){'],
+    ["editing a field no longer voids the output", "    markStale();\n  });", "  });"],
+    ["copy button copies nothing", "if (b.getAttribute(\"data-act\") === \"copy\") copyText(text);", "if (b.getAttribute(\"data-act\") === \"copy\") copyText(\"\");"],
+    ["download uses the wrong file name", "else download(text, T().names[key]);", "else download(text, T().names.script);"],
+    ["urgent card style removed", ".line.urgent{border-left-color:var(--warn);background:#fdf6f4}", ""],
+    ["urgent date colour removed", ".line.urgent .lc{color:var(--warn)}", ""],
+    ["urgent class never applied", '(l.urgent ? " urgent" : "")', '""'],
+    ["A1 card never urgent", "a1.note = L.a1urgent.replace(\"{m}\", CFG.minuteRule).replace(\"{t}\", fmt(v.confirm));\n    a1.urgent = true;", "a1.note = L.a1urgent.replace(\"{m}\", CFG.minuteRule).replace(\"{t}\", fmt(v.confirm));"],
+    ["B card never urgent", "    b.urgent = true;", ""],
+    ["reset leaves the major box ticked", 'document.getElementById("f_major").checked = false;\n  document.querySelectorAll("#f_harm input")', 'document.querySelectorAll("#f_harm input")'],
   ];
   const fs = require("fs");
   const src = fs.readFileSync(file, "utf8");
@@ -149,27 +184,32 @@ if (process.argv.includes("--mutate")) {
     if (src.split(find).length - 1 < 1) return;
     fs.writeFileSync(path.join(dir, "m" + i + ".html"), src.split(find).join(to));
     planted[i] = true;
-    cmds.push(`MUTANT=1 ${process.execPath} ${__filename} ${dir}/m${i}.html > ${dir}/m${i}.out 2> ${dir}/m${i}.err; echo $? > ${dir}/m${i}.code`);
+    cmds.push(`MUTANT=1 timeout 75 ${process.execPath} ${__filename} ${dir}/m${i}.html > ${dir}/m${i}.out 2> ${dir}/m${i}.err; echo $? > ${dir}/m${i}.code`);
   });
-  cmds.push(`MUTANT=1 ${process.execPath} ${__filename} ${file} > ${dir}/base.out 2> ${dir}/base.err; echo $? > ${dir}/base.code`);
+  if (!process.env.MUT_NOBASE) cmds.push(`MUTANT=1 ${process.execPath} ${__filename} ${file} > ${dir}/base.out 2> ${dir}/base.err; echo $? > ${dir}/base.code`);
   fs.writeFileSync(path.join(dir, "cmds.txt"), cmds.join("\n") + "\n");
   cp.spawnSync("sh", ["-c", `tr '\\n' '\\0' < ${dir}/cmds.txt | xargs -0 -P 2 -I{} sh -c '{}'`], { stdio: "inherit" });
   const rd = (f) => { try { return fs.readFileSync(path.join(dir, f), "utf8"); } catch (e) { return ""; } };
-  console.log("baseline (unmutated page): " + (rd("base.code").trim() === "0" ? "passes" : "FAILS, mutation test void"));
-  let killed = 0, ran = 0; const surv = [];
+  console.log("baseline (unmutated page): " + (process.env.MUT_NOBASE ? "not re-run in this batch (run separately)" : rd("base.code").trim() === "0" ? "passes" : "FAILS, mutation test void"));
+  let killed = 0, ran = 0, errors = 0; const surv = [];
   MUT.forEach(([name], i) => {
     if (i < lo || i >= hi) return;
     ran++;
     if (!planted[i]) { console.log(`NOT PLANTED ${String(i + 1).padStart(2)} ${name}`); surv.push(name); return; }
     const code = rd("m" + i + ".code").trim();
-    if (code !== "0") {
+    const hit = rd("m" + i + ".out").split("\n").find((l) => /^KILLED by /.test(l));
+    if (code !== "0" && hit) {
       killed++;
-      const first = (rd("m" + i + ".out").split("\n").find((l) => /^KILLED|^FAIL/.test(l)) || ("crash: " + (rd("m" + i + ".err").split("\n").find((l) => /Error/.test(l)) || ""))).slice(0, 100);
-      console.log(`killed   ${String(i + 1).padStart(2)} ${name}  <- ${first}`);
+      console.log(`killed   ${String(i + 1).padStart(2)} ${name}  <- ${hit.slice(0, 110)}`);
+    } else if (code !== "0") {
+      // the suite stopped without any assertion catching the defect: a crash is NOT a kill
+      errors++; surv.push(name);
+      const why = (rd("m" + i + ".err").split("\n").find((l) => /Error/.test(l)) || "no assertion line").slice(0, 100);
+      console.log(`ERROR    ${String(i + 1).padStart(2)} ${name}  <- crashed without an assertion (${why}); counted as NOT killed`);
     } else { surv.push(name); console.log(`SURVIVED ${String(i + 1).padStart(2)} ${name}`); }
   });
-  console.log(`mutants run: ${ran} of ${MUT.length}, killed: ${killed}, survived or not planted: ${surv.length}`);
-  process.exit(surv.length || rd("base.code").trim() !== "0" ? 1 : 0);
+  console.log(`mutants run: ${ran} of ${MUT.length}, killed by an assertion: ${killed}, crashed without assertion: ${errors}, survived or not planted: ${surv.length - errors}`);
+  process.exit(surv.length || (!process.env.MUT_NOBASE && rd("base.code").trim() !== "0") ? 1 : 0);
 }
 
 function check(name, cond, detail) {
@@ -196,14 +236,17 @@ function run(o) {
   els.__harm = o.harm === undefined ? "yes" : o.harm;
   el("f_major").checked = o.major === undefined ? true : o.major;
   for (const [k, val2] of Object.entries(o.raw || {})) el(k).value = val2;
-  const v = vm.runInContext("collect()", ctx);
-  const miss = vm.runInContext("validate(collect())", ctx);
-  let L = null;
-  if (!miss.length) {
-    L = vm.runInContext("computeLines(collect())", ctx);
+  const tagO = JSON.stringify(o).slice(0, 140);
+  let v = {}, miss = Object.assign([], { a: [], b: [] }), L = null;
+  try {
+    v = vm.runInContext("collect()", ctx);
+    miss = vm.runInContext("validate(collect())", ctx);
+    if (!miss.length) L = vm.runInContext("computeLines(collect())", ctx);
     vm.runInContext("generate()", ctx);
-  }
-  return { ctx, v, miss, L, OUT: vm.runInContext("OUT", ctx), els, el };
+  } catch (e) { check("page must not throw on input " + tagO, false, String(e && e.message)); }
+  // a blocked page has no result: hand back an inert stand-in so that a test dereferencing it FAILS its assertion instead of crashing the suite
+  const DEAD = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => "" : DEAD), apply: () => DEAD });
+  return { ctx, v, miss, L: L || (miss.length ? DEAD : null), OUT: vm.runInContext("OUT", ctx), els, el };
 }
 
 // Insurer cases 1-3, 5-8
@@ -219,10 +262,10 @@ const ins = [
 for (const [n, o, a1, a2, b, manual] of ins) {
   const r = run(o);
   check("ins case " + n + " validates", r.miss.length === 0, r.miss.join("|"));
-  if (!r.L) continue;
+  if (r.miss.length) continue;
   check("ins case " + n + " A1", r.L.a1.cutoff === a1, r.L.a1.cutoff);
   check("ins case " + n + " A2", r.L.a2.cutoff.startsWith(a2), r.L.a2.cutoff);
-  check("ins case " + n + " B", r.L.b.cutoff === b, r.L.b.cutoff);
+  check("ins case " + n + " B (no leak time: carries the provisional mark)", r.L.b.cutoff === b + "（暫估：以事件發現時間代替個資外洩時間）", r.L.b.cutoff);
   check("ins case " + n + " manual flag", !!r.L.a2.manual === !!manual);
 }
 // Holiday list for case 2 and 3
@@ -303,7 +346,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
   // Fixed Taipei time: results must not depend on the device time zone (run this file under several TZ values)
   const d = run({ found: "2026-03-08T01:50", confirm: "2026-03-08T01:50" });
   check("DST-edge A1 (+30 min on the Taipei clock)", d.L.a1.cutoff === "2026-03-08 02:20（週日）", d.L.a1.cutoff);
-  check("DST-edge B (+72 h)", d.L.b.cutoff === "2026-03-11 01:50（週三）", d.L.b.cutoff);
+  check("DST-edge B (+72 h)", d.L.b.cutoff === "2026-03-11 01:50（週三）" + "（暫估：以事件發現時間代替個資外洩時間）", d.L.b.cutoff);
   const m = run({ found: "2026-12-04T23:50", confirm: "2026-12-04T23:50" });
   check("midnight crossing A1", m.L.a1.cutoff === "2026-12-05 00:20（週六）", m.L.a1.cutoff);
   const y = run({ occur: "2026-12-30T10:00", found: "2026-12-30T10:00", confirm: "2026-12-30T10:10" });
@@ -312,7 +355,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
   const c4 = run({ occur: "2026-12-04T17:00", found: "2026-12-04T17:00", confirm: "2026-12-04T17:20" });
   check("case 4 A1", c4.L.a1.cutoff === "2026-12-04 17:50（週五）", c4.L.a1.cutoff);
   check("case 4 A2", c4.L.a2.cutoff.startsWith("2026-12-15（週二"), c4.L.a2.cutoff);
-  check("case 4 B", c4.L.b.cutoff === "2026-12-07 17:00（週一）", c4.L.b.cutoff);
+  check("case 4 B", c4.L.b.cutoff === "2026-12-07 17:00（週一）" + "（暫估：以事件發現時間代替個資外洩時間）", c4.L.b.cutoff);
   // Tri-state A line shared by screen and drafts
   const p = run({ impact: "pending", found: "2026-12-07T09:00", confirm: "2026-12-07T09:30", occur: "2026-12-07T09:00" });
   check("pending: lines state", p.L.aState === "pending" && !p.L.a1.off);
@@ -430,7 +473,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
     check(`v2.3 (${lang}) ins pending: A1 note is conditional, not 'must'`, /若 A 線成立|If line A applies/.test(p.L.a1.note) && !/^客戶權益受損，須於|^Customer rights harmed/.test(p.L.a1.note), p.L.a1.note);
     check(`v2.3 (${lang}) pending B estimate has the mark once in memo`, (p.OUT.memo.split("\n").filter(l => /72|B 線|line B|\(c\) Line B|（三）B/.test(l) && /2026-12-10/.test(l)).join("").match(/保守試算|conservative estimate/g) || []).length === 1, "");
   }
-  check("v2.9 footer version", /v2\.9/.test(html) && !/v2\.8/.test(html));
+  check("v2.10 footer version", /v2\.10/.test(html) && !/v2\.9[^0-9]/.test(html));
 
   // ===== v2.4 additions =====
   for (const lang of ["zh", "en"]) {
@@ -566,7 +609,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
     const LIT = {
       zh: { na: "不適用", fast: "儘速（無明訂分鐘數）", fastCond: "若認定為重大偶發事件：儘速（無明訂分鐘數）",
         aMark: "（適用性待評估，保守試算，非已觸發）", bMark: "（重大性尚未認定，保守試算，非已觸發；起點須經法遵確認）",
-        clarMark: "（預警試算：個資侵害待查明，須先釐清與已勾選之重大個資事故是否一致）", clar: "先釐清", clarMemo: "先釐清",
+        bStandMark: "（暫估：以事件發現時間代替個資外洩時間）", clarMark: "（預警試算：個資侵害待查明，須先釐清與已勾選之重大個資事故是否一致）", clar: "先釐清", clarMemo: "先釐清",
         cYes: "符合第 12 條要件時，查明後即時", cPend: "待查明（查明後即時，現無截止時刻）",
         a2suf: (d) => `（週${WD.zh[d.getDay()]}，當日截止，條文未訂時刻）`, manual: /需人工覆核/, trig: "非已觸發",
         uncond: "法規要求「儘速」電話通報", cond: "若認定為重大偶發事件", premise: "以屬重大偶發事件為前提", done30: "已／未於 30 分鐘內完成",
@@ -581,7 +624,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
         m2bYes: (a, b) => `（二）受影響個資：一般個資 ${a} 筆、特種個資 ${b} 筆；類型 〔請填入〕。`, m2bNo: "（二）受影響個資：不適用（已查明沒有個資受侵害）。" },
       en: { na: "Not applicable", fast: "Prompt (no fixed minutes)", fastCond: "If decided to be a major incidental event: prompt (no fixed minutes)",
         aMark: " (applicability pending; conservative estimate, not triggered)", bMark: " (major status not yet assessed; conservative estimate, not triggered; starting point to be confirmed with compliance)",
-        clarMark: " (early-warning estimate: compromise still to be established; reconcile with the ticked major personal data incident first)", clar: "reconciled first", clarMemo: "reconcile first",
+        bStandMark: " (provisional: the incident discovery time stands in for the personal data leak time)", clarMark: " (early-warning estimate: compromise still to be established; reconcile with the ticked major personal data incident first)", clar: "reconciled first", clarMemo: "reconcile first",
         cYes: "Immediate once established, if the Article 12 conditions are met", cPend: "To be established (immediate once established; no deadline yet)",
         a2suf: (d) => ` (${WD.en[d.getDay()]}, end of day; the rule sets no time of day)`, manual: /manual review needed/, trig: "not triggered",
         uncond: "The rules require prompt telephone notification", cond: "decided to be a major incidental event", premise: "premise that it is a major incidental event", done30: "completed / not completed within 30 minutes",
@@ -601,25 +644,70 @@ for (const [n, o, a1, a2, b, manual] of ins) {
     const COUNTS = [["5", "0"], ["", ""], ["0", "0"], ["123456789", "7"]];
     const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
     const LEAKS = { blank: "", valid: iso(LEAKV), early: iso(LEAKE) };
-    const viol = {}; let combos = 0, blockedSeen = 0, blockedExp = 0, rendered = 0;
+    const viol = {}; let combos = 0, blockedSeen = 0, blockedExp = 0, rendered = 0, partialSeen = 0, partialExp = 0;
     const note = (k, d) => { if (process.env.MUTANT) { console.log("KILLED by matrix rule: " + k); process.exit(1); } (viol[k] = viol[k] || []).push(d); };
     const list = [];
     for (const lang of ["zh", "en"]) for (const sector of ["ins", "bank"])
       for (const harm of ["yes", "no", "pending"]) for (const impact of (sector === "ins" ? ["yes", "no", "pending"] : [""]))
         for (const occurSet of [false, true]) for (const repSet of (sector === "bank" ? [false, true] : [false]))
           for (const pd of ["yes", "no", "pending"]) for (const major of [true, false]) for (const leak of ["blank", "valid", "early"])
-            for (const tm of TIMES) for (const cn of COUNTS)
-              list.push({ lang, sector, harm, impact, occurSet, repSet, pd, major, leak, tm, cn });
-    for (const c of list) {
+            for (const tm of TIMES) for (const cn of COUNTS) for (const cfm of ["ok", "blank"])
+              list.push({ lang, sector, harm, impact, occurSet, repSet, pd, major, leak, tm, cn, cfm });
+    // mutation mode: visit the combinations in a scrambled, deterministic order so a defect is met early (same set, same checks)
+    const scr = process.env.MUTANT ? list.map((_, i) => list[(i * 7919) % list.length]) : list;
+    const order = process.env.MUTANT && !process.env.MUT_FULL ? scr.filter((_, i) => ((Math.imul(i + 1, 2654435761) >>> 0) >>> 12) % 12 === 0) : scr;
+    for (const c of order) {
       combos++;
-      const { lang, sector, harm, impact, occurSet, repSet, pd, major, leak, tm, cn } = c, X = LIT[lang];
+      const { lang, sector, harm, impact, occurSet, repSet, pd, major, leak, tm, cn, cfm } = c, X = LIT[lang];
       const FOUND = tm.found, CONF = tm.conf;
-      const tag = `${lang}/${sector}/h=${harm}/i=${impact || "-"}/occ=${occurSet}/rep=${repSet}/pd=${pd}/maj=${major}/leak=${leak}/t=${tm.id}/n=${cn.join(",")}`;
-      const r = run({ lang, sector, harm, impact, pd, major, leak: LEAKS[leak], found: iso(FOUND), confirm: iso(CONF), occur: occurSet ? iso(OCC) : "", report: repSet ? iso(REP) : "", type: X.kindLeak, ng: cn[0], ns: cn[1] });
+      const tag = `${lang}/${sector}/h=${harm}/i=${impact || "-"}/occ=${occurSet}/rep=${repSet}/pd=${pd}/maj=${major}/leak=${leak}/t=${tm.id}/n=${cn.join(",")}/cfm=${cfm}`;
+      const baseO = { lang, sector, harm, impact, pd, major, leak: LEAKS[leak], found: iso(FOUND), confirm: cfm === "blank" ? "" : iso(CONF), occur: occurSet ? iso(OCC) : "", report: repSet ? iso(REP) : "", type: X.kindLeak, ng: cn[0], ns: cn[1] };
+      const r = run(baseO);
       // ---- blocking oracle (and what a blocked state must look like on screen)
-      const expBlock = (pd === "no" && major) || (leak === "early" && occurSet && pd !== "no");
+      const aBlk = cfm === "blank", bBlk = (pd === "no" && major) || (leak === "early" && occurSet && pd !== "no");
+      const expBlock = aBlk && bBlk;
+      if (aBlk !== bBlk) partialExp++;
       if (expBlock) blockedExp++;
-      if (!!r.miss.length !== expBlock) { note("B1 block decision wrong", tag + " miss=" + r.miss.join("|")); continue; }
+      if (!!r.miss.length !== (aBlk || bBlk) || (r.miss.a || []).length > 0 !== aBlk || (r.miss.b || []).length > 0 !== bBlk) { note("B1 block decision wrong", tag + " miss=" + r.miss.join("|") + " a=" + (r.miss.a || []).length + " b=" + (r.miss.b || []).length); continue; }
+      const parseCards = (rr) => [...un(rr.els.lines.innerHTML).matchAll(/<div class="line([^"]*)"><p class="ln">([\s\S]*?)<\/p><p class="lt">([\s\S]*?)<\/p><p class="lc">([\s\S]*?)<\/p>(?:<p class="lnote">([\s\S]*?)<\/p>)?<\/div>/g)]
+        .map((m) => ({ cls: m[1], name: m[2], text: m[3], lc: m[4], note: m[5] || "" }));
+      if ((aBlk || bBlk) && !expBlock) {
+        // ---- A, B and C are independent: one blocked line must not clear, change or blank the other lines
+        partialSeen++;
+        const tw = run({ ...baseO, confirm: iso(CONF), leak: leak === "early" && occurSet && pd !== "no" ? "" : LEAKS[leak], major: pd === "no" && major ? false : major });
+        if (tw.miss.length) { note("I0 twin of a partial combination is blocked", tag); continue; }
+        const D2 = vm.runInContext("T().doc", r.ctx), Ln = vm.runInContext("T().lines", r.ctx);
+        const al = r.el("alert"), alH = un(al.innerHTML);
+        const li = [...alH.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1]);
+        if (al.hidden !== false || !alH.includes(vm.runInContext("T().missHeadPart", r.ctx)) || li.length !== r.miss.length || li.some((t, i) => t !== r.miss[i])) note("I1 partial block: alert missing or wrong", `${tag} :: ${alH.slice(0, 120)}`);
+        const cs = parseCards(r), ts = parseCards(tw);
+        if (cs.length !== 4 || ts.length !== 4) { note("I2 partial block: not 4 cards", tag); continue; }
+        const same = (i) => cs[i].cls === ts[i].cls && cs[i].name === ts[i].name && cs[i].text === ts[i].text && cs[i].lc === ts[i].lc && cs[i].note === ts[i].note;
+        const isBlk = (i) => /\boff\b/.test(cs[i].cls) && cs[i].text === Ln.blk && cs[i].lc === "—" && !cs[i].note && !/\d{4}-\d\d-\d\d/.test(cs[i].text + cs[i].lc);
+        for (const i of [0, 1]) { if (aBlk ? !isBlk(i) : !same(i)) note("I3 line A card wrong in a partial block", `${tag} i=${i} :: ${cs[i].lc}`); }
+        for (const i of [2, 3]) { if (bBlk ? !isBlk(i) : !same(i)) note("I4 line B/C card wrong in a partial block", `${tag} i=${i} :: ${cs[i].lc}`); }
+        const pre = [...un(r.els.output.innerHTML).matchAll(/<pre>([\s\S]*?)<\/pre>/g)].map((m) => m[1].replace(/<[^>]+>/g, ""));
+        const oh2 = r.els.output.innerHTML;
+        const O = r.OUT, OT = tw.OUT;
+        if (aBlk) { if (O.script !== "" || !oh2.includes(D2.blkDocScript)) note("I5 script not withheld cleanly when A is blocked", tag); }
+        else if (O.script !== OT.script || !pre.includes(O.script)) note("I5b script changed or not shown when only B/C is blocked", tag);
+        if (bBlk) { if (O.record !== "" || !oh2.includes(D2.blkDocRecord)) note("I6 record not withheld cleanly when B/C is blocked", tag); }
+        else if (O.record !== OT.record || !pre.includes(O.record)) note("I6b record changed or not shown when only A is blocked", tag);
+        if (pre.length !== 3 - (aBlk ? 1 : 0) - (bBlk ? 1 : 0) || !pre.includes(O.memo)) note("I7 partial block: wrong number of panels or memo not shown", `${tag} n=${pre.length}`);
+        // memo: only the blocked line's own sentences change, all the others stay identical to the twin
+        const ml = O.memo.split("\n"), mt = OT.memo.split("\n").filter((l) => !(aBlk && tw.L.a2.manualNote && l.trim() === tw.L.a2.manualNote.trim()));
+        if (ml.length !== mt.length) note("I8 partial block: memo has a different number of lines", `${tag} ${ml.length} vs ${mt.length}`);
+        else {
+          const diff = ml.map((l, i) => (l !== mt[i] ? i : -1)).filter((i) => i >= 0);
+          const markers = aBlk ? [D2.eA_blk, D2.m3phoneBlk, D2.m3dBlk, D2.m4aBlk, D2.m4bBlk] : [D2.eBC_blk, D2.m3bBlk, D2.m4cBlk, D2.m4dBlk];
+          const want = aBlk ? 6 : 4;
+          if (diff.length !== want) note("I8b partial block: memo changed other than on the blocked lines", `${tag} changed=${diff.length} want ${want}`);
+          for (const i of diff) if (!markers.some((m) => ml[i].includes(m)) && !(aBlk && ml[i].includes("〔" + D2.ph + "〕"))) note("I8c partial block: changed memo line is not a blocked-line note", `${tag} :: ${ml[i].slice(0, 100)}`);
+          const gone = aBlk ? [ts[0].lc, ts[1].lc] : [ts[2].lc];
+          for (const g of gone) if (/\d{4}-\d\d-\d\d/.test(g) && (O.memo.includes(g) || oh2.includes(g))) note("I9 blocked line's date still shown", `${tag} :: ${g}`);
+        }
+        continue;
+      }
       if (expBlock) {
         blockedSeen++;
         // simulate a previous good result still on screen, then generate() with the blocking input: everything stale must go
@@ -634,6 +722,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
         const li = [...alH.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1]);
         if (li.length !== r.miss.length || li.some((t, i) => t !== r.miss[i]) || !alH.includes(vm.runInContext("T().missHead", r.ctx))) note("B3b alert text is not the missing-field list", `${tag} :: ${alH.slice(0, 160)}`);
         if (pd === "no" && major && !r.miss.some((m) => (lang === "zh" ? /矛盾/ : /contradicts/).test(m))) note("B4 wrong block reason", tag);
+        if (!r.miss.some((m) => m.includes(vm.runInContext("T().confirm", r.ctx).replace(/<[^>]+>/g, "").replace(/\s*\*$/, "")))) note("B4c wrong block reason (missing confirmation)", tag);
         if (leak === "early" && occurSet && pd !== "no" && !r.miss.some((m) => (lang === "zh" ? /早於事件發生時間/ : /earlier than the incident occurred/).test(m))) note("B4b wrong block reason (early leak)", tag);
         const lh = r.els.lines.innerHTML;
         if (cnt(lh, '<p class="lc">—</p>') !== 4 || /\d{4}-\d\d-\d\d/.test(lh)) note("B5 deadline cards not cleared after block", `${tag} :: ${lh.slice(0, 120)}`);
@@ -642,8 +731,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
         continue;
       }
       rendered++;
-      const lines = [...un(r.els.lines.innerHTML).matchAll(/<div class="line[^"]*"><p class="ln">([\s\S]*?)<\/p><p class="lt">([\s\S]*?)<\/p><p class="lc">([\s\S]*?)<\/p>(?:<p class="lnote">([\s\S]*?)<\/p>)?<\/div>/g)]
-        .map((m) => ({ name: m[1], text: m[2], lc: m[3], note: m[4] || "" }));
+      const lines = parseCards(r);
       if (lines.length !== 4) { note("S0 screen has not 4 cards", tag); continue; }
       const [cA1, cA2, cB, cC] = lines;
       const S = r.OUT.script, R = r.OUT.record, M = r.OUT.memo;
@@ -712,6 +800,17 @@ for (const [n, o, a1, a2, b, manual] of ins) {
           if (impact !== "yes" && hd.includes(X.hdYes)) note("H3 hint treats event as major while impact is " + impact, tag);
         } else if (!hd.includes(X.hdBankNo)) note("H4 bank hint lacks item 7 explanation", tag);
       }
+      // ---- phone script: the personal data count line follows the compromise status
+      if (!aOff) {
+        const gA = pd === "yes" ? (cn[0] || X.unknown) : X.unknown, gB = pd === "yes" ? (cn[1] || X.unknown) : X.unknown;
+        const wantPd = pd === "no" ? (lang === "zh" ? "涉及個人資料：不適用（已查明沒有個資受侵害）。" : "Personal data involved: not applicable (established that no personal data was compromised).")
+          : (lang === "zh" ? `涉及個人資料：一般個資 ${gA} 筆、特種個資 ${gB} 筆。` : `Personal data involved: ${gA} general records, ${gB} sensitive records.`);
+        if (S.split("\n").filter((l) => l.trim() === wantPd).length !== 1) note("S1 phone script personal data count line", `${tag} want ${wantPd}`);
+      }
+      // ---- urgent styling: the card class must follow the state
+      if (/urgent/.test(cA1.cls) !== (!aOff && harm !== "no")) note("U1 A1 card urgent class", `${tag} cls=${cA1.cls}`);
+      if (/urgent/.test(cB.cls) !== major) note("U2 B card urgent class", `${tag} cls=${cB.cls}`);
+      if (/urgent/.test(cA2.cls) || /urgent/.test(cC.cls)) note("U3 A2/C card must not be urgent", tag);
       // ---- oracle B
       const bBase = leak === "valid" ? LEAKV : leak === "early" ? LEAKE : FOUND;
       const bDt = dtW(new Date(bBase.getTime() + 72 * 3600000), lang);
@@ -724,7 +823,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
         if (R.includes(dayS(new Date(bBase.getTime() + 72 * 3600000))) || R.includes(X.leakLine) || recL.some((l) => X.rec72re.test(l) && /□是|□Yes/.test(l))) note("B record pd=no residue", tag);
       } else {
         const clarB = major && pd === "pending";
-        const wantB = (major ? bDt : bDt + X.bMark) + (clarB ? X.clarMark : "");
+        const wantB = (major ? bDt : bDt + X.bMark) + (clarB ? X.clarMark : "") + (major && !bLeak ? X.bStandMark : "");
         if (cB.lc !== wantB) note("B screen cutoff/mark", `${tag} exp=${wantB} got=${cB.lc}`);
         if (!m4c.includes(bDt) || cnt(m4c, X.trig) !== (major ? 0 : 1)) note("B memo date/mark", `${tag} :: ${m4c.slice(0, 200)}`);
         const baseT = bLeak ? X.leakPh : X.foundPh;
@@ -732,6 +831,9 @@ for (const [n, o, a1, a2, b, manual] of ins) {
         if (bLeak ? !(cB.note.includes(X.leakPh)) || cB.note.includes(X.notEntered) : !(cB.note.includes(X.notEntered) && cB.note.includes(X.foundPh))) note("B screen note start field", `${tag} :: ${cB.note.slice(0, 200)}`);
         if (!m4c.includes(baseT) && !(major && !bLeak)) note("B memo start field", `${tag} :: ${m4c.slice(0, 200)}`);
         if (bLeak && m4c.includes(X.stand)) note("B memo stand-in with leak time", tag);
+        if (cnt(m4c, X.bStandMark) !== (major && !bLeak ? 1 : 0)) note("B2s memo: provisional mark for a stand-in start", `${tag} :: ${m4c.slice(0, 200)}`);
+        if (cnt(R, X.bStandMark) !== (major && !bLeak ? 1 : 0)) note("B3s record: provisional mark for a stand-in start", tag);
+        if (cnt(S, X.bStandMark) !== 0) note("B4s script carries a line B mark", tag);
         const due = recL.filter((l) => l.includes(bDt));
         if (due.length !== 1) note("B record date lines", `${tag} n=${due.length}`);
         else {
@@ -807,10 +909,85 @@ for (const [n, o, a1, a2, b, manual] of ins) {
     }
     const keys = Object.keys(viol);
     const nViol = keys.reduce((a, k) => a + viol[k].length, 0);
-    const expectedCombos = 2 * (9 * 2 + 3 * 2 * 2) * 3 * 2 * 3 * TIMES.length * COUNTS.length;
-    check(`oracle matrix: exactly ${expectedCombos} combinations`, combos === expectedCombos, `got ${combos}`);
-    check(`oracle matrix: blocked combinations ${blockedExp} all verified blocked (${blockedSeen}), ${rendered} rendered`, blockedSeen === blockedExp && blockedSeen + rendered === combos, `exp ${blockedExp} seen ${blockedSeen} rendered ${rendered}`);
+    const expectedCombos = 2 * (9 * 2 + 3 * 2 * 2) * 3 * 2 * 3 * TIMES.length * COUNTS.length * 2;
+    if (!process.env.MUTANT || process.env.MUT_FULL) check(`oracle matrix: exactly ${expectedCombos} combinations`, combos === expectedCombos, `got ${combos}`);
+    check(`oracle matrix: blocked combinations ${blockedExp} all verified blocked (${blockedSeen}), ${rendered} rendered`, blockedSeen === blockedExp && partialSeen === partialExp && partialExp > 0 && blockedSeen + partialSeen + rendered === combos, `exp ${blockedExp} seen ${blockedSeen} partial ${partialSeen}/${partialExp} rendered ${rendered}`);
+    check(`oracle matrix: ${partialSeen} partial-block combinations (one line blocked, the others independent) all checked against their unblocked twin`, partialSeen === partialExp && partialSeen > 0);
     check(`oracle matrix: 0 violations (${nViol} found)`, keys.length === 0, keys.map((k) => `${k} x${viol[k].length}: ${viol[k].slice(0, 2).join(" ;; ")}`).join("\n    "));
+  }
+  // ===== v2.10: A, B and C are independent; one defective line must not blank the others =====
+  {
+    const base = { found: "2026-12-07T09:00", confirm: "2026-12-07T09:30", occur: "2026-12-07T09:00", leak: "", pd: "yes", major: true, harm: "yes", impact: "yes" };
+    const cls = (r) => { const a = (r.miss.a || []).length, b = (r.miss.b || []).length; return r.miss.length === 0 ? "none" : r.miss.length - a - b > 0 ? "common" : a && b ? "A+B" : a ? "A" : "B"; };
+    const T = [
+      ["confirmation blank", { confirm: "" }, "A"], ["confirmation before discovery", { confirm: "2026-12-07T08:00" }, "A"], ["harm not chosen", { harm: "" }, "A"], ["impact not chosen", { impact: "" }, "A"],
+      ["bank report before confirmation", { sector: "bank", impact: "", report: "2026-12-07T09:00" }, "A"],
+      ["compromise status not chosen", { pd: "" }, "B"], ["leak time earlier than the occurrence", { leak: "2026-12-06T00:00" }, "B"], ["pd=no with major ticked", { pd: "no" }, "B"], ["leak time unreadable", { raw: { f_leak: "garbage" } }, "B"],
+      ["organisation blank", { org: "" }, "common"], ["discovery blank", { found: "" }, "common"], ["occurrence after discovery", { occur: "2026-12-07T10:00" }, "common"], ["affected people blank", { count: "" }, "common"],
+      ["confirmation blank and pd=no with major", { confirm: "", pd: "no" }, "A+B"],
+    ];
+    for (const lang of ["zh", "en"]) for (const [name, o, want] of T) {
+      const r = run({ lang, ...base, ...o });
+      check(`independence (${lang}): ${name} blocks only ${want}`, cls(r) === want, `got ${cls(r)} :: ${r.miss.join("|")}`);
+      const nOut = (r.els.output.innerHTML.match(/<pre>/g) || []).length;
+      const wantDocs = want === "none" ? 3 : want === "common" || want === "A+B" ? 0 : 2;
+      check(`independence (${lang}): ${name}: ${wantDocs} panels shown`, nOut === wantDocs, `got ${nOut}`);
+      if (want === "A") check(`independence (${lang}): ${name}: record and line B/C cards survive`, !!r.OUT.record && !r.OUT.script && !!r.OUT.memo && !/—/.test(r.els.lines.innerHTML.split('<div class="line').slice(3).join("")), r.els.lines.innerHTML.slice(0, 200));
+      if (want === "B") check(`independence (${lang}): ${name}: script and line A cards survive`, !!r.OUT.script && !r.OUT.record && !!r.OUT.memo && !/—/.test(r.els.lines.innerHTML.split('<div class="line').slice(1, 3).join("")), r.els.lines.innerHTML.slice(0, 200));
+    }
+  }
+  // ===== v2.10: buttons, handlers and styling (what a user actually touches) =====
+  for (const lang of ["zh", "en"]) {
+    const ok = { lang, found: "2026-12-07T09:00", confirm: "2026-12-07T09:30", occur: "2026-12-07T09:00", pd: "yes", major: true, harm: "yes", impact: "yes", ng: "5", ns: "0" };
+    const r = run(ok), tt = (e) => vm.runInContext(e, r.ctx), doc = r.ctx.document;
+    const cards = () => (r.els.lines.innerHTML.match(/<div class="line/g) || []).length, docs = () => (r.els.output.innerHTML.match(/<pre>/g) || []).length;
+    check(`UI (${lang}): Generate button is bound`, typeof r.el("btnGen").handlers.click === "function");
+    r.els.output.innerHTML = ""; r.els.lines.innerHTML = ""; tt('OUT = { script:"", record:"", memo:"" }');
+    if (r.el("btnGen").handlers.click) r.el("btnGen").handlers.click();
+    check(`UI (${lang}): clicking Generate fills 3 panels and 4 cards`, docs() === 3 && cards() === 4, `docs ${docs()} cards ${cards()}`);
+    // copy and download buttons inside the output panel
+    const btn = (act, key) => ({ target: { closest: () => ({ getAttribute: (k) => (k === "data-act" ? act : key) }) } });
+    check(`UI (${lang}): output panel click handler is bound`, typeof r.el("output").handlers.click === "function");
+    doc.__copyOk = true; r.el("toast").textContent = "";
+    if (r.el("output").handlers.click) r.el("output").handlers.click(btn("copy", "script"));
+    check(`UI (${lang}): Copy puts the whole script on the clipboard path and confirms`, doc.__made && doc.__made.value === r.OUT.script ? true : (doc.__made && doc.__made.value === tt("OUT.script")), `${doc.__made && String(doc.__made.value).slice(0, 30)}`);
+    check(`UI (${lang}): Copy confirmation shown`, r.el("toast").textContent === tt("T().copied"), r.el("toast").textContent);
+    r.el("toast").textContent = "";
+    if (r.el("output").handlers.click) r.el("output").handlers.click(btn("dl", "record"));
+    check(`UI (${lang}): Download names the file and clicks it`, doc.__made && doc.__made.download === tt("T().names.record") && doc.__made.clicked === true && r.el("toast").textContent === tt("T().downloaded") + tt("T().names.record"), `${doc.__made && doc.__made.download} ${r.el("toast").textContent}`);
+    // changing any field voids the output, but switching language does not use that path
+    r.els.output.innerHTML = '<div class="doc"><pre>x</pre></div>';
+    doc.l.input({ target: { closest: (q) => (q === ".lang" ? {} : null) } });
+    check(`UI (${lang}): a language-switch event does not void the output`, tt("OUT.script") !== "");
+    doc.l.input({ target: { closest: () => null } });
+    check(`UI (${lang}): editing a field voids the earlier output`, tt("OUT.script") === "" && r.els.output.innerHTML.includes(tt("T().stale")), r.els.output.innerHTML.slice(0, 80));
+    r.el("btnGen").handlers.click();
+    doc.l.change({ target: { closest: () => null } });
+    check(`UI (${lang}): a change event also voids the output`, tt("OUT.script") === "");
+    // sector switch and language buttons
+    r.el("f_sector").value = "bank";
+    check(`UI (${lang}): sector select is bound`, typeof r.el("f_sector").handlers.change === "function");
+    if (r.el("f_sector").handlers.change) r.el("f_sector").handlers.change.call(r.el("f_sector"));
+    check(`UI (${lang}): choosing the bank sector switches the rules`, tt("SECTOR") === "bank");
+    const lb = doc.__langBtns;
+    check(`UI (${lang}): both language buttons are bound`, !!lb && lb.length === 2 && lb.every((b) => typeof b.handlers.click === "function"));
+    if (lb && lb[1].handlers.click) lb[1].handlers.click();
+    check(`UI (${lang}): the English button switches the page`, tt("LANG") === "en");
+    if (lb && lb[0].handlers.click) lb[0].handlers.click();
+    check(`UI (${lang}): the Chinese button switches the page`, tt("LANG") === "zh");
+    // reset
+    r.el("btnGen").handlers.click && r.el("f_org").value;
+    check(`UI (${lang}): Reset button is bound`, typeof r.el("btnReset").handlers.click === "function");
+    r.el("f_org").value = "X"; r.el("f_major").checked = true;
+    if (r.el("btnReset").handlers.click) r.el("btnReset").handlers.click();
+    check(`UI (${lang}): Reset clears the fields, the output and the cards`, r.el("f_org").value === "" && r.el("f_major").checked === false && tt("OUT.script") === "" && r.els.output.innerHTML.includes(tt("T().empty")) && (r.els.lines.innerHTML.match(/<p class="lc">—<\/p>/g) || []).length === 4 && r.el("alert").hidden === true);
+  }
+  {
+    const css = html.slice(html.indexOf("<style"), html.indexOf("</style>"));
+    check("style: an urgent card has its own border and background", /\.line\.urgent\s*\{[^}]*border-left-color:[^;}]+[;}][^}]*background:/.test(css) || /\.line\.urgent\s*\{[^}]*background:[^}]*border-left-color/.test(css));
+    check("style: an urgent card shows its date in the warning colour", /\.line\.urgent \.lc\s*\{[^}]*color:var\(--warn\)/.test(css));
+    check("style: an off card is dimmed", /\.line\.off\s*\{[^}]*opacity/.test(css));
+    check("style: the warning colour is defined", /--warn:\s*#[0-9a-fA-F]{3,6}/.test(css));
   }
   // ===== Validation table: every input rule, one defect at a time, with its valid neighbour =====
   {
