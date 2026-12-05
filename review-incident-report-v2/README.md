@@ -1,4 +1,4 @@
-# 審查包 v2.9（第九輪審查後修正）：金融業資安事件通報草稿產生器（看這裡）
+# 審查包 v2.10（第十輪審查後修正）：金融業資安事件通報草稿產生器（看這裡）
 
 這個分支只放審查用材料，不影響 main 與線上頁面。內容只有程式、法條原文與測試案例。
 
@@ -8,6 +8,7 @@
 - REVIEW_INSTRUCTIONS_A.md：審查者 A 的指示
 - REVIEW_INSTRUCTIONS_B.md：審查者 B 的指示
 - test-harness.js：node 自動測試（node test-harness.js index.html），載入頁面自己的程式碼對照手算結果
+- mutation-results.txt：變異測試逐項輸出（112 個變異，節錄方式見 acceptance-cases.md）
 - dom-test-mk.py、dom-test-run.sh：用 headless Chrome 跑真實頁面的測試腳本
 
 審查回覆只需列出問題、位置與依據。這個分支審完後會刪除。
