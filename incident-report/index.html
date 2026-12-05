@@ -142,6 +142,11 @@ footer{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);display
       <input type="text" id="f_org">
     </div>
 
+    <div class="field">
+      <label class="lbl" for="f_occur" id="t_occur"></label>
+      <input type="datetime-local" id="f_occur">
+    </div>
+
     <div class="two">
       <div class="field">
         <label class="lbl" for="f_found" id="t_found"></label>
@@ -391,6 +396,7 @@ zh: {
   g_basic: "基本", g_counts: "個資筆數（未明可留空，產出時填「不明」）",
   g_judge: "判斷", g_contact: "通報聯絡資訊（選填，帶入紀錄表）",
   org: "機關／公司名稱<span class=\"req\">*</span>", org_ph: "例：○○人壽保險股份有限公司",
+  occur: "事件發生時間（不明可留空；留空時 A 線需人工覆核）",
   found: "事件發現時間<span class=\"req\">*</span>",
   confirm: "事件確認時間<span class=\"req\">*</span>",
   type: "事件種類<span class=\"req\">*</span>", type_ph: "請選擇",
@@ -430,7 +436,7 @@ zh: {
   docHeads: ["1. 電話通報腳本","2. 個資侵害事故通報與紀錄表","3. 內部簽呈"],
   lines: {
     a1: "A 線 · 重大偶發事件電話通報（保險局）",
-    a1target: "通報對象：金管會保險局 ",
+    a1target: "通報對象（僅適用保險業資通安全事件）：金管會保險局 ",
     a1urgent: "客戶權益受損，須於確認後 {m} 分鐘內電話通報（自確認時間 {t} 起算）。",
     a1pending: "權益受損尚在評估。以確認後 {m} 分鐘作為保守截止；若後續確認為「是」，須依實際確認時點重算。",
     a1no: "未造成客戶權益受損，法規要求「儘速」電話通報，未訂分鐘數。",
@@ -438,8 +444,8 @@ zh: {
     a2: "A 線 · 函報詳細資料",
     a2text: "自事件發生次日起 {n} 個營業日內函報",
     b: "B 線 · 重大個資事故通報（金管會）",
-    btext: "依第 6 條附件格式，於發現後 {h} 小時內通報",
-    bnote: "自發現時間 {t} 起算，例假日均納入計算。",
+    btext: "重大個資事故（另一條線，與 A1 的 30 分鐘不同）：依第 6 條附件格式，於 {h} 小時內通報金管會",
+    bnote: "條文未明訂起算點，本工具暫自發現時間 {t} 起算（請與法遵確認）；例假日均納入計算。",
     boff: "未勾選重大個資事故，B 線不成立",
     boffnote: "若後續認定為重大事故，時限自發現時間起算，須回頭補算。",
     na: "不適用",
@@ -451,6 +457,8 @@ zh: {
     holNone: "本次計算期間未遇放假日。",
     holSome: "本次計算另排除放假日：{list}。",
     holExtra: "另已套用使用者補充假日（僅本次畫面）。",
+    a2manual: "（暫以發現時間推算，需人工覆核）",
+    a2manualNote: "事件發生時間未填：7 個營業日自「事件發生次日」起算，本日期暫以發現時間代入，可能晚於實際期限，請人工確認發生時間後重算。",
     holWarn: "此年度假日為推算，非官方公告，請依人事行政總處公告覆核（推算年度：{y}）。"
   },
   doc: {
@@ -544,6 +552,7 @@ en: {
   g_basic: "Basics", g_counts: "Record counts (leave blank if unknown; the draft will say Unknown)",
   g_judge: "Assessment", g_contact: "Notification contacts (optional, carried into the record form)",
   org: "Institution / company name<span class=\"req\">*</span>", org_ph: "e.g. ABC Life Insurance Co., Ltd.",
+  occur: "Incident occurred at (leave blank if unknown; Line A then needs manual review)",
   found: "Incident discovered at<span class=\"req\">*</span>",
   confirm: "Incident confirmed at<span class=\"req\">*</span>",
   type: "Incident type<span class=\"req\">*</span>", type_ph: "Select",
@@ -583,7 +592,7 @@ en: {
   docHeads: ["1. Telephone notification script","2. Personal data incident notification and record form","3. Internal memorandum"],
   lines: {
     a1: "Line A · Major incident telephone notification (Insurance Bureau)",
-    a1target: "Call: FSC Insurance Bureau ",
+    a1target: "Call (insurers only, information security incidents): FSC Insurance Bureau ",
     a1urgent: "Customer rights harmed. Call within {m} minutes of confirmation, counted from {t}.",
     a1pending: "Harm still under assessment. The {m} minute cutoff is shown as a conservative value. If harm is later confirmed, recompute from the actual confirmation time.",
     a1no: "No customer rights harmed. The rules require prompt telephone notification with no fixed number of minutes.",
@@ -591,8 +600,8 @@ en: {
     a2: "Line A · Written follow-up report",
     a2text: "Written report within {n} business days from the day after the incident",
     b: "Line B · Major personal data incident (FSC)",
-    btext: "Notify within {h} hours of discovery, in the Article 6 annex format",
-    bnote: "Counted from discovery at {t}. Weekends and holidays are included.",
+    btext: "Major personal data incident (a separate track from the 30-minute A1 call): notify the FSC within {h} hours, in the Article 6 annex format",
+    bnote: "The rule does not state the starting point; this tool provisionally counts from discovery at {t} (confirm with compliance). Weekends and holidays are included.",
     boff: "Major personal data incident not selected. Line B is not active.",
     boffnote: "If it is later assessed as major, the clock runs from the discovery time and must be recomputed.",
     na: "Not applicable",
@@ -604,6 +613,8 @@ en: {
     holNone: " No holiday fell inside this computation window.",
     holSome: " Holidays excluded in this computation: {list}.",
     holExtra: " User-supplied extra holidays were applied (this session only).",
+    a2manual: " (provisional, from discovery time; manual review needed)",
+    a2manualNote: "Occurrence time not entered: the 7 business days count from the day after occurrence. This date uses the discovery time as a stand-in and may be later than the real deadline. Confirm the occurrence time and recompute.",
     holWarn: "Holidays for this year are derived, not officially announced. Verify against the DGPA announcement (derived year: {y})."
   },
   doc: {
@@ -765,6 +776,7 @@ function collect(){
   var h = document.querySelector("#f_harm input:checked");
   return {
     org: val("f_org"),
+    occur: val("f_occur") ? new Date(val("f_occur")) : null,
     found: val("f_found") ? new Date(val("f_found")) : null,
     confirm: val("f_confirm") ? new Date(val("f_confirm")) : null,
     type: val("f_type"),
@@ -794,6 +806,8 @@ function validate(v){
   if (!v.confirm || isNaN(v.confirm.getTime())) miss.push(strip(L.confirm));
   if (v.found && v.confirm && !isNaN(v.found.getTime()) && !isNaN(v.confirm.getTime()) && v.confirm < v.found)
     miss.push(strip(L.confirm) + (LANG === "zh" ? "（早於發現時間）" : " (earlier than discovery)"));
+  if (v.occur && !isNaN(v.occur.getTime()) && v.found && !isNaN(v.found.getTime()) && v.occur > v.found)
+    miss.push(strip(L.occur).replace(/（.*）|\(.*\)/,"") + (LANG === "zh" ? "（晚於發現時間）" : " (later than discovery)"));
   if (!v.type) miss.push(strip(L.type));
   if (!v.sys) miss.push(strip(L.sys));
   if (!v.count) miss.push(strip(L.count));
@@ -827,14 +841,15 @@ function computeLines(v){
   }
   out.a1 = a1;
 
-  var bd = addBizDays(v.found, CFG.bizDays, v.extra);
-  out.a2 = { name: L.a2, text: L.a2text.replace("{n}", CFG.bizDays), cutoff: fmt(bd.date),
-    note: "" };
+  var occurKnown = !!(v.occur && !isNaN(v.occur.getTime()));
+  var bd = addBizDays(occurKnown ? v.occur : v.found, CFG.bizDays, v.extra);
+  out.a2 = { name: L.a2, text: L.a2text.replace("{n}", CFG.bizDays), cutoff: fmt(bd.date) + (occurKnown ? "" : L.a2manual),
+    note: "", manual: !occurKnown };
   var basis = L.holnote.replace("{y}", officialYears().join(SEP)) + (v.extra && (Object.keys(v.extra.hol).length || Object.keys(v.extra.work).length) ? L.holExtra : "");
   var warn = bd.derivedYears.length ? L.holWarn.replace("{y}", bd.derivedYears.join(SEP)) : "";
   out.a2.basis = basis + (warn ? " " + warn : "");
   out.a2.warn = warn;
-  out.a2.note = basis + (bd.skipped.length ? L.holSome.replace("{list}", bd.skipped.join(SEP)) : L.holNone) + (warn ? " " + warn : "");
+  out.a2.note = (occurKnown ? "" : L.a2manualNote + " ") + basis + (bd.skipped.length ? L.holSome.replace("{list}", bd.skipped.join(SEP)) : L.holNone) + (warn ? " " + warn : "");
   out.bd = bd;
 
   var b = { name: L.b };
@@ -1165,6 +1180,7 @@ function applyLang(lang){
   setHTML("t_hint", L.hint);
   setText("t_g_basic", L.g_basic);
   setHTML("t_org", L.org);
+  setHTML("t_occur", L.occur);
   setHTML("t_found", L.found);
   setHTML("t_confirm", L.confirm);
   setHTML("t_type", L.type);
@@ -1231,7 +1247,7 @@ function applyLang(lang){
 /* ===================== 事件 ===================== */
 document.getElementById("btnGen").addEventListener("click", generate);
 document.getElementById("btnReset").addEventListener("click", function(){
-  ["f_org","f_found","f_confirm","f_type","f_sys","f_count","f_n_general","f_n_special",
+  ["f_org","f_occur","f_found","f_confirm","f_type","f_sys","f_count","f_n_general","f_n_special",
    "f_data","f_status","f_summary","f_person","f_title","f_tel","f_mail","f_addr","f_extra"].forEach(function(id){
     var e = document.getElementById(id); if (e) e.value = "";
   });
