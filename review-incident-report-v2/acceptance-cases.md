@@ -90,3 +90,12 @@ Pie's v2.2 re-review (5 items) was checked against the code and the official tex
 - B line: unticked and pd is not "no" = conservative estimate with a "major status not assessed, not triggered, does not mean no report is due" label. pd = no = not applicable. Ticked with pd = no is rejected. The text no longer calls discovery time the legal start.
 - C line: the pending state has no immediate deadline; the record's notify section follows the three states; pd_def cites the Article 12 breach condition and Article 6(1)(1) of the FSC security regulations.
 - Not run: no real-browser end-to-end suite beyond manual headless-Chrome dumps of selected cases.
+
+## Review round 4 (2026-12-05, local v2.4)
+Pie's v2.3 re-review (5 items) was checked against the code and the official text (GL002087 point 2(1) items 7 and 9 and point 3(1)(2)(3)(5); GL004241; GL000933 Article 6 and its annex; PDPA Article 12 and Enforcement Rules Article 22). All 5 were valid; all were fixed in v2.4. The harness now has 212 checks (v2.3: 174). Run and passed under Asia/Taipei, UTC, America/Los_Angeles and Pacific/Auckland. The same harness fails against the v2.3 file, so the new checks discriminate.
+- Bank item 7: "No" and "assessing" no longer state that the incident was an information security incident or that customers were not harmed. Output only says item 7 is not met or the overall conditions are unconfirmed, and other items are for a separate manual decision. A2, memo, script hint and police-notice lines follow the same wording.
+- Item 9: the screen note, memo and A1 text now carry both limbs (fine of NT$1 million or more or other major sanction; risk of major sanction from inspection results and the like).
+- Insurer: the 30 minute rule (item 7 AND harm) and the materiality threshold are judged separately in the memo. impact=pending with harm=no no longer promises 30 minutes; impact=yes with harm=pending marks A1 as conservative and shows no completed or not completed status.
+- B: the official record wording ("after discovering the personal data leak") is kept; the incident discovery time is labelled as a stand-in that may differ. The English field text no longer says "not timed".
+- C: the three things are separate. Compromise established, whether the Article 12 conditions are met (compliance decides), and the actual notice status (left blank for the user). Nothing infers "not yet notified" or "handled immediately".
+- Not run: no browser end-to-end suite; headless Chrome dumps of selected cases only.
