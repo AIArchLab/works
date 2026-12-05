@@ -66,3 +66,7 @@
 
 ## v2.5 additions
 - GL000933 Article 6 gives no starting point for the 72 hours. The official annex field reads "after discovering the personal data leak", so the tool has a separate optional field for that time and labels any stand-in provisional.
+
+## v2.6 additions
+- GL002087 point 2(1) item 9 applies only where the head office of a financial holding company or domestic bank learns of the event at its overseas or mainland China subsidiary or branch; both limbs refer to the local authority (the fine or major sanction, and the inspection results).
+- GL000933 Article 6 annex: only the question "after discovering the personal data leak" appears; there is no separate time field.
