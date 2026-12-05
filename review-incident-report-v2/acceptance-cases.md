@@ -114,4 +114,14 @@ Pie's v2.5 re-review items (1), (2), (4) and (5), plus Base44's low-severity ite
 - Line C: with "established" the on-screen deadline keeps the Article 12 condition.
 - Record: with pd = no, the leak time line is not printed.
 - Layout: at a 375px viewport width the page scrolled sideways (scroll width 524px) in v2.5. The cause was grid and datetime inputs with no min-width. Fixed (scroll width 375px), measured in headless Chrome with an iframe at 390px (375px client width). Not tested on real phones.
+- Whole-tool state-matrix scan (added to the harness): lang (zh/en) x sector (insurer/bank) x harm (yes/no/pending) x insurer impact (yes/no/pending) x pd (yes/no/pending) x major (on/off) x leak time (blank/valid) x occurrence time (blank/filled) = 576 combinations, 96 of which are blocked by validation (pd = no with major ticked). For each remaining combination it checks screen, script, memo and record: no undefined/NaN, no Chinese text in English output, the estimate mark appears exactly once next to each estimated date (A1, A2, B) and never when a line is off, status wording matches across outputs, B and C are marked not applicable with no residual output when pd = no, leak-time line only when pd is not no, stand-in wording only when no leak time, no invented notice status, no website notice, police notice present when A applies. v2.6 fails this scan in 3 categories (400 combinations); v2.7 passes all.
+- Not run: no full browser end-to-end suite.
+
+## Review round 7 (2026-12-05, local v2.7)
+Pie's v2.6 re-review items (1), (3), (4) and (5) were checked against GL002087 point 3(5), GL004241 points 2 and 3, GL000933 Article 6 and the Enforcement Rules Article 22. All 4 were valid and fixed. The harness now has 291 checks (v2.6: 258), run under Asia/Taipei, UTC, America/Los_Angeles and Pacific/Auckland. 18 fail on the v2.6 file.
+- Pending A1 and A2: the "conservative estimate, not triggered" mark is part of the date itself, so the screen card, script and memo all show it once, next to the date.
+- Insurer impact = pending with harm = no: the memo status says prompt notice rests on the premise that it is a major incidental event and applicability is pending.
+- Line B pending with a leak time entered: the memo says the estimate counts from that time.
+- pd = no: the leak time field is ignored and not validated, so an early value there no longer blocks the drafts.
+- Record: website notice is no longer listed as an ordinary notice method; public means are limited to cases where individual notice would cost too much, after weighing technical feasibility and privacy (Enforcement Rules Article 22).
 - Not run: no full browser end-to-end suite.
