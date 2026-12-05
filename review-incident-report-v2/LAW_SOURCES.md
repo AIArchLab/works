@@ -63,3 +63,6 @@
 ## v2.4 additions
 - GL002087 point 2(1) item 9: (1) a fine of NT$1 million equivalent or more, or another major sanction, imposed by the local authority; (2) inspection results that mention further measures, reserving the right to impose administrative fines, a rating downgrade and the like, so that a major sanction is likely. Point 3(3) excludes item 9 events from the Central Bank and CDIC notice.
 - GL000933 Article 6 and the official annex "Personal Data Breach Report and Record Form": the form field reads "after discovering the personal data leak". The Article itself states no starting point. Holidays are counted; unknown fields may be filled "unknown" and updated later.
+
+## v2.5 additions
+- GL000933 Article 6 gives no starting point for the 72 hours. The official annex field reads "after discovering the personal data leak", so the tool has a separate optional field for that time and labels any stand-in provisional.
