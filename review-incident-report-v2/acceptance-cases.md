@@ -6,21 +6,21 @@ Run by opening `index.html` locally (double-click, or serve the folder with any 
 - Input: found 2026-12-02 14:00, confirmed 2026-12-02 14:10, harm = 是, major incident = checked.
 - Expected:
   - A1 phone-report cutoff: **2026-12-02 14:40（週三）** (confirmed + 30 minutes)
-  - A2 filing cutoff: **2026-12-11 23:59（週五）** (7 business days from the next day; no holidays in span)
+  - A2 filing cutoff: **2026-12-11（週五，當日截止，條文未訂時刻）** (7 business days from the next day; no holidays in span)
   - B 72-hour cutoff: **2026-12-05 14:00（週六）** (weekends/holidays count)
 
 ## Case 2 — holiday-spanning (2026-09-24 10:00)
 - Input: found 2026-09-24 10:00, confirmed 2026-09-24 10:30, harm = 是, major incident = checked.
 - Expected:
   - A1: **2026-09-24 11:00（週四）**
-  - A2: **2026-10-07 23:59（週三）**; the note must list excluded holidays **2026-09-25 (中秋節) and 2026-09-28 (教師節)**
+  - A2: **2026-10-07（週三，當日截止，條文未訂時刻）**; the note must list excluded holidays **2026-09-25 (中秋節) and 2026-09-28 (教師節)**
   - B: **2026-09-27 10:00（週日）**
 
 ## Case 3 — Lunar New Year span (2026-02-13 09:00)
 - Input: found 2026-02-13 09:00, confirmed 2026-02-13 09:30, harm = 是, major incident = checked.
 - Expected:
   - A1: **2026-02-13 10:00（週五）**
-  - A2: **2026-03-04 23:59（週三）**; the note must list excluded holidays **2026-02-16 … 2026-02-20 (春節) and 2026-02-27 (和平紀念日補假)**
+  - A2: **2026-03-04（週三，當日截止，條文未訂時刻）**; the note must list excluded holidays **2026-02-16 … 2026-02-20 (春節) and 2026-02-27 (和平紀念日補假)**
   - B: **2026-02-16 09:00（週一）**
 
 ## General checks
@@ -37,12 +37,12 @@ New optional field: 事件發生時間 (occurrence). Line A2 (7 business days, w
 
 | # | occurrence | discovery | confirmation | expected A2 | note |
 |---|---|---|---|---|---|
-| 5 | 2026-12-01 23:00 | 2026-12-02 14:00 | 2026-12-02 14:10 | 2026-12-10 23:59（週四） | occurrence day before discovery (old tool: 12-11) |
-| 6 | 2026-12-02 10:00 | 2026-12-07 09:00 | 2026-12-07 09:30 | 2026-12-11 23:59（週五） | 5-day gap (old tool: 12-16). B = 2026-12-10 09:00（週四）, A1 = 2026-12-07 10:00 |
-| 7 | blank | 2026-12-07 09:00 | 2026-12-07 09:30 | 2026-12-16 23:59（週三）+ manual-review flag | provisional only |
-| 8 | 2026-09-24 10:00 | 2026-09-30 10:00 | 2026-09-30 10:30 | 2026-10-07 23:59（週三） | holidays 09-25 中秋, 09-28 教師節 excluded |
+| 5 | 2026-12-01 23:00 | 2026-12-02 14:00 | 2026-12-02 14:10 | 2026-12-10（週四，當日截止，條文未訂時刻） | occurrence day before discovery (old tool: 12-11) |
+| 6 | 2026-12-02 10:00 | 2026-12-07 09:00 | 2026-12-07 09:30 | 2026-12-11（週五，當日截止，條文未訂時刻） | 5-day gap (old tool: 12-16). B = 2026-12-10 09:00（週四）, A1 = 2026-12-07 10:00 |
+| 7 | blank | 2026-12-07 09:00 | 2026-12-07 09:30 | 2026-12-16（週三，當日截止，條文未訂時刻）+ manual-review flag | provisional only |
+| 8 | 2026-09-24 10:00 | 2026-09-30 10:00 | 2026-09-30 10:30 | 2026-10-07（週三，當日截止，條文未訂時刻） | holidays 09-25 中秋, 09-28 教師節 excluded |
 
-Cases 1-3 of the original file are unchanged only when occurrence = discovery. Results above were hand-counted and matched by node harness (test-harness.js, run on both files).
+Cases 1-3 of the original file are unchanged only when occurrence = discovery. Results above were hand-counted. test-harness.js (added in review round 1) reruns them against the real page code.
 
 ## Cases 9-12: bank / financial institution sector (added 2026-12-05, local, not deployed)
 
@@ -50,7 +50,22 @@ Select 機構類別 = 銀行業等「金融機構」. Line A1 (30 min from confi
 
 | # | confirmation | actual notice | expected A1 | expected A2 |
 |---|---|---|---|---|
-| 9 | 2026-12-07 09:30 | blank | 2026-12-07 10:00（週一） | 2026-12-16 23:59（週三）+ manual-review flag |
-| 10 | 2026-12-07 09:30 | 2026-12-09 10:00 | 2026-12-07 10:00（週一） | 2026-12-18 23:59（週五） |
+| 9 | 2026-12-07 09:30 | blank | 2026-12-07 10:00（週一） | 2026-12-16（週三，當日截止，條文未訂時刻）+ manual-review flag |
+| 10 | 2026-12-07 09:30 | 2026-12-09 10:00 | 2026-12-07 10:00（週一） | 2026-12-18（週五，當日截止，條文未訂時刻） |
 
 Run in headless Chrome against the real DOM (dom-test-mk.py builds the page, dom-test-run.sh runs it); both results matched the hand count (12-08 is day 1 for case 9).
+
+## Review round 1 (2026-12-05, local v2.1)
+
+Changes after an outside review (19 items; see the report to Allen). A2 deadlines now display as a date with 「當日截止，條文未訂時刻」 (the rules give no time of day). Insurer mode has a new required field 「是否足以影響保險業信譽、危及正常營運或金融秩序」 (answer 是 in cases 1-8). Bank mode shows the occurrence field too (used only for the personal data record).
+
+| # | input | expected |
+|---|---|---|
+| 11 | bank, harm = 否 | A1 and A2 show 不成立; category line does not claim item 7; B and C still computed |
+| 12 | insurer, impact = 否 | A1 and A2 show 不成立 |
+| 13 | insurer, impact blank | one missing field reported |
+| 14 | occurrence 2026-12-01 23:00, discovery 12-02 14:00 | record form shows 事件發生時間 2026-12-01 23:00; blank occurrence shows discovery time with a flag |
+| 15 | any major personal data incident | 72-hour yes/no boxes both blank, due time printed |
+| 16 | switch zh to en to zh after choosing type and status | selections kept |
+
+Run: `node test-harness.js index.html` (61 checks).
