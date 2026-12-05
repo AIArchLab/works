@@ -42,8 +42,139 @@ function makeCtx() {
 }
 
 let pass = 0, fail = 0;
+// ===== Mutation self-test: node test-harness.js index.html --mutate =====
+// Plants one deliberate defect at a time into a copy of the page. Every mutant must make this suite fail.
+if (process.argv.includes("--mutate")) {
+  const cp = require("child_process"), os = require("os"), path = require("path");
+  const MUT = [
+    // the three mutants Pie planted, plus the bank/insurer stand-in start point
+    ["record panel not rendered", 'renderDoc("record", H[1], OUT.record) +', ""],
+    ["alert text cleared", 'alertBox.innerHTML = T().missHead + "<ul>" + miss.map(function(m){ return "<li>" + esc(m) + "</li>"; }).join("") + "</ul>";', 'alertBox.innerHTML = "";'],
+    ["deadline cards not cleared after block", '    emptyLines();\n    OUT = { script:"", record:"", memo:"" };\n    return;', '    OUT = { script:"", record:"", memo:"" };\n    return;'],
+    ["bank A2 stand-in start = discovery instead of confirmation", "(isBank ? v.confirm : v.found)", "v.found"],
+    ["insurer A2 stand-in start = confirmation instead of discovery", "(isBank ? v.confirm : v.found)", "v.confirm"],
+    // constants and calculations
+    ["30 minute rule becomes 31", "minuteRule: 30", "minuteRule: 31"],
+    ["72 hour rule becomes 71", "hourRule: 72", "hourRule: 71"],
+    ["7 business days becomes 6", "bizDays: 7", "bizDays: 6"],
+    ["A1 counted from discovery, not confirmation", "a1.cutoff = fmt(addMin(v.confirm, CFG.minuteRule));\n    a1.note = L.a1urgent", "a1.cutoff = fmt(addMin(v.found, CFG.minuteRule));\n    a1.note = L.a1urgent"],
+    ["B ignores the leak time", "var bBase = leakKnown ? v.leak : v.found;", "var bBase = v.found;"],
+    ["weekday names shifted", 'var WK_ZH = ["日","一","二","三","四","五","六"];', 'var WK_ZH = ["一","二","三","四","五","六","日"];'],
+    // estimate marks
+    ["A2 estimate mark dropped", 'if (!out.a2.off && aState === "pending") out.a2.cutoff += L.pendMark;', ""],
+    ["A1 estimate mark dropped", 'if (!out.a1.off && out.a1pend && v.harm !== "no") out.a1.cutoff += L.pendMark;', ""],
+    ["B clarification mark dropped", '(v.pd === "pending" ? L.bClarMark : "")', '""'],
+    // validation
+    ["early leak time check inverted", "v.leak < v.occur)", "v.leak > v.occur)"],
+    ["early leak time blocks pd=no", 'if (v.pd !== "no" && v.leak && !isNaN(v.leak.getTime()) && v.occur', "if (v.leak && !isNaN(v.leak.getTime()) && v.occur"],
+    ["pd=no with major no longer blocked", 'if (v.pd === "no" && v.major) miss.push', "if (false) miss.push"],
+    ["confirmation before discovery no longer blocked", "v.confirm < v.found)", "false)"],
+    ["count format check removed", 'if (v.nGeneral && !/^\\d{1,12}$/.test(v.nGeneral))', "if (false)"],
+    ["bank report before confirmation no longer blocked", "v.report < v.confirm)", "false)"],
+    ["discovery time no longer required", "if (!v.found || isNaN(v.found.getTime())) miss.push", "if (false) miss.push"],
+    ["occurrence later than discovery no longer blocked", "v.occur > v.found)", "false)"],
+    ["organisation no longer required", "if (!v.org) miss.push", "if (false) miss.push"],
+    ["summary no longer required", "if (!v.summary) miss.push", "if (false) miss.push"],
+    ["system no longer required", "if (!v.sys) miss.push", "if (false) miss.push"],
+    ["status no longer required", "if (!v.status) miss.push", "if (false) miss.push"],
+    ["incident type no longer required", "if (!v.type) miss.push", "if (false) miss.push"],
+    ["personal data status no longer required", "if (!v.pd) miss.push", "if (false) miss.push"],
+    ["customer harm no longer required", "if (!v.harm) miss.push", "if (false) miss.push"],
+    ["people count format check removed", 'else if (!/^\\d{1,12}$/.test(v.count))', "else if (false)"],
+    ["special count format check removed", 'if (v.nSpecial && !/^\\d{1,12}$/.test(v.nSpecial))', "if (false)"],
+    ["extra holiday errors ignored", "if (v.extra && v.extra.bad.length) miss.push", "if (false) miss.push"],
+    ["insurer impact no longer required", 'if (v.sector !== "bank" && !v.impact) miss.push', "if (false) miss.push"],
+    ["police sentence for pending state dropped", 'L.aState === "pending" ? D.ePolicePend', "false ? D.ePolicePend"],
+    // content that no earlier rule reached
+    ["insurer hotline digit changed", "0963-393-283", "0963-393-284"],
+    ["bank hotline digit changed", "02-89691294", "02-89691295"],
+    ["central bank phone changed", "02-23571433", "02-23571434"],
+    ["deposit insurer mailbox changed", "mcr@cdic.gov.tw", "mcr@cdic.gov.tx"],
+    ["bank online system code changed", "WB020W", "WB020X"],
+    ["HTML escaping of & removed", '.replace(/&/g,"&amp;")', ""],
+    ["HTML escaping of < removed", '.replace(/</g,"&lt;")', ""],
+    ["English weekday names shifted", 'var WK_EN = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];', 'var WK_EN = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];'],
+    ["official holiday 2026-09-28 changed", '"2026-09-28"', '"2026-09-29"'],
+    ["download file names changed", 'names: { script:"電話通報腳本.txt"', 'names: { script:"x.txt"'],
+    ["verification date changed", 'verified: "2026-12-05"', 'verified: "2026-12-04"'],
+    ["disclaimer dropped from drafts", "o.push(D.disc);", ""],
+    ["memo subject uses organisation, not system", 'D.memoSubject.replace("{s}", v.sys)', 'D.memoSubject.replace("{s}", v.org)'],
+    ["memo shows discovery time as confirmation time", '.replace("{c}", fmt(v.confirm))', '.replace("{c}", fmt(v.found))'],
+    ["affected people count not formatted", "o.push(\"   \" + D.m2a.replace(\"{n}\", nf(v.count)));", "o.push(\"   \" + D.m2a.replace(\"{n}\", v.count));"],
+    ["record system line uses wrong count", 'D.r_sysline.replace("{s}", v.sys).replace("{n}", nf(v.count))', 'D.r_sysline.replace("{s}", v.sys).replace("{n}", v.count)'],
+    ["status line dropped from record", 'o.push("   " + D.r_m4 + v.status);', ""],
+    ["summary dropped from record", 'o.push("   " + v.summary);\n  o.push("   " + D.r_sysline', 'o.push("   ");\n  o.push("   " + D.r_sysline'],
+    ["extra holidays ignored in A2", "bd = addBizDays(occurKnown ? baseT : (isBank ? v.confirm : v.found), CFG.bizDays, v.extra)", "bd = addBizDays(occurKnown ? baseT : (isBank ? v.confirm : v.found), CFG.bizDays, null)"],
+    // record form
+    ["incident type ticked although compromise not established", "box(pdSure && i===ki)", "box(i===ki)"],
+    ["hold note removed", 'if (!pdSure) o.push(D.kindHold.replace("{s}", v.pd === "no" ? D.pdNoName : D.pdPendName).replace("{t}", v.type));\n  else', "if (false) {}\n  else"],
+    ["general count ticked although not established", "box(pdSure && Number(v.nGeneral) > 0)", "box(Number(v.nGeneral) > 0)"],
+    ["special count ticked although not established", "box(pdSure && Number(v.nSpecial) > 0)", "box(Number(v.nSpecial) > 0)"],
+    ["entered general count carried while pending", "(pdSure ? (v.nGeneral || D.r_unknown) : D.r_unknown)", "(v.nGeneral || D.r_unknown)"],
+    ["entered special count carried while pending", "(pdSure ? (v.nSpecial || D.r_unknown) : D.r_unknown)", "(v.nSpecial || D.r_unknown)"],
+    ["record count line kept when pd=no", 'if (v.pd === "no") o.push(D.r_total + D.r_totalNo);\n  else ', ""],
+    ["memo counts carried while pending", '(v.pd === "yes" && v.nGeneral) || D.r_unknown', "v.nGeneral || D.r_unknown"],
+    ["memo counts kept when pd=no", 'v.pd === "no" ? D.m2bNo : D.m2b', "D.m2b"],
+    ["reconcile note missing in record", 'if (v.pd === "pending") o.push(D.r_72clar);', ""],
+    ["leak time line printed when pd=no", 'if (v.pd !== "no" && v.leak && !isNaN(v.leak.getTime())) o.push(D.r_leakL', "if (v.leak && !isNaN(v.leak.getTime())) o.push(D.r_leakL"],
+    ["72 hour question pre-ticked Yes", "box(false) + D.r_yes", "box(true) + D.r_yes"],
+    ["incident type list order changed", 'var zhIdx = ["竊取","洩漏","竄改","毀損","滅失"]', 'var zhIdx = ["洩漏","竊取","竄改","毀損","滅失"]'],
+    ["occurrence time line shows discovery time", "o.push(D.r_when + fmt(v.occur));", "o.push(D.r_when + fmt(v.found));"],
+    ["notice timing wording ignores pending", 'v.pd === "pending" ? D.r_notifyTimePend : D.r_notifyTime', "D.r_notifyTime"],
+    // memo
+    ["memo says B applies even if compromise pending", '(v.pd === "pending" ? D.eB_onClar : D.eB_on)', "D.eB_on"],
+    ["memo status line drops reconcile note", '(v.pd === "pending" ? D.m3bClar : D.m3bYes)', "D.m3bYes"],
+    ["memo premise for pending impact dropped", "(L.aState === \"pending\" ? D.m3phoneNoPend : D.m3phoneNo)", "D.m3phoneNo"],
+    ["memo stand-in wording swapped", "(L.b.leakKnown ? D.m4cpendLeak : D.m4cpendStand)", "(L.b.leakKnown ? D.m4cpendStand : D.m4cpendLeak)"],
+    ["memo police line dropped", '(L.aState === "on" ? D.ePolice', '(false ? D.ePolice'],
+    // screen
+    ["B screen text ignores reconcile state", '(v.pd === "pending" ? L.btextClar : L.btext)', "L.btext"],
+    ["C pending card shows the confirmed wording", "cutoff: L.cpendCut,", "cutoff: L.instantCond,"],
+    ["insurer prompt-only note when impact pending", '(SECTOR !== "bank" && v.impact === "pending") ? L.a1noCond : L.a1no', "L.a1no"],
+    ["insurer prompt-only value when impact pending", '(SECTOR !== "bank" && v.impact === "pending") ? L.a1fastCond : L.a1fast', "L.a1fast"],
+    ["bank item 7 off rule changed", 'var aOff = isBank ? v.harm === "no" : v.impact === "no";', 'var aOff = isBank ? v.harm === "yes" : v.impact === "no";'],
+    // form hint
+    ["form hint always the old wording", 'return imp === "yes" ? L.harm_def_y : imp === "no" ? L.harm_def_n : L.harm_def;', 'return L.harm_def_y;'],
+    ["form hint ignores bank", 'if (SECTOR === "bank") return L.harm_def;', ""],
+    ["form hint not refreshed on impact change", 'document.getElementById("f_impact").addEventListener("change", function(){ document.getElementById("t_harm_def").textContent = harmDefText(T()); });', ""]
+  ];
+  const fs = require("fs");
+  const src = fs.readFileSync(file, "utf8");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mut-"));
+  const lo = Number(process.env.MUT_FROM || 1) - 1, hi = Number(process.env.MUT_TO || MUT.length);
+  const cmds = [];
+  const planted = {};
+  MUT.forEach(([name, find, to], i) => {
+    if (i < lo || i >= hi) return;
+    if (src.split(find).length - 1 < 1) return;
+    fs.writeFileSync(path.join(dir, "m" + i + ".html"), src.split(find).join(to));
+    planted[i] = true;
+    cmds.push(`MUTANT=1 ${process.execPath} ${__filename} ${dir}/m${i}.html > ${dir}/m${i}.out 2> ${dir}/m${i}.err; echo $? > ${dir}/m${i}.code`);
+  });
+  cmds.push(`MUTANT=1 ${process.execPath} ${__filename} ${file} > ${dir}/base.out 2> ${dir}/base.err; echo $? > ${dir}/base.code`);
+  fs.writeFileSync(path.join(dir, "cmds.txt"), cmds.join("\n") + "\n");
+  cp.spawnSync("sh", ["-c", `tr '\\n' '\\0' < ${dir}/cmds.txt | xargs -0 -P 2 -I{} sh -c '{}'`], { stdio: "inherit" });
+  const rd = (f) => { try { return fs.readFileSync(path.join(dir, f), "utf8"); } catch (e) { return ""; } };
+  console.log("baseline (unmutated page): " + (rd("base.code").trim() === "0" ? "passes" : "FAILS, mutation test void"));
+  let killed = 0, ran = 0; const surv = [];
+  MUT.forEach(([name], i) => {
+    if (i < lo || i >= hi) return;
+    ran++;
+    if (!planted[i]) { console.log(`NOT PLANTED ${String(i + 1).padStart(2)} ${name}`); surv.push(name); return; }
+    const code = rd("m" + i + ".code").trim();
+    if (code !== "0") {
+      killed++;
+      const first = (rd("m" + i + ".out").split("\n").find((l) => /^KILLED|^FAIL/.test(l)) || ("crash: " + (rd("m" + i + ".err").split("\n").find((l) => /Error/.test(l)) || ""))).slice(0, 100);
+      console.log(`killed   ${String(i + 1).padStart(2)} ${name}  <- ${first}`);
+    } else { surv.push(name); console.log(`SURVIVED ${String(i + 1).padStart(2)} ${name}`); }
+  });
+  console.log(`mutants run: ${ran} of ${MUT.length}, killed: ${killed}, survived or not planted: ${surv.length}`);
+  process.exit(surv.length || rd("base.code").trim() !== "0" ? 1 : 0);
+}
+
 function check(name, cond, detail) {
-  if (cond) pass++; else { fail++; console.log("FAIL " + name + (detail ? "  :: " + detail : "")); }
+  if (cond) pass++; else {
+    if (process.env.MUTANT) { console.log("KILLED by check: " + name); process.exit(1); } fail++; console.log("FAIL " + name + (detail ? "  :: " + detail : "")); }
 }
 
 function run(o) {
@@ -64,6 +195,7 @@ function run(o) {
   set("f_impact", o.impact === undefined ? (o.sector === "bank" ? "" : "yes") : o.impact);
   els.__harm = o.harm === undefined ? "yes" : o.harm;
   el("f_major").checked = o.major === undefined ? true : o.major;
+  for (const [k, val2] of Object.entries(o.raw || {})) el(k).value = val2;
   const v = vm.runInContext("collect()", ctx);
   const miss = vm.runInContext("validate(collect())", ctx);
   let L = null;
@@ -298,7 +430,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
     check(`v2.3 (${lang}) ins pending: A1 note is conditional, not 'must'`, /若 A 線成立|If line A applies/.test(p.L.a1.note) && !/^客戶權益受損，須於|^Customer rights harmed/.test(p.L.a1.note), p.L.a1.note);
     check(`v2.3 (${lang}) pending B estimate has the mark once in memo`, (p.OUT.memo.split("\n").filter(l => /72|B 線|line B|\(c\) Line B|（三）B/.test(l) && /2026-12-10/.test(l)).join("").match(/保守試算|conservative estimate/g) || []).length === 1, "");
   }
-  check("v2.8 footer version", /v2\.8/.test(html) && !/v2\.7/.test(html));
+  check("v2.9 footer version", /v2\.9/.test(html) && !/v2\.8/.test(html));
 
   // ===== v2.4 additions =====
   for (const lang of ["zh", "en"]) {
@@ -420,64 +552,93 @@ for (const [n, o, a1, a2, b, manual] of ins) {
     const ci = run({ ...base, pd: "yes", major: true });
     check(`v2.7 (${lang}) record: no website notice in the examples; public means only when individual notice costs too much`, !/官網公告|website notice/.test(ci.OUT.record) && (lang === "zh" ? /需費過鉅/ : /cost too much/).test(ci.OUT.record) && /22/.test(ci.OUT.record), "");
   }
-  // ===== v2.8 oracle matrix: independent expected values vs RENDERED text =====
+  // ===== v2.9 oracle matrix: independent expected values vs RENDERED text =====
   {
     const pad = (n) => String(n).padStart(2, "0");
     const WD = { zh: ["日", "一", "二", "三", "四", "五", "六"], en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] };
-    const dtS = (d, lang) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    const dtS = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     const dtW = (d, lang) => dtS(d) + (lang === "zh" ? `（週${WD.zh[d.getDay()]}）` : ` (${WD.en[d.getDay()]})`);
     const dayS = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     const un = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
     const cnt = (s, sub) => s.split(sub).length - 1;
+    // Independent business-day oracle. December 2026 has no public holiday before 12/25, so weekends are the only skipped days here.
+    const addBiz = (base, n) => { const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + 1); let k = 0; for (;;) { const w = d.getDay(); if (w !== 0 && w !== 6) { k++; if (k === n) return d; } d.setDate(d.getDate() + 1); } };
     const LIT = {
       zh: { na: "不適用", fast: "儘速（無明訂分鐘數）", fastCond: "若認定為重大偶發事件：儘速（無明訂分鐘數）",
         aMark: "（適用性待評估，保守試算，非已觸發）", bMark: "（重大性尚未認定，保守試算，非已觸發；起點須經法遵確認）",
+        clarMark: "（預警試算：個資侵害待查明，須先釐清與已勾選之重大個資事故是否一致）", clar: "先釐清", clarMemo: "先釐清",
         cYes: "符合第 12 條要件時，查明後即時", cPend: "待查明（查明後即時，現無截止時刻）",
         a2suf: (d) => `（週${WD.zh[d.getDay()]}，當日截止，條文未訂時刻）`, manual: /需人工覆核/, trig: "非已觸發",
         uncond: "法規要求「儘速」電話通報", cond: "若認定為重大偶發事件", premise: "以屬重大偶發事件為前提", done30: "已／未於 30 分鐘內完成",
-        leakPh: "發現個資外洩時間", foundPh: "事件發現時間", notEntered: "未填", entered: "您填的", stand: "代入",
-        statusRe: /^（二）通報情形：/, m4a: /A 線電話通報（/, m4b: /A 線函報詳細資料：/, m4c: /B 線重大個資事故通報（金管會）：/,
+        leakPh: "發現個資外洩時間", foundPh: "事件發現時間", notEntered: "未填", stand: "代入",
+        statusRe: /^（二）通報情形：/, m4a: /A 線電話通報（/, m4b: /A 線函報詳細資料：/, m4c: /B 線重大個資事故通報（金管會）：/, m2b: /^（二）受影響個資：/,
+        eBon: "B 線重大個資事故通報成立", eBclar: "B 線已勾選重大個資事故，但個資侵害待查明，須先釐清",
         kindLine: "事件發生種類：", totalLine: "個資侵害之總筆數（大約）：", hold: "個資侵害狀態為「", notifyNo: "不適用（已查明沒有個資受侵害）", actual: "實際通知時間", leakLine: "發現個資外洩時間：",
-        web: /官網公告/, rec72: /^是否於發現個資外洩後 72 小時/, kindLeak: "洩漏", deadline: "通報時限：" },
+        web: /官網公告/, kindLeak: "洩漏", deadline: "通報時限：", unknown: "不明", gen: "一般個資", spe: "特種個資", unit: " 筆", sep: "　", other: "其他侵害事故",
+        rec72: "是否於發現個資外洩後 72 小時通報本會：□是　□否，理由：____", rec72re: /^是否於發現個資外洩後 72 小時/, clarRec: "〔須先釐清：", pdNoLine: "已選「已查明沒有個資受侵害」",
+        whenSet: (d) => "事件發生時間：" + dtW(d, "zh"), whenNo: "事件發生時間：不明，需人工覆核", foundRef: (d) => "發現時間（供參考，非發生時間）：" + dtW(d, "zh"),
+        hdYes: "仍須儘速電話通報", hdNo: "A 線不成立", hdPend: "若認定為重大偶發事件", hdOld: "選「否」僅須儘速電話通報", hdBankNo: "第 7 款不成立",
+        m2bYes: (a, b) => `（二）受影響個資：一般個資 ${a} 筆、特種個資 ${b} 筆；類型 〔請填入〕。`, m2bNo: "（二）受影響個資：不適用（已查明沒有個資受侵害）。" },
       en: { na: "Not applicable", fast: "Prompt (no fixed minutes)", fastCond: "If decided to be a major incidental event: prompt (no fixed minutes)",
         aMark: " (applicability pending; conservative estimate, not triggered)", bMark: " (major status not yet assessed; conservative estimate, not triggered; starting point to be confirmed with compliance)",
+        clarMark: " (early-warning estimate: compromise still to be established; reconcile with the ticked major personal data incident first)", clar: "reconciled first", clarMemo: "reconcile first",
         cYes: "Immediate once established, if the Article 12 conditions are met", cPend: "To be established (immediate once established; no deadline yet)",
         a2suf: (d) => ` (${WD.en[d.getDay()]}, end of day; the rule sets no time of day)`, manual: /manual review needed/, trig: "not triggered",
         uncond: "The rules require prompt telephone notification", cond: "decided to be a major incidental event", premise: "premise that it is a major incidental event", done30: "completed / not completed within 30 minutes",
-        leakPh: "personal data leak discovery time", foundPh: "incident discovery time", notEntered: "not entered", entered: "you entered", stand: "stand-in",
-        statusRe: /^\(b\) Notification status: /, m4a: /Line A telephone notification \(/, m4b: /Line A written report: /, m4c: /Line B major personal data incident notification \(FSC\): /,
+        leakPh: "personal data leak discovery time", foundPh: "incident discovery time", notEntered: "not entered", stand: "stand-in",
+        statusRe: /^\(b\) Notification status: /, m4a: /Line A telephone notification \(/, m4b: /Line A written report: /, m4c: /Line B major personal data incident notification \(FSC\): /, m2b: /^\(b\) Personal data affected: /,
+        eBon: "line B major personal data incident notification applies", eBclar: "line B: major personal data incident is ticked but compromise is still to be established",
         kindLine: "Type of incident: ", totalLine: "Approximate number of personal data records infringed: ", hold: "Personal data compromise status is \"", notifyNo: "Not applicable (established that no personal data was compromised)", actual: "Actual notice time", leakLine: "Personal data leak discovered at: ",
-        web: /website notice/i, rec72: /^Notified to the FSC within 72 hours/, kindLeak: "Leak", deadline: "Notification deadline: " }
+        web: /website notice/i, kindLeak: "Leak", deadline: "Notification deadline: ", unknown: "Unknown", gen: "general records", spe: "sensitive records", unit: "", sep: "   ", other: "Other infringement",
+        rec72: "Notified to the FSC within 72 hours of discovering the personal data leak (official form wording): □Yes   □No, reason: ____", rec72re: /^Notified to the FSC within 72 hours/, clarRec: "[Reconcile first: ", pdNoLine: "* \"No personal data compromised\" was selected",
+        whenSet: (d) => "Time of incident: " + dtW(d, "en"), whenNo: "Time of incident: unknown, manual review needed", foundRef: (d) => "Discovery time (for reference, not the occurrence time): " + dtW(d, "en"),
+        hdYes: "still requires prompt telephone", hdNo: "does not arise", hdPend: "only if it is decided to be a major incidental event", hdOld: "No requires prompt telephone notification with no fixed", hdBankNo: "item 7 is not met",
+        m2bYes: (a, b) => `(b) Personal data affected: ${a} general records and ${b} sensitive records. Types: 〔to be completed〕.`, m2bNo: "(b) Personal data affected: not applicable (established that no personal data was compromised)." }
     };
-    const FOUND = new Date(2026, 11, 7, 9, 0), CONF = new Date(2026, 11, 7, 9, 30), OCC = new Date(2026, 11, 2, 10, 0), REP = new Date(2026, 11, 9, 10, 0);
-    const LEAKV = new Date(2026, 11, 7, 14, 0);
+    const D7 = (d) => new Date(2026, 11, 7, ...d);
+    const TIMES = [{ id: "sameday", found: new Date(2026, 11, 7, 9, 0), conf: new Date(2026, 11, 7, 9, 30) }, { id: "crossmidnight", found: new Date(2026, 11, 7, 23, 30), conf: new Date(2026, 11, 8, 1, 0) }];
+    const OCC = new Date(2026, 11, 2, 10, 0), REP = new Date(2026, 11, 9, 10, 0), LEAKV = new Date(2026, 11, 7, 14, 0), LEAKE = new Date(2026, 11, 1, 0, 0);
+    const COUNTS = [["5", "0"], ["", ""], ["0", "0"], ["123456789", "7"]];
     const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    const LEAKS = { blank: "", valid: iso(LEAKV), early: "2026-12-01T00:00" };
-    const A2DATE = { insOcc: "2026-12-11", insNo: "2026-12-16", bankRep: "2026-12-18", bankNo: "2026-12-16" };
+    const LEAKS = { blank: "", valid: iso(LEAKV), early: iso(LEAKE) };
     const viol = {}; let combos = 0, blockedSeen = 0, blockedExp = 0, rendered = 0;
-    const note = (k, d) => { (viol[k] = viol[k] || []).push(d); };
-    const combosList = [];
+    const note = (k, d) => { if (process.env.MUTANT) { console.log("KILLED by matrix rule: " + k); process.exit(1); } (viol[k] = viol[k] || []).push(d); };
+    const list = [];
     for (const lang of ["zh", "en"]) for (const sector of ["ins", "bank"])
       for (const harm of ["yes", "no", "pending"]) for (const impact of (sector === "ins" ? ["yes", "no", "pending"] : [""]))
         for (const occurSet of [false, true]) for (const repSet of (sector === "bank" ? [false, true] : [false]))
           for (const pd of ["yes", "no", "pending"]) for (const major of [true, false]) for (const leak of ["blank", "valid", "early"])
-            combosList.push({ lang, sector, harm, impact, occurSet, repSet, pd, major, leak });
-    for (const c of combosList) {
+            for (const tm of TIMES) for (const cn of COUNTS)
+              list.push({ lang, sector, harm, impact, occurSet, repSet, pd, major, leak, tm, cn });
+    for (const c of list) {
       combos++;
-      const { lang, sector, harm, impact, occurSet, repSet, pd, major, leak } = c, X = LIT[lang];
-      const tag = `${lang}/${sector}/h=${harm}/i=${impact || "-"}/occ=${occurSet}/rep=${repSet}/pd=${pd}/maj=${major}/leak=${leak}`;
-      const r = run({ lang, sector, harm, impact, pd, major, leak: LEAKS[leak], found: iso(FOUND), confirm: iso(CONF), occur: occurSet ? iso(OCC) : "", report: repSet ? iso(REP) : "", type: X.kindLeak, ng: "5", ns: "0" });
-      // ---- blocking oracle
+      const { lang, sector, harm, impact, occurSet, repSet, pd, major, leak, tm, cn } = c, X = LIT[lang];
+      const FOUND = tm.found, CONF = tm.conf;
+      const tag = `${lang}/${sector}/h=${harm}/i=${impact || "-"}/occ=${occurSet}/rep=${repSet}/pd=${pd}/maj=${major}/leak=${leak}/t=${tm.id}/n=${cn.join(",")}`;
+      const r = run({ lang, sector, harm, impact, pd, major, leak: LEAKS[leak], found: iso(FOUND), confirm: iso(CONF), occur: occurSet ? iso(OCC) : "", report: repSet ? iso(REP) : "", type: X.kindLeak, ng: cn[0], ns: cn[1] });
+      // ---- blocking oracle (and what a blocked state must look like on screen)
       const expBlock = (pd === "no" && major) || (leak === "early" && occurSet && pd !== "no");
       if (expBlock) blockedExp++;
       if (!!r.miss.length !== expBlock) { note("B1 block decision wrong", tag + " miss=" + r.miss.join("|")); continue; }
       if (expBlock) {
         blockedSeen++;
+        // simulate a previous good result still on screen, then generate() with the blocking input: everything stale must go
+        r.els.lines.innerHTML = '<div class="line"><p class="lc">2026-12-10 STALE</p></div>';
+        r.els.output.innerHTML = '<div class="doc"><pre>STALE</pre></div>';
+        r.el("alert").hidden = true; r.el("alert").innerHTML = "STALE";
         vm.runInContext("generate()", r.ctx);
         const O = vm.runInContext("OUT", r.ctx);
         if (O.script || O.record || O.memo) note("B2 blocked combo still produced drafts", tag);
-        if (r.el("alert").hidden === true) note("B3 blocked combo shows no alert", tag);
+        const al = r.el("alert"), alH = un(al.innerHTML);
+        if (al.hidden !== false) note("B3 blocked combo shows no alert", tag);
+        const li = [...alH.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1]);
+        if (li.length !== r.miss.length || li.some((t, i) => t !== r.miss[i]) || !alH.includes(vm.runInContext("T().missHead", r.ctx))) note("B3b alert text is not the missing-field list", `${tag} :: ${alH.slice(0, 160)}`);
         if (pd === "no" && major && !r.miss.some((m) => (lang === "zh" ? /矛盾/ : /contradicts/).test(m))) note("B4 wrong block reason", tag);
+        if (leak === "early" && occurSet && pd !== "no" && !r.miss.some((m) => (lang === "zh" ? /早於事件發生時間/ : /earlier than the incident occurred/).test(m))) note("B4b wrong block reason (early leak)", tag);
+        const lh = r.els.lines.innerHTML;
+        if (cnt(lh, '<p class="lc">—</p>') !== 4 || /\d{4}-\d\d-\d\d/.test(lh)) note("B5 deadline cards not cleared after block", `${tag} :: ${lh.slice(0, 120)}`);
+        const oh = r.els.output.innerHTML; if (oh.includes("STALE") || lh.includes("STALE") || un(al.innerHTML).includes("STALE")) note("B7 stale content survives a blocked generate", tag);
+        if (!oh.includes(vm.runInContext("T().emptyMissing", r.ctx)) || oh.includes('class="doc"')) note("B6 output panel not cleared after block", tag);
         continue;
       }
       rendered++;
@@ -486,9 +647,13 @@ for (const [n, o, a1, a2, b, manual] of ins) {
       if (lines.length !== 4) { note("S0 screen has not 4 cards", tag); continue; }
       const [cA1, cA2, cB, cC] = lines;
       const S = r.OUT.script, R = r.OUT.record, M = r.OUT.memo;
+      // rendered panel text must equal the drafts (script, record AND memo), tags stripped
+      const pre = [...un(r.els.output.innerHTML).matchAll(/<pre>([\s\S]*?)<\/pre>/g)].map((m) => m[1].replace(/<[^>]+>/g, ""));
+      if (pre.length !== 3 || pre[0] !== S || pre[1] !== R || pre[2] !== M) note("J4 rendered panels differ from drafts", `${tag} n=${pre.length} ${pre.map((p, i) => p === [S, R, M][i]).join(",")}`);
       const memoL = M.split("\n"), recL = R.split("\n");
       const mline = (re) => memoL.find((l) => re.test(l.trim())) || "";
       const rline = (re) => recL.find((l) => re.test(l)) || "";
+      const recHas = (t) => recL.filter((l) => l === t).length;
       const all = S + R + M + lines.map((x) => x.text + x.lc + x.note).join("");
       // ---- oracle A
       const aOff = sector === "ins" ? impact === "no" : harm === "no";
@@ -501,29 +666,29 @@ for (const [n, o, a1, a2, b, manual] of ins) {
       if (cA1.lc !== eA1) note("A1 screen cutoff", `${tag} exp=${eA1} got=${cA1.lc}`);
       const m4a = mline(X.m4a); if (!m4a.endsWith(eA1)) note("A1 memo cutoff", `${tag} exp=${eA1} got=${m4a}`);
       const sdl = S.split("\n").find((l) => l.startsWith(X.deadline)) || ""; if (sdl !== X.deadline + eA1) note("A1 script cutoff", `${tag} exp=${eA1} got=${sdl}`);
-      // A2
-      let a2d, a2base;
-      if (sector === "ins") { a2d = occurSet ? A2DATE.insOcc : A2DATE.insNo; a2base = occurSet; } else { a2d = repSet ? A2DATE.bankRep : A2DATE.bankNo; a2base = repSet; }
-      const a2dt = new Date(a2d + "T12:00:00"); const wantMark = aPendSt ? 1 : 0;
+      // A2: base = occurrence (insurer) / actual report time (bank); stand-in = discovery (insurer) / confirmation (bank)
+      const a2Known = sector === "ins" ? occurSet : repSet;
+      const a2BaseDate = sector === "ins" ? (occurSet ? OCC : FOUND) : (repSet ? REP : CONF);
+      const a2dt = addBiz(a2BaseDate, 7), a2d = dayS(a2dt);
+      const wantMark = aPendSt ? 1 : 0;
       if (aOff) { if (cA2.lc !== X.na) note("A2 screen off", `${tag} got=${cA2.lc}`); }
       else {
-        const pre = a2d + X.a2suf(a2dt);
-        if (!cA2.lc.startsWith(pre)) note("A2 screen date", `${tag} exp=${pre} got=${cA2.lc}`);
+        const pre2 = a2d + X.a2suf(a2dt);
+        if (!cA2.lc.startsWith(pre2)) note("A2 screen date", `${tag} exp=${pre2} got=${cA2.lc}`);
         else {
-          let rest = cA2.lc.slice(pre.length);
+          let rest = cA2.lc.slice(pre2.length);
           const hasMark = cnt(rest, X.aMark);
           if (hasMark !== wantMark) note("A2 screen mark count", `${tag} want=${wantMark} got=${hasMark} :: ${cA2.lc}`);
           rest = rest.split(X.aMark).join("");
-          const hasManual = X.manual.test(rest); if (hasManual === a2base) note("A2 screen manual flag", `${tag} base=${a2base} :: ${cA2.lc}`);
+          const hasManual = X.manual.test(rest); if (hasManual === a2Known) note("A2 screen manual flag", `${tag} known=${a2Known} :: ${cA2.lc}`);
           rest = rest.replace(/（[^（）]*需人工覆核）| \([^()]*manual review needed\)/, "");
           if (rest !== "") note("A2 screen residue", `${tag} :: ${rest}`);
         }
-        const m4b = mline(X.m4b); if (!m4b.includes(pre) || cnt(m4b, X.trig) !== wantMark) note("A2 memo date/mark", `${tag} want=${wantMark} :: ${m4b.slice(0, 160)}`);
+        const m4b = mline(X.m4b); if (!m4b.includes(pre2) || cnt(m4b, X.trig) !== wantMark) note("A2 memo date/mark", `${tag} want=${wantMark} :: ${m4b.slice(0, 160)}`);
       }
       if (aOff && (cnt(cA1.lc + cA2.lc, X.trig) || /\d\d:\d\d/.test(cA1.lc))) note("A off residue on screen", tag);
       // ---- wording rules (fast / 30 min) across surfaces
-      const a1surf = { screenNote: cA1.note, script: S };
-      for (const [k, t] of Object.entries(a1surf)) {
+      for (const [k, t] of Object.entries({ screenNote: cA1.note, script: S })) {
         if (aOff) continue;
         const hasUn = t.includes(X.uncond), hasCond = t.includes(X.cond);
         if (harm === "no" && sector === "ins" && impact === "pending") { if (hasUn || !hasCond) note("W1 impact pending: must be conditional", `${tag} ${k} un=${hasUn} cond=${hasCond}`); }
@@ -535,8 +700,20 @@ for (const [n, o, a1, a2, b, manual] of ins) {
       if (st.includes(X.done30) !== exp30) note("W4 completed-in-30-min status", `${tag} exp=${exp30} :: ${st.slice(0, 120)}`);
       if (!aOff && harm === "no" && aPendSt && !st.includes(X.premise)) note("W5 memo premise missing", tag);
       if (!aOff && harm === "no" && !aPendSt && /30/.test(st.split(/；|;/)[0])) note("W6 30 min in prompt-only status", tag);
+      // ---- form hint follows the assessment state
+      {
+        const hd = vm.runInContext('typeof harmDefText === "function" ? harmDefText(T()) : T().harm_def', r.ctx);
+        if (sector === "bank") { r.el("f_impact").value = ["yes", "no", "pending", ""][COUNTS.indexOf(cn)]; const hb = vm.runInContext('typeof harmDefText === "function" ? harmDefText(T()) : T().harm_def', r.ctx); if (hb !== vm.runInContext("T().harm_def", r.ctx) || !hb.includes(X.hdBankNo)) note("H6 bank hint changes with a stale insurer impact value", `${tag} :: ${hb.slice(0, 80)}`); }
+        { const ie = r.el("f_impact"); if (typeof ie.handlers.change === "function") { r.el("t_harm_def").textContent = ""; ie.handlers.change.call(ie); if (r.el("t_harm_def").textContent !== hd) note("H5 hint not refreshed when impact changes", tag); } else if (sector === "ins") note("H5b no change handler on impact", tag); }
+        if (hd.includes(X.hdOld)) note("H1 hint still says No only needs prompt notice", tag);
+        if (sector === "ins") {
+          const want = impact === "yes" ? X.hdYes : impact === "no" ? X.hdNo : X.hdPend;
+          if (!hd.includes(want)) note("H2 insurer hint does not follow impact state", `${tag} want ${want} :: ${hd.slice(0, 100)}`);
+          if (impact !== "yes" && hd.includes(X.hdYes)) note("H3 hint treats event as major while impact is " + impact, tag);
+        } else if (!hd.includes(X.hdBankNo)) note("H4 bank hint lacks item 7 explanation", tag);
+      }
       // ---- oracle B
-      const bBase = leak === "valid" ? LEAKV : leak === "early" ? new Date(2026, 11, 1, 0, 0) : FOUND;
+      const bBase = leak === "valid" ? LEAKV : leak === "early" ? LEAKE : FOUND;
       const bDt = dtW(new Date(bBase.getTime() + 72 * 3600000), lang);
       const bLeak = leak !== "blank";
       const m4c = mline(X.m4c);
@@ -544,13 +721,12 @@ for (const [n, o, a1, a2, b, manual] of ins) {
         if (cB.lc !== X.na) note("B screen pd=no", `${tag} got=${cB.lc}`);
         if (/\d{4}-\d\d-\d\d \d\d:\d\d/.test(cB.lc + cB.note + m4c) || cnt(m4c, X.trig)) note("B pd=no residue", tag);
         if (!m4c.includes(X.na)) note("B memo pd=no not n/a", `${tag} :: ${m4c}`);
-        if (R.includes("2026-12-10") || R.includes(X.leakLine) || /72/.test(rline(X.rec72)) && /□是/.test(rline(X.rec72))) note("B record pd=no residue", tag);
+        if (R.includes(dayS(new Date(bBase.getTime() + 72 * 3600000))) || R.includes(X.leakLine) || recL.some((l) => X.rec72re.test(l) && /□是|□Yes/.test(l))) note("B record pd=no residue", tag);
       } else {
-        const wantB = major ? bDt : bDt + X.bMark;
+        const clarB = major && pd === "pending";
+        const wantB = (major ? bDt : bDt + X.bMark) + (clarB ? X.clarMark : "");
         if (cB.lc !== wantB) note("B screen cutoff/mark", `${tag} exp=${wantB} got=${cB.lc}`);
         if (!m4c.includes(bDt) || cnt(m4c, X.trig) !== (major ? 0 : 1)) note("B memo date/mark", `${tag} :: ${m4c.slice(0, 200)}`);
-        // starting point named on all three surfaces
-        const base = (t) => bLeak ? (t.includes(X.leakPh) && !t.includes(X.notEntered)) : (t.includes(X.foundPh) || t.includes(X.stand) || t.includes(X.notEntered));
         const baseT = bLeak ? X.leakPh : X.foundPh;
         if (!cB.note.includes(dtS(bBase))) note("B screen note names wrong/no start time", `${tag} want ${dtS(bBase)} :: ${cB.note.slice(0, 160)}`);
         if (bLeak ? !(cB.note.includes(X.leakPh)) || cB.note.includes(X.notEntered) : !(cB.note.includes(X.notEntered) && cB.note.includes(X.foundPh))) note("B screen note start field", `${tag} :: ${cB.note.slice(0, 200)}`);
@@ -558,9 +734,25 @@ for (const [n, o, a1, a2, b, manual] of ins) {
         if (bLeak && m4c.includes(X.stand)) note("B memo stand-in with leak time", tag);
         const due = recL.filter((l) => l.includes(bDt));
         if (due.length !== 1) note("B record date lines", `${tag} n=${due.length}`);
-        else if (!major && (cnt(due[0], X.trig) !== 1 || !due[0].includes(baseT))) note("B record mark/start", `${tag} :: ${due[0].slice(0, 160)}`);
+        else {
+          if (!major && (cnt(due[0], X.trig) !== 1 || !due[0].includes(baseT))) note("B record mark/start", `${tag} :: ${due[0].slice(0, 160)}`);
+          if (major && cnt(due[0], X.trig) !== 0) note("B record mark on a triggered line", tag);
+        }
         const leakRec = rline(new RegExp("^" + X.leakLine.replace(/[()]/g, "\\$&")));
         if (bLeak ? leakRec !== X.leakLine + dtW(bBase, lang) : leakRec !== "") note("B record leak line", `${tag} :: ${leakRec}`);
+        // ---- B x C reconciliation: major ticked while compromise is still being established
+        const eHead = mline(/^\(e\) |^（五）/);
+        if (clarB) {
+          if (!cB.text.includes(X.clar)) note("R1 screen B text does not ask to reconcile", `${tag} :: ${cB.text.slice(0, 120)}`);
+          if (!eHead.includes(X.eBclar) || eHead.includes(X.eBon)) note("R2 memo says B applies as fact while compromise pending", `${tag} :: ${eHead.slice(0, 160)}`);
+          if (!st.includes(X.clarMemo)) note("R3 memo status line lacks reconcile note", `${tag} :: ${st.slice(0, 160)}`);
+          if (!recL.some((l) => l.startsWith(X.clarRec))) note("R4 record lacks reconcile note", tag);
+          if (cnt(R, X.clarRec) !== 1) note("R4b record reconcile note not exactly once", tag);
+        } else {
+          if (cB.text.includes(X.clar) || cB.lc.includes(X.clar) || eHead.includes(X.eBclar) || R.includes(X.clarRec) || st.includes(X.clarMemo)) note("R5 reconcile note outside its state", tag);
+          if (major && pd === "yes" && !eHead.includes(X.eBon)) note("R6 memo lacks B applies when compromise established", tag);
+        }
+        if (major ? recHas(X.rec72) !== 1 : recHas(X.rec72) !== 1) note("B record 72h question line", tag);
       }
       // ---- oracle C
       const eC = pd === "no" ? X.na : pd === "yes" ? X.cYes : X.cPend;
@@ -569,38 +761,109 @@ for (const [n, o, a1, a2, b, manual] of ins) {
       const notifyI = recL.findIndex((l) => l.includes(X.actual));
       if (pd === "no") {
         if (notifyI >= 0 || !R.includes(X.notifyNo)) note("C record pd=no notify", tag);
-        if (!M.split("\n").some((l) => l.includes(X.na) && /C/.test(l))) note("C memo pd=no", tag);
+        if (!memoL.some((l) => l.includes(X.na) && /C/.test(l))) note("C memo pd=no", tag);
+        if (recL.filter((l) => l.includes(X.pdNoLine)).length !== 1) note("C record pd=no preparatory note", tag);
       } else {
         if (notifyI < 0 || R.includes(X.notifyNo)) note("C record notify timing", tag);
         const yesRe = lang === "zh" ? /已查明個資受侵害/ : /compromise established/, pendRe = lang === "zh" ? /待查明個資是否受侵害/ : /still being established/;
         const tl = recL[notifyI] || "";
         if (pd === "yes" ? !yesRe.test(tl) : (!pendRe.test(tl) || yesRe.test(tl))) note("C record timing wording vs pd", `${tag} :: ${tl.slice(0, 100)}`);
+        if (recL.some((l) => l.includes(X.pdNoLine))) note("C record shows pd=no note outside pd=no", tag);
       }
-      // ---- cross-field: record kind boxes vs compromise status
+      // ---- record: occurrence/discovery lines
+      if (occurSet) { if (recHas(X.whenSet(OCC)) !== 1 || R.includes(X.whenNo)) note("T1 record occurrence line", tag); }
+      else if (recHas(X.whenNo) !== 1 || recHas(X.foundRef(FOUND)) !== 1) note("T2 record occurrence/discovery lines", tag);
+      // ---- record: kind boxes and counts vs compromise status (exact lines)
       const kl = rline(new RegExp("^" + X.kindLine)), tl2 = rline(new RegExp("^" + X.totalLine));
-      const ticks = cnt(kl, "■"), ticksT = cnt(tl2, "■");
-      if (pd === "yes") {
-        if (!kl.includes("■" + X.kindLeak) || ticks !== 1) note("K1 pd=yes kind not ticked once", `${tag} :: ${kl}`);
-        if (ticksT !== 1) note("K2 pd=yes totals ticks", `${tag} :: ${tl2}`);
-        if (R.includes(X.hold)) note("K3 hold note with pd=yes", tag);
-      } else {
-        if (ticks !== 0 || ticksT !== 0) note("K4 ticked although compromise not established (pd=" + pd + ")", `${tag} :: ${kl} / ${tl2}`);
-        if (!R.includes(X.hold) || !R.includes("「" + X.kindLeak + "」") && !R.includes('"' + X.kindLeak + '"')) note("K5 hold note missing", tag);
+      const kinds = lang === "zh" ? ["竊取", "洩漏", "竄改", "毀損", "滅失"] : ["Theft", "Leak", "Alteration", "Destruction", "Loss"];
+      const bx = (on) => on ? "■" : "□";
+      const wantKind = X.kindLine + kinds.map((k, i) => bx(pd === "yes" && i === 1) + k).concat([bx(false) + X.other]).join(X.sep);
+      if (kl !== wantKind) note("K0 record kind line", `${tag} exp=${wantKind} got=${kl}`);
+      const ng = cn[0], ns = cn[1];
+      let wantTotal;
+      if (pd === "no") wantTotal = X.totalLine + X.notifyNo;
+      else if (pd === "pending") wantTotal = X.totalLine + bx(false) + X.gen + " " + X.unknown + X.unit + X.sep + bx(false) + X.spe + " " + X.unknown + X.unit;
+      else wantTotal = X.totalLine + bx(Number(ng) > 0) + X.gen + " " + (ng || X.unknown) + X.unit + X.sep + bx(Number(ns) > 0) + X.spe + " " + (ns || X.unknown) + X.unit;
+      if (tl2 !== wantTotal) note("K1 record total-count line", `${tag} exp=${wantTotal} got=${tl2}`);
+      const holdN = recL.filter((l) => (l.startsWith("※ ") || l.startsWith("* ")) && l.includes(X.hold)).length;
+      if (pd === "yes" ? holdN !== 0 : (holdN !== 1 || !R.includes(lang === "zh" ? "「" + X.kindLeak + "」" : '"' + X.kindLeak + '"'))) note("K2 hold note count/content", `${tag} n=${holdN}`);
+      // memo counts line
+      const wantM2b = pd === "no" ? X.m2bNo : X.m2bYes(pd === "yes" ? (ng || X.unknown) : X.unknown, pd === "yes" ? (ns || X.unknown) : X.unknown);
+      if (mline(X.m2b).trim() !== wantM2b) note("K3 memo counts line", `${tag} exp=${wantM2b} got=${mline(X.m2b)}`);
+      // entered counts must not leak anywhere when compromise is not established
+      if (pd !== "yes" && ng === "123456789" && (R + M).includes("123456789")) note("K4 entered count carried into outputs although pd=" + pd, tag);
+      // ---- police / authority notice follows line A state
+      {
+        const eh = mline(/^\(e\) |^（五）/);
+        const polOn = lang === "zh" ? "另有立即通知治安或其他有關機關之獨立義務。" : " There is also a separate duty to notify the police or other relevant authorities immediately.";
+        const polPend = lang === "zh" ? "若屬重大偶發事件，另有立即通知治安或其他有關機關之獨立義務，緊急補救不待評估結果。" : " If this is a major incidental event, there is also a separate duty to notify the police or other relevant authorities immediately; emergency remedial action does not wait for the assessment.";
+        const pol = (aOff ? "off" : aPendSt ? "pend" : "on");
+        if (cnt(eh, polOn.trim()) !== (pol === "on" ? 1 : 0) || cnt(eh, polPend.trim()) !== (pol === "pend" ? 1 : 0)) note("P1 police-notice sentence does not follow line A state", `${tag} state=${pol} :: ${eh.slice(-160)}`);
       }
       // ---- junk
       if (/undefined|NaN|\[object/.test(all)) note("J1 junk text", tag);
       if (lang === "en" && /[\u3400-\u9fff]/.test(all)) note("J2 CJK in English output", tag);
       if (all.includes("免" + "費") || /\bfree of charge\b/i.test(all)) note("J3 forbidden word", tag);
-      // rendered pre equals OUT text
-      const outHtml = un(r.els.output.innerHTML.replace(/<[^>]+>/g, ""));
-      if (!outHtml.includes(S.split("\n")[3]) || !outHtml.includes(M.split("\n")[2])) note("J4 rendered docs missing text", tag);
     }
     const keys = Object.keys(viol);
     const nViol = keys.reduce((a, k) => a + viol[k].length, 0);
-    const expectedCombos = 2 * (9 * 2 + 3 * 2 * 2) * 3 * 2 * 3;
+    const expectedCombos = 2 * (9 * 2 + 3 * 2 * 2) * 3 * 2 * 3 * TIMES.length * COUNTS.length;
     check(`oracle matrix: exactly ${expectedCombos} combinations`, combos === expectedCombos, `got ${combos}`);
     check(`oracle matrix: blocked combinations ${blockedExp} all verified blocked (${blockedSeen}), ${rendered} rendered`, blockedSeen === blockedExp && blockedSeen + rendered === combos, `exp ${blockedExp} seen ${blockedSeen} rendered ${rendered}`);
     check(`oracle matrix: 0 violations (${nViol} found)`, keys.length === 0, keys.map((k) => `${k} x${viol[k].length}: ${viol[k].slice(0, 2).join(" ;; ")}`).join("\n    "));
+  }
+  // ===== Validation table: every input rule, one defect at a time, with its valid neighbour =====
+  {
+    const base = { found: "2026-12-07T09:00", confirm: "2026-12-07T09:30" };
+    let vt = 0;
+    const V = (name, bad, good, re) => {
+      for (const lang of ["zh", "en"]) {
+        vt++;
+        const b = run(Object.assign({ lang }, base, bad)), g = run(Object.assign({ lang }, base, good));
+        check(`validation (${lang}): ${name}: blocked with exactly one message`, b.miss.length === 1 && (!re || re[lang].test(b.miss[0])), b.miss.join("|"));
+        check(`validation (${lang}): ${name}: valid neighbour passes`, g.miss.length === 0, g.miss.join("|"));
+      }
+    };
+    V("confirmation earlier than discovery", { confirm: "2026-12-07T08:59" }, { confirm: "2026-12-07T09:00" }, { zh: /早於發現時間/, en: /earlier than discovery/ });
+    V("occurrence later than discovery", { occur: "2026-12-07T09:01" }, { occur: "2026-12-07T09:00" }, { zh: /晚於發現時間/, en: /later than discovery/ });
+    V("leak time earlier than occurrence", { occur: "2026-12-07T08:00", leak: "2026-12-07T07:59" }, { occur: "2026-12-07T08:00", leak: "2026-12-07T08:00" }, { zh: /早於事件發生時間/, en: /earlier than the incident occurred/ });
+    V("bank report earlier than confirmation", { sector: "bank", report: "2026-12-07T09:29" }, { sector: "bank", report: "2026-12-07T09:30" }, { zh: /早於確認時間/, en: /earlier than confirmation/ });
+    for (const [fld, key] of [["general", "ng"], ["special", "ns"]]) {
+      for (const bad of ["abc", "-1", "1.5", "1234567890123", "1e3"]) V(`${fld} count "${bad}"`, { [key]: bad }, { [key]: "0" });
+      V(`${fld} count 12 digits`, { [key]: "1234567890123" }, { [key]: "123456789012" });
+    }
+    V("people count not a number", { count: "abc" }, { count: "0" });
+    V("people count missing", { count: "" }, { count: "1" });
+    for (const [fld, f] of [["organisation", { org: "" }], ["discovery time", { found: "" }], ["confirmation time", { confirm: "" }], ["system", { raw: { f_sys: "" } }], ["status", { raw: { f_status: "" } }], ["summary", { raw: { f_summary: "" } }], ["incident type", { raw: { f_type: "" } }], ["personal data status", { pd: "" }], ["customer harm", { harm: "" }], ["insurer impact", { impact: "" }]])
+      V(`${fld} missing`, f, {});
+    V("bad extra holiday line", { raw: { f_extra: "not a date" } }, { raw: { f_extra: "" } });
+    check("validation table ran " + vt + " rules x 2 languages", vt >= 40, String(vt));
+  }
+  // ===== Fixed content: contacts, escaping, file names, carried-over fields =====
+  for (const lang of ["zh", "en"]) {
+    const bk = run({ lang, sector: "bank", found: "2026-12-07T09:00", confirm: "2026-12-07T09:30", org: "ORGX", raw: { f_sys: "SYSX", f_summary: "SUMX <b>&x</b>", f_count: "1234567" } });
+    const ik = run({ lang, found: "2026-12-07T09:00", confirm: "2026-12-07T09:30", org: "ORGX", raw: { f_sys: "SYSX", f_summary: "SUMX <b>&x</b>", f_count: "1234567" } });
+    const bt = bk.L.a1.text, it = ik.L.a1.text;
+    for (const c of ["02-89691294", "ebank.banking.gov.tw", "WB020W", "02-23571433", "mcr@cdic.gov.tw"]) check(`contacts (${lang}): bank text has ${c}`, bt.includes(c), bt.slice(0, 120));
+    check(`contacts (${lang}): insurer text has 0963-393-283 and no bank contact`, it.includes("0963-393-283") && !it.includes("02-89691294") && !it.includes("WB020W"), it.slice(0, 120));
+    for (const [k, r] of [["bank", bk], ["insurer", ik]]) {
+      const oh = r.els.output.innerHTML;
+      check(`escaping (${lang}/${k}): markup typed into a field is shown as text`, oh.includes("&lt;b&gt;&amp;x&lt;/b&gt;") && !oh.includes("<b>&x"), oh.slice(0, 80));
+      const d = vm.runInContext("T().doc.disc", r.ctx);
+      check(`disclaimer (${lang}/${k}): present in all three drafts`, r.OUT.script.includes(d) && r.OUT.record.includes(d) && r.OUT.memo.includes(d));
+      check(`verification date (${lang}/${k}): shown in the legal basis line`, r.OUT.record.includes("2026-12-05") && r.OUT.memo.includes("2026-12-05"));
+      check(`carried fields (${lang}/${k}): memo subject names the system, not the organisation`, r.OUT.memo.split("\n")[3].includes("SYSX") && !r.OUT.memo.split("\n")[3].includes("ORGX"), r.OUT.memo.split("\n")[3]);
+      check(`carried fields (${lang}/${k}): record carries organisation, summary, status`, r.OUT.record.includes("ORGX") && r.OUT.record.includes("SUMX") && r.OUT.record.includes(vm.runInContext("T().statuses[0]", r.ctx)));
+      check(`carried fields (${lang}/${k}): people count formatted with separators in record and memo`, r.OUT.record.includes("1,234,567") && r.OUT.memo.includes("1,234,567"));
+      const mem = r.OUT.memo.split("\n").find((l) => l.includes("SYSX") && l.includes("2026-12-07 09:00")) || "";
+      check(`carried fields (${lang}/${k}): memo facts line has discovery and confirmation time`, mem.includes("2026-12-07 09:00") && mem.includes("2026-12-07 09:30"), mem.slice(0, 160));
+    }
+    const nm = vm.runInContext("T().names", bk.ctx);
+    check(`file names (${lang})`, lang === "zh" ? (nm.script === "電話通報腳本.txt" && nm.record === "個資侵害事故通報與紀錄表.txt" && nm.memo === "內部簽呈.txt") : (nm.script === "notification-script.txt" && nm.record === "personal-data-incident-record.txt" && nm.memo === "internal-memo.txt"), JSON.stringify(nm));
+    const ex = run({ lang, found: "2026-12-07T09:00", confirm: "2026-12-07T09:30", extra: "2026-12-10" });
+    check(`extra holiday (${lang}): an entered closing day moves the A2 date from 12-16 to 12-17`, ex.L.a2.cutoff.startsWith("2026-12-17"), ex.L.a2.cutoff);
+    const hi = run({ lang, found: "2026-12-07T09:00", confirm: "2026-12-07T09:30", occur: "2026-09-24T10:00" });
+    check(`official holidays (${lang}): 2026-09-25 and 2026-09-28 are skipped, 7th business day is 10-07`, hi.L.a2.cutoff.startsWith("2026-10-07"), hi.L.a2.cutoff);
   }
   // Copy fallback reports failure honestly
   const cf = run({ found: "2026-12-07T09:00", confirm: "2026-12-07T09:30" });
