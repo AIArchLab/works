@@ -99,3 +99,9 @@ Pie's v2.3 re-review (5 items) was checked against the code and the official tex
 - B: the official record wording ("after discovering the personal data leak") is kept; the incident discovery time is labelled as a stand-in that may differ. The English field text no longer says "not timed".
 - C: the three things are separate. Compromise established, whether the Article 12 conditions are met (compliance decides), and the actual notice status (left blank for the user). Nothing infers "not yet notified" or "handled immediately".
 - Not run: no browser end-to-end suite; headless Chrome dumps of selected cases only.
+
+## Review round 5 (2026-12-05, local v2.5)
+Pie's v2.4 re-review items 3 and 4 were checked against the code and the official text, and both were valid. Items 1, 2 and 5 are with Pie. The harness now has 238 checks (v2.4: 212), run under Asia/Taipei, UTC, America/Los_Angeles and Pacific/Auckland. 17 of them fail on the v2.4 file.
+- Insurer: the materiality threshold is decided first. When impact is "no", line A is off and the "harm under assessment" fact is kept only in the harm field, with no pending marker on the A1 time (a1pend is false). A pending marker is set only when line A is not off.
+- Line B: a new optional field, "personal data leak discovered at" (the official record form wording). If filled, the 72 hour estimate counts from it. If blank, the incident discovery time is used as a stand-in and labelled provisional on screen, in the record and in the memo. A leak time earlier than the incident occurrence is rejected.
+- Not run: no browser end-to-end suite; headless Chrome dumps of selected cases only.
