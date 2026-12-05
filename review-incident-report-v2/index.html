@@ -448,7 +448,7 @@ zh: {
   impact_def: "依保險業規則第 2 點前言，重大偶發事件須「足以影響保險業信譽、或危及保險業正常營運、或金融秩序」。選「否」時 A 線（電話通報、函報）不成立，須人工判定是否屬其他款事件；B、C 線不受影響。",
   harm_def: "此欄決定 A 線是否適用「確認後 30 分鐘內電話通報」。選「是」即適用；選「否」僅須儘速電話通報。",
   major: "本事件構成「重大個人資料事故」<span class=\"req\" style=\"color:#8f2f22\">*</span>",
-  major_def: "法定定義：個人資料遭竊取、竄改、毀損、滅失或洩漏，將危及非公務機關正常營運或大量當事人權益者。勾選後 B 線成立，須於 72 小時內通報金管會（例假日計入）。條文未明訂起算點，本工具暫自發現時間起算試算，須經法遵確認。未勾選代表尚未認定（含待判定）：若個資侵害未排除，畫面與草稿另列保守試算，標明非已觸發。",
+  major_def: "法定定義：個人資料遭竊取、竄改、毀損、滅失或洩漏，將危及非公務機關正常營運或大量當事人權益者。勾選後 B 線成立，須於 72 小時內通報金管會（例假日計入）。條文未明訂起算點，本工具暫以事件發現時間試算（不一定等於官方紀錄表所稱「發現個資外洩」的時間），起點須經法遵確認。未勾選代表尚未認定（含待判定）：若個資侵害未排除，畫面與草稿另列保守試算，標明非已觸發。",
   status: "目前應變狀態<span class=\"req\">*</span>", status_ph: "請選擇",
   statuses: ["應變中，尚未控制","應變中，已初步控制","已控制，進行損害清查","已結案，進行檢討"],
   summary: "事件摘要<span class=\"req\">*</span>",
@@ -467,7 +467,7 @@ zh: {
   disc3: "本工具於瀏覽器本機產生文字，不傳送、不儲存任何輸入資料。請勿於公開或共用裝置輸入真實個人資料。",
   refH: "法規依據（查證日期 2026-12-05）",
   refNote: "註：個人資料保護法第 12 條於 114.11.11 修正，增訂「符合一定通報範圍應通報主管機關」及授權訂定通報辦法，惟該次修正施行日期由行政院定之，截至查證日尚未生效。目前金融業 72 小時通報義務的依據為金管會上開辦法第 6 條，非個資法第 12 條。現行第 12 條規定於「查明」後以適當方式通知當事人；修正條文改為「知悉」後通知，待施行後才適用。",
-  footVer: "版本日期：2026-12-05（v2.3 審查版）",
+  footVer: "版本日期：2026-12-05（v2.4 審查版）",
   footCredit: "AIArchLab · 參考範本",
   copy: "複製", dl: "下載", copied: "已複製全文", copyFail: "複製失敗，請手動選取", downloaded: "已下載 ",
   names: { script:"電話通報腳本.txt", record:"個資侵害事故通報與紀錄表.txt", memo:"內部簽呈.txt" },
@@ -492,14 +492,14 @@ zh: {
     a2text: "自事件發生次日起 {n} 個營業日內函報",
     b: "B 線 · 重大個資事故通報（金管會）",
     btext: "重大個資事故（另一條線，與 A1 的 30 分鐘不同）：依第 6 條附件格式，於 {h} 小時內通報金管會",
-    bnote: "條文未明訂起算點，本工具暫自發現時間 {t} 起算（請與法遵確認）；例假日均納入計算。",
+    bnote: "條文未明訂起算點，本工具暫以事件發現時間 {t} 試算（不一定等於官方紀錄表所稱「發現個資外洩」的時間，請與法遵確認）；例假日均納入計算。",
     boff: "尚未認定為重大個資事故（含待判定）；若認定為重大個資事故，須於 72 小時內通報金管會",
     bna: "不適用（已查明沒有個資受侵害，不構成重大個資事故）",
     bconsMark: "（重大性尚未認定，保守試算，非已觸發；起點須經法遵確認）",
     boffnote: "重大性尚未認定，不代表免報；72 小時之起點條文未明訂，此處僅以發現時間保守試算，認定後由法遵確認起點並重算。",
     na: "不適用",
     c: "C 線 · 個資法第 12 條通知當事人",
-    ctext: "即時以言詞、書面、電話、簡訊、電子郵件等方式通知",
+    ctext: "已查明有個資侵害；如屬違反個資法所致（第 12 條要件，由法遵確認），即時以言詞、書面、電話、簡訊、電子郵件等適當方式通知",
     cnote: "細則第 22 條明定「即時」，內容須含侵害事實與已採取之因應措施；金融業另須含諮詢服務專線（辦法第 6 條）。無分鐘數，屬即時。",
     instant: "即時",
     holnote: "條文未定義，依金融實務：營業日排除週六、週日及政府行政機關放假日。內建官方假日表（人事行政總處辦公日曆表）涵蓋 {y} 年，其他年度為推算，並於結果中標示。",
@@ -551,16 +551,16 @@ zh: {
     r_m3: "三、通知內容：事故事實、所為因應措施、諮詢服務專線。", r_m4: "四、目前應變狀態：",
     r_unknownHint: "〔請填列；未明得先填「不明」〕",
     r_notify: "擬採通知當事人之時間及方式：",
-    r_notifyTime: "時間：即時（查明事故後即通知，個資法第 12 條、施行細則第 22 條）。",
-    r_notifyTimePend: "時間：待查明個資是否受侵害；若符合個資法第 12 條要件，查明後即時通知（施行細則第 22 條）。尚未通知。",
+    r_notifyTime: "時間：已查明個資受侵害；如符合個資法第 12 條要件，查明後即時通知（施行細則第 22 條）。實際通知時間：〔請填列〕",
+    r_notifyTimePend: "時間：待查明個資是否受侵害；若符合個資法第 12 條要件，查明後即時通知（施行細則第 22 條）。實際通知時間：〔請填列〕",
     r_notifyNo: "不適用（已查明沒有個資受侵害）。",
     r_notifyWay: "方式：〔請填列，例：簡訊、電子郵件、書面、官網公告〕",
     r_72: "是否於發現個資外洩後 72 小時通報本會：",
     r_yes: "是", r_no: "否", r_reasonL: "，理由：",
-    r_72due: "暫估通報截止：{d}（暫以發現時間起算，條文未明訂起算點，須經法遵確認；例假日計入）",
+    r_72due: "暫估通報截止：{d}（工具以事件發現時間暫代；官方欄位為「發現個資外洩後」，兩者不一定相同，條文未明訂起算點，須經法遵確認；例假日計入）",
     r_72no: "〔重大性尚未認定，尚未勾選「是」或「否」，不代表免報；請敘明認定結果與理由〕",
     r_72na: "不適用（已查明沒有個資受侵害）",
-    r_72est: "保守試算：{d}（重大性尚未認定，非已觸發；72 小時起點條文未明訂，暫以發現時間試算，須經法遵確認）",
+    r_72est: "保守試算：{d}（重大性尚未認定，非已觸發；72 小時起點條文未明訂，暫以事件發現時間試算（不一定等於發現個資外洩的時間），須經法遵確認）",
     r_note1: "註 1：各欄位資訊若尚未明確，得先填寫「不明」，並俟明確後再通報更新補充。",
     r_note2: "註 2：上開 72 小時通報本會，例假日均納入時效計算。",
     refs2: "※ 法規依據：來源二（GL000933 第 6 條及附件）；查證日期 {v}。",
@@ -578,7 +578,7 @@ zh: {
     m2f: "（六）財務與商譽影響：",
     m3a: "（一）已採取：", m3b: "（二）通報情形：",
     m3bline: "A 線電話通報{phone}；B 線{b}；C 線{c}。",
-    m3cYes: "已查明個資受侵害，當事人通知即時辦理", m3cPend: "個資侵害待查明，查明後即時通知當事人", m3cNo: "已查明沒有個資侵害，不適用",
+    m3cYes: "已查明個資受侵害；如符合個資法第 12 條要件，須即時通知當事人（通知狀態：〔請填列〕）", m3cPend: "個資侵害待查明；若符合個資法第 12 條要件，查明後即時通知當事人（通知狀態：〔請填列〕）", m3cNo: "已查明沒有個資侵害，不適用",
     m3phoneYes: "已／未於 30 分鐘內完成", m3phoneNo: "儘速辦理", m3phonePend: "待評估；若成立，須於確認後 30 分鐘內完成，目前不列已／未完成", m3phoneOff: "不適用（A 線不成立）",
     impactL: "足以影響信譽、正常營運或金融秩序：",
     m2eOff: "（五）法遵影響：A 線（重大偶發事件通報）經判斷不成立，須人工確認。個資 B 線（如已勾選）與通知當事人 C 線另行辦理。",
@@ -593,15 +593,15 @@ zh: {
     pendNote: "※ A 線適用性待評估：以下時限為保守試算，不代表已觸發重大偶發事件通報。",
     e_head: "（五）法遵影響：", eA_on: "A 線重大偶發事件通報成立；", eA_pend: "A 線適用性待評估（保守試算，非已觸發）；", eA_off: "A 線不成立（須人工確認）；",
     eB_na: "B 線不適用（已查明沒有個資侵害）；", eB_on: "B 線重大個資事故通報成立；", eB_off: "B 線尚未認定為重大個資事故（含待判定），認定後須補算；",
-    eC_yes: "C 線已查明個資受侵害，須通知當事人；", eC_pend: "C 線待查明，查明後即時通知當事人；", eC_no: "C 線不適用（已查明沒有個資侵害）。",
+    eC_yes: "C 線已查明個資受侵害，如符合個資法第 12 條要件須通知當事人；", eC_pend: "C 線待查明；若符合第 12 條要件，查明後即時通知當事人；", eC_no: "C 線不適用（已查明沒有個資侵害）。",
     ePolice: "另有立即通知治安或其他有關機關之獨立義務。",
-    m4dPend: "（四）C 線通知當事人：待查明個資侵害後即時辦理，並保存通知紀錄。", m4dNo: "（四）C 線通知當事人：不適用（已查明沒有個資侵害）。",
+    m4dPend: "（四）C 線通知當事人：待查明；若符合個資法第 12 條要件，查明後即時辦理，並保存通知紀錄。", m4dNo: "（四）C 線通知當事人：不適用（已查明沒有個資侵害）。",
     r_whenUnknown: "不明，需人工覆核", r_foundRef: "發現時間（供參考，非發生時間）：",
     r_pdNo: "※ 已選「已查明沒有個資受侵害」，本表僅供預備；是否通報須人工判定。",
     m4a: "（一）A 線電話通報（保險局 {h}）：", m4b: "（二）A 線函報詳細資料：",
     m4bline: "（次日起 {n} 個營業日；{h}）",
-    m4c: "（三）B 線重大個資事故通報（金管會）：", m4cyes: "（暫以發現後 72 小時試算，起算點須經法遵確認，例假日計入）", m4cno: "（已查明沒有個資侵害）", m4cpend: "（重大性尚未認定，保守試算，非已觸發；起點須經法遵確認，認定後重算）",
-    m4d: "（四）C 線通知當事人：即時，並保存通知紀錄。",
+    m4c: "（三）B 線重大個資事故通報（金管會）：", m4cyes: "（暫以事件發現後 72 小時試算，不一定等於發現個資外洩的時間，起算點須經法遵確認，例假日計入）", m4cno: "（已查明沒有個資侵害）", m4cpend: "（重大性尚未認定，保守試算，非已觸發；起點須經法遵確認，認定後重算）",
+    m4d: "（四）C 線通知當事人：如符合個資法第 12 條要件，須即時辦理並保存通知紀錄；實際通知時間：〔請填列〕。",
     m4e: "（五）根因分析與矯正預防措施：〔請填列日期〕，重大個資事故之矯正預防措施須經公正獨立且具公認認證資格之專家整體診斷及檢視。",
     m4f: "（六）通報所屬公會：依保險業資安自律規範應儘速回報，時限依公會「資訊安全事件通報應變作業實施原則」，該原則未公開，須向公會確認。",
     m4g: "（七）檢討報告提報：〔請填列日期〕",
@@ -645,7 +645,7 @@ en: {
   impact_def: "The opening words of point 2 of the insurer rules require a major incidental event to be one likely to affect the insurer's reputation, endanger its normal operation or financial order. If No, line A (telephone notice and written report) does not arise and a person must decide whether another item applies. Lines B and C are not affected.",
   harm_def: "This field decides whether line A requires a call within 30 minutes of confirmation. Yes applies it. No requires prompt telephone notification with no fixed number of minutes.",
   major: "This incident constitutes a major personal data incident<span class=\"req\" style=\"color:#8f2f22\">*</span>",
-  major_def: "Statutory test: personal data stolen, altered, destroyed, lost or leaked in a way that endangers normal operations or the rights of a large number of data subjects. Ticking this activates line B: notification to the FSC within 72 hours, weekends and holidays included. The rule does not state the starting point of the 72 hours; this tool provisionally counts from discovery and compliance must confirm. Unticked means not yet assessed (including undecided); line B is not timed.",
+  major_def: "Statutory test: personal data stolen, altered, destroyed, lost or leaked in a way that endangers normal operations or the rights of a large number of data subjects. Ticking this activates line B: notification to the FSC within 72 hours, weekends and holidays included. The rule does not state the starting point of the 72 hours; this tool provisionally counts from the incident discovery time, which may differ from the time the personal data leak was discovered (the wording of the official record form), and compliance must confirm. Unticked means not yet assessed (including undecided); a conservative estimate is shown instead, marked as not triggered.",
   status: "Current response status<span class=\"req\">*</span>", status_ph: "Select",
   statuses: ["Responding, not contained","Responding, initially contained","Contained, assessing damage","Closed, under review"],
   summary: "Incident summary<span class=\"req\">*</span>",
@@ -664,7 +664,7 @@ en: {
   disc3: "All text is generated locally in the browser. No input is transmitted or stored. Do not enter real personal data on a shared or public device.",
   refH: "Legal basis (verified 2026-12-05)",
   refNote: "Note: Article 12 of the Personal Data Protection Act was amended on 11 November 2025 to add mandatory notification to the competent authority for defined reporting scopes and to authorise implementing regulations. That amendment's commencement date is set by the Executive Yuan and had not taken effect as of the verification date. The current 72-hour obligation for financial institutions rests on Article 6 of the FSC regulations above, not on Article 12. The current Article 12 requires notifying data subjects after the facts have been ascertained; the amended text, once in force, will run from the time the institution becomes aware.",
-  footVer: "Version date: 2026-12-05 (v2.3 review build)",
+  footVer: "Version date: 2026-12-05 (v2.4 review build)",
   footCredit: "AIArchLab · Reference template",
   copy: "Copy", dl: "Download", copied: "Full text copied", copyFail: "Copy failed, select the text manually", downloaded: "Downloaded ",
   names: { script:"notification-script.txt", record:"personal-data-incident-record.txt", memo:"internal-memo.txt" },
@@ -689,14 +689,14 @@ en: {
     a2text: "Written report within {n} business days from the day after the incident",
     b: "Line B · Major personal data incident (FSC)",
     btext: "Major personal data incident (a separate track from the 30-minute A1 call): notify the FSC within {h} hours, in the Article 6 annex format",
-    bnote: "The rule does not state the starting point; this tool provisionally counts from discovery at {t} (confirm with compliance). Weekends and holidays are included.",
+    bnote: "The rule does not state the starting point; this tool provisionally counts from the incident discovery time {t}, which may differ from the time the personal data leak was discovered (confirm with compliance). Weekends and holidays are included.",
     boff: "Not yet assessed as a major personal data incident (including undecided); if it is assessed as major, notify the FSC within 72 hours",
     bna: "Not applicable (established that no personal data was compromised, so not a major personal data incident)",
     bconsMark: " (major status not yet assessed; conservative estimate, not triggered; starting point to be confirmed with compliance)",
     boffnote: "Major status is not yet assessed, which does not mean no report is due. The rule does not state the starting point of the 72 hours; this is only a conservative estimate from discovery. Compliance confirms the starting point and recomputes once it is assessed.",
     na: "Not applicable",
     c: "Line C · Data subject notice under Article 12",
-    ctext: "Notify immediately by speech, writing, telephone, SMS, email or other means",
+    ctext: "Compromise established; if it results from a breach of the Act (Article 12 condition, confirmed by compliance), notify immediately by speech, writing, telephone, SMS, email or other suitable means",
     cnote: "Article 22 of the Enforcement Rules specifies immediate notice. Content must state the facts of the infringement and the measures taken. Financial institutions must also provide a consultation line (Article 6 of the FSC regulations). No fixed number of minutes applies.",
     instant: "Immediate",
     holnote: "The statutes do not define business days. Per financial practice, business days exclude Saturdays, Sundays and government agency holidays. The built-in official holiday table (DGPA government office calendar) covers {y}; other years are derived and flagged.",
@@ -749,16 +749,16 @@ en: {
     r_m3: "3. Content of the notice: the facts, the measures taken, a consultation line.", r_m4: "4. Current response status: ",
     r_unknownHint: "[Complete. If not yet known, write Unknown.]",
     r_notify: "Timing and method of notifying data subjects:",
-    r_notifyTime: "Timing: immediately after the incident is ascertained (Article 12 of the Personal Data Protection Act; Article 22 of the Enforcement Rules).",
-    r_notifyTimePend: "Timing: still being established whether personal data was compromised; if the Article 12 conditions are met, notify immediately once established (Article 22 of the Enforcement Rules). Not yet notified.",
+    r_notifyTime: "Timing: compromise established; if the Article 12 conditions are met, notify immediately once ascertained (Article 22 of the Enforcement Rules). Actual notice time: [complete]",
+    r_notifyTimePend: "Timing: still being established whether personal data was compromised; if the Article 12 conditions are met, notify immediately once established (Article 22 of the Enforcement Rules). Actual notice time: [complete]",
     r_notifyNo: "Not applicable (established that no personal data was compromised).",
     r_notifyWay: "Method: [Complete, for example SMS, email, letter, website notice]",
-    r_72: "Notified to the FSC within 72 hours of discovery: ",
+    r_72: "Notified to the FSC within 72 hours of discovering the personal data leak (official form wording): ",
     r_yes: "Yes", r_no: "No", r_reasonL: ", reason: ",
-    r_72due: "Provisional due time: {d}, counted from discovery as an assumption (the rule does not state the starting point; confirm with compliance), holidays included.",
+    r_72due: "Provisional due time: {d}. The tool uses the incident discovery time as a stand-in; the official field says \"after discovering the personal data leak\" and the two may differ. The rule does not state the starting point; confirm with compliance. Holidays included.",
     r_72no: "[Major status not yet assessed; neither Yes nor No is ticked, which does not mean no report is due. State the outcome and basis once assessed.]",
     r_72na: "Not applicable (established that no personal data was compromised)",
-    r_72est: "Conservative estimate: {d} (major status not yet assessed, not triggered; the rule does not state the starting point of the 72 hours, so discovery time is used provisionally and compliance must confirm).",
+    r_72est: "Conservative estimate: {d} (major status not yet assessed, not triggered; the rule does not state the starting point of the 72 hours, so the incident discovery time (which may differ from discovery of the personal data leak) is used provisionally and compliance must confirm).",
     r_note1: "Note 1: Where a field is not yet clear, write Unknown and update the notification once it is.",
     r_note2: "Note 2: The 72 hour period includes weekends and holidays.",
     refs2: "* Legal basis: source 2 (GL000933, Article 6 and annex). Verified {v}.",
@@ -776,7 +776,7 @@ en: {
     m2f: "(f) Financial and reputational impact: ",
     m3a: "(a) Measures taken: ", m3b: "(b) Notification status: ",
     m3bline: "Line A telephone notification {phone}; line B {b}; line C {c}.",
-    m3cYes: "compromise established, data subject notice handled immediately", m3cPend: "compromise still being established, notify data subjects promptly once established", m3cNo: "no compromise found, not applicable",
+    m3cYes: "compromise established; if the Article 12 conditions are met, data subjects must be notified immediately (notice status: [complete])", m3cPend: "compromise still being established; if the Article 12 conditions are met, notify data subjects promptly once established (notice status: [complete])", m3cNo: "no compromise found, not applicable",
     m3phoneYes: "completed / not completed within 30 minutes", m3phoneNo: "handled promptly", m3phonePend: "pending assessment; if it applies, due within 30 minutes of confirmation, so no completed or not completed status is stated yet", m3phoneOff: "not applicable (line A does not arise)",
     impactL: "Likely to affect reputation, normal operation or financial order: ",
     m2eOff: "(e) Compliance impact: line A (major incident notification) was assessed as not arising; a person must confirm. Line B (personal data, if ticked) and line C (data subject notice) are handled separately.",
@@ -791,15 +791,15 @@ en: {
     pendNote: "* Line A applicability is pending: the deadlines below are a conservative estimate, not a sign that major incident notification has been triggered.",
     e_head: "(e) Compliance impact: ", eA_on: "line A major incident notification applies; ", eA_pend: "line A applicability pending (conservative estimate, not triggered); ", eA_off: "line A does not arise (manual confirmation needed); ",
     eB_na: "line B not applicable (established that no personal data was compromised); ", eB_on: "line B major personal data incident notification applies; ", eB_off: "line B not yet assessed as a major personal data incident (including undecided), to be computed once assessed; ",
-    eC_yes: "line C: personal data compromise established, data subjects must be notified.", eC_pend: "line C: still being established, notify data subjects promptly once established.", eC_no: "line C: not applicable (established that no personal data was compromised).",
+    eC_yes: "line C: personal data compromise established; if the Article 12 conditions are met, data subjects must be notified.", eC_pend: "line C: still being established; if the Article 12 conditions are met, notify data subjects promptly once established.", eC_no: "line C: not applicable (established that no personal data was compromised).",
     ePolice: " There is also a separate duty to notify the police or other relevant authorities immediately.",
-    m4dPend: "(d) Line C data subject notice: promptly once the compromise is established, with records retained.", m4dNo: "(d) Line C data subject notice: not applicable (established that no personal data was compromised).",
+    m4dPend: "(d) Line C data subject notice: still being established; if the Article 12 conditions are met, handle promptly once established, with records retained.", m4dNo: "(d) Line C data subject notice: not applicable (established that no personal data was compromised).",
     r_whenUnknown: "unknown, manual review needed", r_foundRef: "Discovery time (for reference, not the occurrence time): ",
     r_pdNo: "* \"No personal data compromised\" was selected; this form is preparatory only and a person must decide whether to notify.",
     m4a: "(a) Line A telephone notification (Insurance Bureau {h}): ", m4b: "(b) Line A written report: ",
     m4bline: "({n} business days from the day after the incident; {h})",
-    m4c: "(c) Line B major personal data incident notification (FSC): ", m4cyes: " (provisional: 72 hours from discovery, starting point to be confirmed with compliance, holidays included)", m4cno: " (established that no personal data was compromised)", m4cpend: " (major status not yet assessed; conservative estimate, not triggered; starting point to be confirmed with compliance, recompute once assessed)",
-    m4d: "(d) Line C data subject notice: immediate, with records retained.",
+    m4c: "(c) Line B major personal data incident notification (FSC): ", m4cyes: " (provisional: 72 hours from the incident discovery time, which may differ from discovery of the personal data leak; starting point to be confirmed with compliance, holidays included)", m4cno: " (established that no personal data was compromised)", m4cpend: " (major status not yet assessed; conservative estimate, not triggered; starting point to be confirmed with compliance, recompute once assessed)",
+    m4d: "(d) Line C data subject notice: if the Article 12 conditions are met, immediately, with records retained; actual notice time: [complete].",
     m4e: "(e) Root cause analysis and corrective measures: [date]. For a major personal data incident the corrective measures must be reviewed by an independent, properly accredited expert.",
     m4f: "(f) Report to the trade association: the insurance self-regulatory rules require prompt reporting. The deadline sits in the association's unpublished implementation principles and must be confirmed with the association.",
     m4g: "(g) Review report submitted: [date]",
@@ -826,12 +826,12 @@ var BANK = {
       a1pending: "客戶權益或機構健全營運是否受影響尚待評估，{m} 分鐘截止時刻為保守顯示值。確認後請以實際確認時間重算。",
       a1no: "第 7 款未成立。",
       a1off: "第 2 點第 1 項第 7 款未成立（須為資通安全事件，且造成客戶權益受損或影響機構健全營運），本工具不計 A 線 30 分鐘。這不代表免通報：其他款重大偶發事件（例如第 11 款）須人工判定，並依第（一）款儘速通報。",
-      a2off: "A 線電話通報與函報均不成立。若人工改判為重大偶發事件，函報期限自通報次日起 7 個營業日。",
+      a2off: "第 7 款未成立，本工具不計 A 線 30 分鐘及函報時限；其他款重大偶發事件仍須依第 3 點儘速通報，並於通報次日起 7 個營業日內函報，須人工判定。",
       a2text: "自通報重大偶發事件之次日起 {n} 個營業日內函報",
       a2manual: "（實際通報時間未填，暫以確認時間代入，需人工覆核）",
       a2manualNote: "實際通報時間未填：銀行業 7 個營業日自「通報重大偶發事件之次日」起算。本日期暫以確認時間代入，實際通報若較晚則期限順延，請填入實際通報時間後重算。"
     },
-    linesNote: "另：依第 3 點第（三）款，除第 2 點第 1 項第 9 款（海外及大陸地區子行或分支機構受重大處分）外，應儘速通報中央銀行（電話 02-23571433，金融資料網路申報系統）及中央存款保險公司（mcr@cdic.gov.tw，限金控、本國銀行、外國銀行及大陸地區銀行在臺分行、信用合作社、中華郵政），條文無分鐘數，本工具未計時。信用合作社另須知會地方主管機關。外籍移工匯兌公司所通報事件，經銀行局評估並通知無須函報者，不須函報（本工具未模型化）。金融控股公司或本國銀行之海外及大陸地區子行或分支機構事件，由總行辦理通報（第 2 點第 3 項，本工具未模型化）。依第 3 點首段，應立即通知治安或其他有關機關採取緊急補救措施，亦為獨立義務。案件類別以銀行局當年度「案件類別」附件為準，本工具不自動判定。",
+    linesNote: "另：依第 3 點第（三）款，除第 2 點第 1 項第 9 款（海外及大陸地區子行或分支機構受處以等值新臺幣 100 萬元以上罰鍰或其他重大處分，或因檢查結果內容等而有受重大處分之虞者）外，應儘速通報中央銀行（電話 02-23571433，金融資料網路申報系統）及中央存款保險公司（mcr@cdic.gov.tw，限金控、本國銀行、外國銀行及大陸地區銀行在臺分行、信用合作社、中華郵政），條文無分鐘數，本工具未計時。信用合作社另須知會地方主管機關。外籍移工匯兌公司所通報事件，經銀行局評估並通知無須函報者，不須函報（本工具未模型化）。金融控股公司或本國銀行之海外及大陸地區子行或分支機構事件，由總行辦理通報（第 2 點第 3 項，本工具未模型化）。依第 3 點首段，應立即通知治安或其他有關機關採取緊急補救措施，亦為獨立義務。案件類別以銀行局當年度「案件類別」附件為準，本工具不自動判定。",
     doc: {
       scriptBasis: "依「金融機構通報重大偶發事件之範圍申報程序及其他應遵循事項」第 3 點",
       target: "通報對象：金融監督管理委員會銀行局",
@@ -844,7 +844,12 @@ var BANK = {
       m4bline: "（通報次日起 {n} 個營業日；{h}）",
       followPend: "若 A 線成立，將於通報重大偶發事件之次日起 {n} 個營業日內函報詳細資料，保守試算截止日 {d}。",
       followL: "將於通報重大偶發事件之次日起 {n} 個營業日內函報詳細資料，截止日 {d}。",
-      m4f: "（六）若屬重大偶發事件且非第 9 款（海外及大陸地區子行或分支機構受重大處分），應儘速通報中央銀行；存款保險公司另限第 3 點第（三）款所列機構，未確定請人工判定：條文要求儘速，無分鐘數；信用合作社另須知會地方主管機關。"
+      m3phoneOff: "第 7 款未成立，A 線 30 分鐘不計；其他款另行人工判定",
+      eA_off: "A 線第 7 款未成立，其他款另行人工判定；",
+      targetOff: "（第 7 款未成立，本稿不提供 A 線 30 分鐘電話稿；其他款重大偶發事件仍須儘速通報，須人工判定）",
+      offHint: "【人工分類】第 7 款未成立，本稿不提供可照讀的 A 線 30 分鐘電話通報內容。這不代表免通報：請由法遵人工判定是否屬其他款重大偶發事件（仍須儘速通報及函報）；若屬之，更正欄位後重新產出。",
+      m3dOff: "（四）立即通知治安或其他有關機關：屬重大偶發事件時適用。第 7 款未成立，是否屬其他款須人工確認。",
+      m4f: "（六）若屬重大偶發事件且非第 9 款（海外及大陸地區子行或分支機構受處以等值新臺幣 100 萬元以上罰鍰或其他重大處分，或因檢查結果內容等而有受重大處分之虞者），應儘速通報中央銀行；存款保險公司另限第 3 點第（三）款所列機構，未確定請人工判定：條文要求儘速，無分鐘數；信用合作社另須知會地方主管機關。"
     }
   },
   en: {
@@ -859,12 +864,12 @@ var BANK = {
       a1pending: "Whether customer rights or sound operation are affected is still being assessed. The {m} minute cutoff is shown as a conservative value. Recompute from the actual confirmation time.",
       a1no: "Item 7 is not met.",
       a1off: "Item 7 of point 2(1) is not met (it must be an information security incident that harmed customer rights or affected sound operation), so this tool does not time the 30 minute call. This does not mean no report is needed: other items (for example item 11) need a manual decision and prompt reporting under sub-paragraph (1).",
-      a2off: "Neither the line A telephone notice nor the written report arises. If a person reclassifies it as a major incidental event, the written report is due within 7 business days from the day after the notice.",
+      a2off: "Item 7 is not met, so this tool does not time the 30 minute call or the written report; for other items of major incidental event, report as soon as possible under point 3 and file the written report within 7 business days from the day after the notice. A person must decide.",
       a2text: "Written report within {n} business days from the day after the major incident was reported",
       a2manual: " (actual notice time not entered; confirmation time used as a stand-in; manual review needed)",
       a2manualNote: "Actual notice time not entered: for banks the 7 business days count from the day after the major incident was reported. This date uses the confirmation time as a stand-in and moves later if the actual notice was later. Enter the actual notice time and recompute."
     },
-    linesNote: "Also: under point 3(3), except for item 9 of point 2(1) (overseas and mainland China subsidiaries or branches subject to major sanctions), report as soon as possible to the Central Bank (tel. 02-23571433, financial data reporting system) and the Central Deposit Insurance Corporation (mcr@cdic.gov.tw, limited to financial holding companies, domestic banks, branches in Taiwan of foreign and mainland China banks, credit cooperatives and Chunghwa Post). No minute limit is stated, so this tool does not time it. Credit cooperatives must also inform the local authority. For incidents reported by foreign migrant worker remittance companies, no written report is needed if the Banking Bureau assesses and notifies so (not modelled by this tool). Incidents at overseas and mainland China subsidiaries or branches of financial holding companies or domestic banks are reported by the head office (point 2, third paragraph; not modelled). Under the opening paragraph of point 3, notify the police or other relevant authorities immediately to take emergency remedial measures; this is a separate duty. The case category follows the Banking Bureau's current-year case category annex; this tool does not decide it.",
+    linesNote: "Also: under point 3(3), except for item 9 of point 2(1) (overseas and mainland China subsidiaries or branches that were fined the NT$1 million equivalent or more or otherwise materially sanctioned, or that are at risk of material sanction because of inspection results and the like), report as soon as possible to the Central Bank (tel. 02-23571433, financial data reporting system) and the Central Deposit Insurance Corporation (mcr@cdic.gov.tw, limited to financial holding companies, domestic banks, branches in Taiwan of foreign and mainland China banks, credit cooperatives and Chunghwa Post). No minute limit is stated, so this tool does not time it. Credit cooperatives must also inform the local authority. For incidents reported by foreign migrant worker remittance companies, no written report is needed if the Banking Bureau assesses and notifies so (not modelled by this tool). Incidents at overseas and mainland China subsidiaries or branches of financial holding companies or domestic banks are reported by the head office (point 2, third paragraph; not modelled). Under the opening paragraph of point 3, notify the police or other relevant authorities immediately to take emergency remedial measures; this is a separate duty. The case category follows the Banking Bureau's current-year case category annex; this tool does not decide it.",
     doc: {
       scriptBasis: "Per point 3 of the FSC rules on the scope, procedure and other requirements for financial institutions reporting major incidental events",
       target: "Call: Financial Supervisory Commission, Banking Bureau",
@@ -877,7 +882,12 @@ var BANK = {
       m4bline: "({n} business days from the day after the incident was reported; {h})",
       followPend: "If line A applies, a detailed written report will follow within {n} business days from the day after the major incident was reported; conservative due date {d}.",
       followL: "A detailed written report will follow within {n} business days from the day after the major incident was reported, due {d}.",
-      m4f: "(f) If this is a major incidental event other than item 9 (overseas and mainland China subsidiaries or branches subject to major sanctions), notify the Central Bank as soon as possible; the Central Deposit Insurance Corporation is further limited to the institutions listed in point 3(3), so decide manually if unsure. The rule says as soon as possible, no minute limit. Credit cooperatives must also inform the local authority."
+      m3phoneOff: "item 7 not met, so the 30 minute call is not timed; other items for a separate manual decision",
+      eA_off: "line A item 7 not met, other items for a separate manual decision; ",
+      targetOff: "(Item 7 is not met, so this draft gives no 30 minute call script; other items of major incidental event still require prompt reporting, and a person must decide)",
+      offHint: "[Manual classification] Item 7 is not met, so this draft gives no readable 30 minute call script for line A. This does not mean no report is needed: compliance must decide whether another item of major incidental event applies (prompt reporting and the written report still apply); if so, correct the fields and generate again.",
+      m3dOff: "(d) Immediate notice to the police or other relevant authorities: applies to a major incidental event. Item 7 is not met; a person must confirm whether another item applies.",
+      m4f: "(f) If this is a major incidental event other than item 9 (overseas and mainland China subsidiaries or branches that were fined the NT$1 million equivalent or more or otherwise materially sanctioned, or that are at risk of material sanction because of inspection results and the like), notify the Central Bank as soon as possible; the Central Deposit Insurance Corporation is further limited to the institutions listed in point 3(3), so decide manually if unsure. The rule says as soon as possible, no minute limit. Credit cooperatives must also inform the local authority."
     }
   }
 };
@@ -1065,6 +1075,7 @@ function computeLines(v){
   var aOff = isBank ? v.harm === "no" : v.impact === "no";
   var aState = aOff ? "off" : (isBank ? v.harm === "pending" : v.impact === "pending") ? "pending" : "on";
   out.aState = aState;
+  out.a1pend = aState === "pending" || v.harm === "pending";
   if (!isBank && v.impact === "pending"){ a1.note = (v.harm === "yes" ? L.a1cond.replace("{m}", CFG.minuteRule).replace("{t}", fmt(v.confirm)) : a1.note) + L.impactPend; }
   if (isBank && v.harm === "pending"){ a1.note += ""; }
   var baseT = isBank ? v.report : v.occur;
@@ -1129,9 +1140,9 @@ function incidentCategory0(v){
   if (v.sector !== "bank" && v.impact === "no")
     return LANG === "zh" ? "（七）發生資通安全事件，但經判斷未足以影響信譽、正常營運或金融秩序，不成立重大偶發事件，須人工判定" : "(7) Information security incident, but assessed as not likely to affect reputation, normal operation or financial order, so not a major incidental event; a person must decide";
   if (v.sector === "bank"){
-    if (v.harm === "no") return LANG === "zh" ? "未構成第 2 點第 1 項第 7 款（資通安全事件未造成客戶權益受損，亦未影響機構健全營運）；如屬第 11 款其他重大事件，須人工判定" : "Item 7 of point 2(1) not met (the information security incident neither harmed customer rights nor affected sound operation); if item 11 (other major events) applies, a person must decide";
-    if (LANG === "zh") return "（七）發生資通安全事件" + (v.harm === "yes" ? "，且造成客戶權益受損或影響機構健全營運，於確認後30分鐘內應先電話通報" : "（客戶權益或健全營運是否受影響尚待確認）") + "；案件類別請依銀行局當年度「案件類別」附件勾選";
-    return "(7) Information security incident" + (v.harm === "yes" ? ", harming customer rights or affecting sound operation; call within 30 minutes of confirmation" : " (whether customer rights or sound operation are affected is still being assessed)") + "; select the case category from the Banking Bureau's current-year annex";
+    if (v.harm === "no") return LANG === "zh" ? "第 2 點第 1 項第 7 款未成立（整體要件未確認）；其他款重大偶發事件（例如第 11 款）另行人工判定" : "Item 7 of point 2(1) is not met (the overall conditions are not confirmed); other items (for example item 11) are for a separate manual decision";
+    if (LANG === "zh") return (v.harm === "yes" ? "（七）發生資通安全事件，且造成客戶權益受損或影響機構健全營運，於確認後30分鐘內應先電話通報" : "（七）資通安全事件且影響客戶權益或健全營運，整體要件尚待確認") + "；案件類別請依銀行局當年度「案件類別」附件勾選";
+    return (v.harm === "yes" ? "(7) Information security incident, harming customer rights or affecting sound operation; call within 30 minutes of confirmation" : "(7) Information security incident harming customer rights or sound operation: overall conditions still to be confirmed") + "; select the case category from the Banking Bureau's current-year annex";
   }
   var typeIdx = T().types.indexOf(v.type);
   if (LANG === "zh"){
@@ -1160,10 +1171,10 @@ function draftScript(v, L){
   o.push("");
   o.push(D.judgeHead);
   o.push(D.category + incidentCategory(v));
-  if (L.aState === "pending") o.push(D.pendNote);
+  if (L.a1pend) o.push(D.pendNote);
   o.push(D.harm + harmLabel);
   if (v.sector !== "bank") o.push(D.impactL + (v.impact === "yes" ? T().harmYes : v.impact === "no" ? T().harmNo : T().harmPending));
-  o.push(D.deadline + L.a1.cutoff + (L.aState === "pending" ? T().lines.pendMark : ""));
+  o.push(D.deadline + L.a1.cutoff + (L.a1pend ? T().lines.pendMark : ""));
   o.push(L.a1.off ? L.a1.text : L.a1.note);
   if (L.a1.off){
     o.push("");
@@ -1328,14 +1339,14 @@ function draftMemo(v, L){
   o.push(D.m3);
   o.push("   " + D.m3a + D.fill);
   o.push("   " + D.m3b + D.m3bline
-      .replace("{phone}", L.a1.off ? D.m3phoneOff : L.aState === "pending" ? D.m3phonePend : v.harm === "yes" ? D.m3phoneYes : D.m3phoneNo)
+      .replace("{phone}", L.a1.off ? D.m3phoneOff : v.harm === "no" ? D.m3phoneNo : L.a1pend ? D.m3phonePend : D.m3phoneYes)
       .replace("{b}", v.major ? D.m3bYes : v.pd === "no" ? D.m3bNo : D.m3bPend)
       .replace("{c}", v.pd === "no" ? D.m3cNo : v.pd === "pending" ? D.m3cPend : D.m3cYes));
   o.push("   " + D.m3c);
   o.push("   " + (L.a1.off ? D.m3dOff : L.aState === "pending" ? D.m3dPend : D.m3d));
   o.push("");
   o.push(D.m4);
-  o.push("   " + D.m4a.replace("{h}", HOT()) + L.a1.cutoff + (L.aState === "pending" ? T().lines.pendMark : ""));
+  o.push("   " + D.m4a.replace("{h}", HOT()) + L.a1.cutoff + (L.a1pend ? T().lines.pendMark : ""));
   o.push("   " + D.m4b + (L.a2.off ? L.a2.text : L.a2.cutoff + (L.aState === "pending" ? T().lines.pendMark : "") + " " + D.m4bline.replace("{n}", CFG.bizDays).replace("{h}", L.a2.basis)));
   if (L.a2.manualNote) o.push("   " + L.a2.manualNote);
   o.push("   " + D.m4c + (v.major || v.pd === "no" ? L.b.cutoff : L.b.est) + (v.major ? D.m4cyes : v.pd === "no" ? D.m4cno : D.m4cpend));
