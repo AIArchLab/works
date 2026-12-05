@@ -53,3 +53,9 @@
 
 ## 其他行業（票券、信用卡、電子支付等）
 銀行業規則第一點已把票券金融公司、信用卡業務機構、電子支付機構、金控等納入「金融機構」，目前工具的銀行選項即涵蓋這些對象；但這些機構是否另有專屬規則（例如電子支付機構的資安事件規定）我尚未逐條查證。
+
+## v2.3 additions
+- PDPA Article 12 (current, pdpc.gov.tw/News_Content/100/299/): a breach of the Act that results in personal data being stolen, leaked, altered or otherwise compromised; notice by suitable means once established. The 114.11.11 amendment (notice on becoming aware) is not in force; the in-force text governs.
+- Enforcement Rules Article 22: notice is immediate; content must include the facts and the measures taken.
+- GL000933 Article 6: the 72 hour deadline for a major incident. No starting point is stated, so the tool only gives a conservative estimate from discovery and compliance confirms.
+- GL002087 point 2(1) item 7 and point 3(1) vs (3): the 30 minute call applies only to item 7; the central bank / CDIC notice applies to major incidental events other than item 9, CDIC only to the listed institutions.
