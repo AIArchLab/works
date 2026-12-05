@@ -59,3 +59,7 @@
 - Enforcement Rules Article 22: notice is immediate; content must include the facts and the measures taken.
 - GL000933 Article 6: the 72 hour deadline for a major incident. No starting point is stated, so the tool only gives a conservative estimate from discovery and compliance confirms.
 - GL002087 point 2(1) item 7 and point 3(1) vs (3): the 30 minute call applies only to item 7; the central bank / CDIC notice applies to major incidental events other than item 9, CDIC only to the listed institutions.
+
+## v2.4 additions
+- GL002087 point 2(1) item 9: (1) a fine of NT$1 million equivalent or more, or another major sanction, imposed by the local authority; (2) inspection results that mention further measures, reserving the right to impose administrative fines, a rating downgrade and the like, so that a major sanction is likely. Point 3(3) excludes item 9 events from the Central Bank and CDIC notice.
+- GL000933 Article 6 and the official annex "Personal Data Breach Report and Record Form": the form field reads "after discovering the personal data leak". The Article itself states no starting point. Holidays are counted; unknown fields may be filled "unknown" and updated later.
