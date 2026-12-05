@@ -111,7 +111,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
 {
   // 1: bank, no harm, no sound-operation effect -> A lines do not arise
   const r = run({ sector: "bank", harm: "no", found: "2026-12-07T09:00", confirm: "2026-12-07T09:30" });
-  check("bank harm=no: A1 off", r.L.a1.off === true && r.L.a1.cutoff !== undefined && !/30/.test(r.L.a1.text), r.L.a1.text);
+  check("bank harm=no: A1 off", r.L.a1.off === true && r.L.a1.cutoff !== undefined && !/30 分鐘內/.test(r.L.a1.text) && /不代表免通報/.test(r.L.a1.text), r.L.a1.text);
   check("bank harm=no: A2 off", r.L.a2.off === true, JSON.stringify(r.L.a2));
   check("bank harm=no: category not self-contradicting", !/（七）發生資通安全事件（未造成/.test(r.OUT.script), r.OUT.script.slice(0, 400));
   check("bank harm=no: B still computed", r.L.b.cutoff !== undefined && !r.L.b.off);
@@ -149,7 +149,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
   // 9: bank reporter wording
   check("bank reporter has no 負責人 wording", !rb.OUT.script.includes("負責人"));
   // 10: bank harm label
-  check("bank script harm label", rb.OUT.script.includes("客戶權益受損或影響機構健全營運：是"), rb.OUT.script.split("\n").filter(l => l.includes("客戶權益")).join("|"));
+  check("bank script harm label", rb.OUT.script.includes("（第 7 款）：是"), rb.OUT.script.split("\n").filter(l => l.includes("客戶權益")).join("|"));
   // 11/12/17
   check("A2 cutoff marks end-of-day assumption", r7.L.a2.cutoff.includes("條文未訂時刻"));
   check("insurer a1 target not restricted wording", !vm.runInContext("T().lines.a1target", r7.ctx).includes("僅適用"));
@@ -201,9 +201,10 @@ for (const [n, o, a1, a2, b, manual] of ins) {
   check("bank blank notice time: script and memo flag it", mb.OUT.script.includes("需人工覆核") && mb.OUT.memo.includes("需人工覆核"));
   // C line independent
   const cn = run({ pd: "no", major: false, found: "2026-12-07T09:00", confirm: "2026-12-07T09:30" });
-  check("C off when no compromise established", cn.L.c.off === true && cn.OUT.memo.includes("C 線不適用") && cn.OUT.record.includes("尚未查明有個資侵害"));
+  check("C off when no compromise established", cn.L.c.off === true && cn.OUT.memo.includes("C 線不適用") && cn.OUT.record.includes("已查明沒有個資受侵害"));
   const cp = run({ pd: "pending", found: "2026-12-07T09:00", confirm: "2026-12-07T09:30" });
   check("C pending", cp.L.c.text.includes("尚待查明") && cp.OUT.memo.includes("C 線待查明"));
+  check("memo section 2 does not say C is handled immediately when pending or none", cp.OUT.memo.includes("C 線個資侵害待查明，查明後即時通知當事人") && cn.OUT.memo.includes("C 線已查明沒有個資侵害，不適用") && !/C 線當事人通知即時辦理/.test(cp.OUT.memo + cn.OUT.memo));
   check("pd required", run({ pd: "", found: "2026-12-07T09:00", confirm: "2026-12-07T09:30" }).miss.length === 1);
   check("major with pd=no is a conflict", run({ pd: "no", major: true, found: "2026-12-07T09:00", confirm: "2026-12-07T09:30" }).miss.length === 1);
   // B wording consistent
@@ -227,8 +228,76 @@ for (const [n, o, a1, a2, b, manual] of ins) {
   check("same day as holiday and workday rejected", ex.miss.length === 1, ex.miss.join("|"));
   // Bank recipients
   const bk = run({ sector: "bank", found: "2026-12-07T09:00", confirm: "2026-12-07T09:30" });
-  check("bank: deposit insurer not presumed", bk.L.a1.text.includes("請確認貴機構是否適用") && !/與中央存款保險公司/.test(bk.L.a1.text));
+  check("bank: deposit insurer not presumed", bk.L.a1.text.includes("非第 9 款") && bk.L.a1.text.includes("未確定請人工判定") && !/與中央存款保險公司/.test(bk.L.a1.text));
   check("bank note lists mainland China bank branches", vm.runInContext("T().linesNote", bk.ctx).includes("大陸地區銀行在臺分行"));
+
+  // ===== v2.3 additions =====
+  const hasUndef = (r) => /undefined/.test(r.OUT.script + r.OUT.record + r.OUT.memo);
+  for (const lang of ["zh", "en"]) {
+    for (const sector of ["ins", "bank"]) {
+      const base = { lang, sector, found: "2026-12-07T09:00", confirm: "2026-12-07T09:30", report: "2026-12-07T10:00", occur: "2026-12-07T08:00" };
+      const pend = run({ ...base, harm: sector === "bank" ? "pending" : "yes", impact: sector === "bank" ? "" : "pending" });
+      check(`v2.3 ${lang}/${sector}: no 'undefined' when A pending`, !hasUndef(pend), "");
+      check(`v2.3 ${lang}/${sector}: pending mark in memo A1/A2 and script`, (pend.OUT.memo.match(/保守試算|conservative estimate/g) || []).length >= 3 && /保守試算|conservative/.test(pend.OUT.script), "");
+      check(`v2.3 ${lang}/${sector}: pending memo has no completed/not completed status`, !/已／未於 30 分鐘內完成|completed \/ not completed within 30 minutes/.test(pend.OUT.memo), "");
+      check(`v2.3 ${lang}/${sector}: pending script follow-up is conditional`, /若 A 線成立|If line A applies/.test(pend.OUT.script), "");
+      const yes = run({ ...base, harm: "yes", impact: "yes" });
+      check(`v2.3 ${lang}/${sector}: on state no 'undefined'`, !hasUndef(yes), "");
+    }
+  }
+  // Bank item 7 wording
+  const bz7 = run({ sector: "bank", found: "2026-12-07T09:00", confirm: "2026-12-07T09:30" });
+  check("v2.3 bank harm field names item 7 and security incident (zh)", /資通安全事件/.test(vm.runInContext("T().harm", bz7.ctx)) && /第 2 點第 1 項第 7 款/.test(vm.runInContext("T().harm", bz7.ctx)));
+  const be7b = run({ sector: "bank", lang: "en", found: "2026-12-07T09:00", confirm: "2026-12-07T09:30" });
+  check("v2.3 bank harm field names item 7 (en)", /information security incident/.test(vm.runInContext("T().harm", be7b.ctx)) && /item 7/.test(vm.runInContext("T().harm", be7b.ctx)));
+  const bno = run({ sector: "bank", harm: "no", found: "2026-12-07T09:00", confirm: "2026-12-07T09:30" });
+  check("v2.3 bank harm=no: memo says item 7 not met and does not conclude no report", /第 7 款不成立|第 7 款未成立/.test(bno.OUT.memo + bno.OUT.script) && !/免通報結論/.test(bno.OUT.memo));
+  // Central Bank / CDIC conditions in memo
+  for (const lang of ["zh", "en"]) {
+    const b = run({ sector: "bank", lang, harm: "yes", found: "2026-12-07T09:00", confirm: "2026-12-07T09:30" });
+    check(`v2.3 bank memo carries 'not item 9' and CDIC limit (${lang})`, lang === "zh" ? /非第 9 款/.test(b.OUT.memo) && /第 3 點第（三）款所列機構/.test(b.OUT.memo) : /other than item 9/.test(b.OUT.memo) && /listed in point 3\(3\)/.test(b.OUT.memo), "");
+    check(`v2.3 bank A1 line carries 'not item 9' condition (${lang})`, lang === "zh" ? /非第 9 款/.test(b.L.a1.text) : /other than item 9/.test(b.L.a1.text), "");
+  }
+  // B linkage, three states
+  for (const lang of ["zh", "en"]) {
+    const base = { lang, found: "2026-12-07T09:00", confirm: "2026-12-07T09:30" };
+    const bOn = run({ ...base, major: true, pd: "yes" });
+    const bPend = run({ ...base, major: false, pd: "pending" });
+    const bYesU = run({ ...base, major: false, pd: "yes" });
+    const bNa = run({ ...base, major: false, pd: "no" });
+    check(`v2.3 B (${lang}): ticked is on, no estimate mark`, bOn.L.b.off !== true && !/保守試算|conservative estimate/.test(bOn.L.b.cutoff));
+    for (const [nm, r] of [["pending", bPend], ["yes unticked", bYesU]]) {
+      check(`v2.3 B (${lang}) ${nm}: estimate shown with not-triggered label`, /2026-12-10 09:00/.test(r.L.b.cutoff) && /保守試算|conservative estimate/.test(r.L.b.cutoff), r.L.b.cutoff);
+      check(`v2.3 B (${lang}) ${nm}: memo never says not activated / 未成立`, !/未成立|not activated/.test(r.OUT.memo), "");
+      check(`v2.3 B (${lang}) ${nm}: memo says not recorded as notified, not exempt`, /不代表免報|does not mean no report/.test(r.OUT.memo), "");
+      check(`v2.3 B (${lang}) ${nm}: record has conservative estimate`, /保守試算|Conservative estimate/.test(r.OUT.record), "");
+    }
+    check(`v2.3 B (${lang}) pd=no: not applicable, no estimate`, bNa.L.b.off === true && !/20\d\d-/.test(bNa.L.b.cutoff) && /不適用|not applicable/i.test(bNa.L.b.text), bNa.L.b.cutoff + "|" + bNa.L.b.text);
+    check(`v2.3 B (${lang}) pd=no: memo and record say not applicable`, /不適用|not applicable/i.test(bNa.OUT.memo) && !/保守試算|onservative estimate/.test(bNa.OUT.memo.split("\n").filter(l => /72|B 線|line B/i.test(l)).join("")), "");
+    const bad = run({ ...base, major: true, pd: "no" });
+    check(`v2.3 B (${lang}) ticked with pd=no is rejected`, bad.miss.length === 1, bad.miss.join("|"));
+    check(`v2.3 (${lang}) field text does not call discovery the legal start`, !/within 72 hours of discovery|自發現時間起算$/.test(vm.runInContext("T().major_def", bOn.ctx)), "");
+  }
+  // C line, three states across screen, memo, record
+  for (const lang of ["zh", "en"]) {
+    const base = { lang, found: "2026-12-07T09:00", confirm: "2026-12-07T09:30" };
+    const cP = run({ ...base, pd: "pending", major: false });
+    const cN = run({ ...base, pd: "no", major: false });
+    const cY = run({ ...base, pd: "yes", major: true });
+    check(`v2.3 C (${lang}) pending: no immediate deadline on screen`, cP.L.c.cutoff !== vm.runInContext("T().lines.instant", cP.ctx) && /查明|established/.test(cP.L.c.cutoff), cP.L.c.cutoff);
+    check(`v2.3 C (${lang}) pending: memo status line is conditional`, /查明後即時通知當事人|once established/.test(cP.OUT.memo) && !/當事人通知即時辦理|data subject notice handled immediately/.test(cP.OUT.memo), "");
+    check(`v2.3 C (${lang}) pending: record says not yet notified, conditional`, /尚未通知|Not yet notified/.test(cP.OUT.record), "");
+    check(`v2.3 C (${lang}) no: record notify section not applicable`, /不適用|Not applicable/.test(cN.OUT.record) && !/擬採通知當事人之時間及方式[\s\S]{0,40}時間：即時/.test(cN.OUT.record) && !/Timing: immediately/.test(cN.OUT.record), "");
+    check(`v2.3 C (${lang}) no: memo says not applicable`, /不適用|not applicable/.test(cN.OUT.memo), "");
+    check(`v2.3 C (${lang}) yes: record keeps immediate notice`, /時間：即時|Timing: immediately/.test(cY.OUT.record), "");
+    check(`v2.3 C (${lang}) pd_def cites the Article 12 breach condition and sector rule`, lang === "zh" ? /違反本法規定/.test(vm.runInContext("T().pd_def", cP.ctx)) && /第 6 條第 1 項第 1 款/.test(vm.runInContext("T().pd_def", cP.ctx)) : /breach of the Act/.test(vm.runInContext("T().pd_def", cP.ctx)) && /Article 6\(1\)\(1\)/.test(vm.runInContext("T().pd_def", cP.ctx)), "");
+  }
+  for (const lang of ["zh", "en"]) {
+    const p = run({ lang, found: "2026-12-07T09:00", confirm: "2026-12-07T09:30", impact: "pending", harm: "yes", major: false, pd: "pending" });
+    check(`v2.3 (${lang}) ins pending: A1 note is conditional, not 'must'`, /若 A 線成立|If line A applies/.test(p.L.a1.note) && !/^客戶權益受損，須於|^Customer rights harmed/.test(p.L.a1.note), p.L.a1.note);
+    check(`v2.3 (${lang}) pending B estimate has the mark once in memo`, (p.OUT.memo.split("\n").filter(l => /72|B 線|line B|\(c\) Line B|（三）B/.test(l) && /2026-12-10/.test(l)).join("").match(/保守試算|conservative estimate/g) || []).length === 1, "");
+  }
+  check("v2.3 footer version", /v2\.3/.test(html) && !/v2\.2/.test(html));
   // Copy fallback reports failure honestly
   const cf = run({ found: "2026-12-07T09:00", confirm: "2026-12-07T09:30" });
   cf.ctx.document.__copyOk = false;
