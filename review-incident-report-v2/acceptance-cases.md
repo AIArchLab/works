@@ -105,3 +105,13 @@ Pie's v2.4 re-review items 3 and 4 were checked against the code and the officia
 - Insurer: the materiality threshold is decided first. When impact is "no", line A is off and the "harm under assessment" fact is kept only in the harm field, with no pending marker on the A1 time (a1pend is false). A pending marker is set only when line A is not off.
 - Line B: a new optional field, "personal data leak discovered at" (the official record form wording). If filled, the 72 hour estimate counts from it. If blank, the incident discovery time is used as a stand-in and labelled provisional on screen, in the record and in the memo. A leak time earlier than the incident occurrence is rejected.
 - Not run: no browser end-to-end suite; headless Chrome dumps of selected cases only.
+
+## Review round 6 (2026-12-05, local v2.6)
+Pie's v2.5 re-review items (1), (2), (4) and (5), plus Base44's low-severity item, were checked against GL002087 point 2(1) items 7 and 9, point 3, GL000933 Article 6 and its annex, and PDPA Article 12. All were valid and fixed. The harness now has 258 checks (v2.5: 238), run under Asia/Taipei, UTC, America/Los_Angeles and Pacific/Auckland. 19 fail on the v2.5 file.
+- Bank item 7 pending: the A1 note says it is unconfirmed whether this is an information security incident at all; the A2 screen note says item 7 is still to be decided and the line A rules apply only if it is met.
+- Item 9: the text now says the head office of a financial holding company or domestic bank must learn of it, and that the fine/sanction and the inspection results both come from the local authority.
+- Line B: the leak time field is no longer called an official form field; the annex has only the question "after discovering the personal data leak" and no separate field. The field text for a ticked major incident says the field is used and a blank means a provisional stand-in. The memo for a pending B with the field blank says the incident time is a stand-in.
+- Line C: with "established" the on-screen deadline keeps the Article 12 condition.
+- Record: with pd = no, the leak time line is not printed.
+- Layout: at a 375px viewport width the page scrolled sideways (scroll width 524px) in v2.5. The cause was grid and datetime inputs with no min-width. Fixed (scroll width 375px), measured in headless Chrome with an iframe at 390px (375px client width). Not tested on real phones.
+- Not run: no full browser end-to-end suite.
