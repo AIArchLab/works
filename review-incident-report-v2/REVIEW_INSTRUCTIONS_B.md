@@ -1,8 +1,8 @@
 # 審查指示（審查者 B）
 
 你要審查一個單檔離線網頁工具：金融業資安事件通報草稿產生器（index.html，與同包的 LAW_SOURCES.md、acceptance-cases.md、test-harness.js）。
-線上版：https://aiarchlab.github.io/works/incident-report/ 
-原始碼：https://github.com/AIArchLab/works/blob/main/incident-report/index.html
+審查對象：本分支（review/incident-report-v2）資料夾內的 index.html。線上版與 main 是舊版（無機構類別選單），不是審查對象。
+自動測試：node test-harness.js index.html（需 Node，不需安裝套件；它載入頁面自己的程式碼，對照 acceptance-cases.md 的手算結果）。
 
 任務：
 1. 逐條對照 LAW_SOURCES.md 的法規原文（請自行打開出處網址確認原文），檢查工具三條時限（保險業：A1 確認後 30 分鐘、A2 發生次日起 7 營業日；銀行業：A1 確認後 30 分鐘先電話通報銀行局、A2 通報次日起 7 營業日；B 72 小時）的起算點、適用對象、文字敘述是否與條文一致。
