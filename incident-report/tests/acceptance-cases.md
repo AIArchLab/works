@@ -30,3 +30,16 @@ Run by opening `index.html` locally (double-click, or serve the folder with any 
 - Copy buttons write the full draft to the clipboard; download buttons save UTF-8 .txt files.
 - The page makes no external network requests (checkable in browser dev tools, Network tab).
 - Disclaimer block states: 參考範本 / 不保證通過審查 / 不構成法律意見.
+
+## Cases 5-8: occurrence time (added 2026-12-05)
+
+New optional field: 事件發生時間 (occurrence). Line A2 (7 business days, written report) counts from the day after OCCURRENCE. If occurrence is blank, A2 shows a provisional date computed from discovery plus 「（暫以發現時間推算，需人工覆核）」 and a note. A1 (30 min from confirmation) and B (72 h from discovery) are unchanged. Occurrence later than discovery is rejected.
+
+| # | occurrence | discovery | confirmation | expected A2 | note |
+|---|---|---|---|---|---|
+| 5 | 2026-12-01 23:00 | 2026-12-02 14:00 | 2026-12-02 14:10 | 2026-12-10 23:59（週四） | occurrence day before discovery (old tool: 12-11) |
+| 6 | 2026-12-02 10:00 | 2026-12-07 09:00 | 2026-12-07 09:30 | 2026-12-11 23:59（週五） | 5-day gap (old tool: 12-16). B = 2026-12-10 09:00（週四）, A1 = 2026-12-07 10:00 |
+| 7 | blank | 2026-12-07 09:00 | 2026-12-07 09:30 | 2026-12-16 23:59（週三）+ manual-review flag | provisional only |
+| 8 | 2026-09-24 10:00 | 2026-09-30 10:00 | 2026-09-30 10:30 | 2026-10-07 23:59（週三） | holidays 09-25 中秋, 09-28 教師節 excluded |
+
+Cases 1-3 of the original file are unchanged only when occurrence = discovery. Results above were hand-counted and matched by node harness (test-harness.js, run on both files).
