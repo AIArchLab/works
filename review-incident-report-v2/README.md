@@ -1,0 +1,14 @@
+# 審查包 v2：金融業資安事件通報草稿產生器（看這裡）
+
+這個分支只放審查用材料，不影響 main 與線上頁面。內容只有程式、法條原文與測試案例。
+
+- index.html：待審的程式（單檔離線網頁，本機瀏覽器直接開即可試）
+- LAW_SOURCES.md：各行業時限的法條原文與出處（保險業、銀行業、證券期貨業已讀到的部分，以及未驗證處）
+- acceptance-cases.md：測試案例與預期值
+- REVIEW_INSTRUCTIONS_A.md：審查者 A 的指示
+- REVIEW_INSTRUCTIONS_B.md：審查者 B 的指示
+- dom-test-mk.py、dom-test-run.sh：用 headless Chrome 跑真實頁面的測試腳本
+
+審查回覆只需列出問題、位置與依據。這個分支審完後會刪除。
+
+狀態：參考範本，不是法律意見。
