@@ -475,7 +475,7 @@ zh: {
   disc3: "本工具於瀏覽器本機產生文字，不傳送、不儲存任何輸入資料。請勿於公開或共用裝置輸入真實個人資料。",
   refH: "法規依據（查證日期 2026-12-05）",
   refNote: "註：個人資料保護法第 12 條於 114.11.11 修正，增訂「符合一定通報範圍應通報主管機關」及授權訂定通報辦法，惟該次修正施行日期由行政院定之，截至查證日尚未生效。目前金融業 72 小時通報義務的依據為金管會上開辦法第 6 條，非個資法第 12 條。現行第 12 條規定於「查明」後以適當方式通知當事人；修正條文改為「知悉」後通知，待施行後才適用。",
-  footVer: "版本日期：2026-12-05（v2.6 審查版）",
+  footVer: "版本日期：2026-12-05（v2.7 審查版）",
   footCredit: "AIArchLab · 參考範本",
   copy: "複製", dl: "下載", copied: "已複製全文", copyFail: "複製失敗，請手動選取", downloaded: "已下載 ",
   names: { script:"電話通報腳本.txt", record:"個資侵害事故通報與紀錄表.txt", memo:"內部簽呈.txt" },
@@ -565,7 +565,7 @@ zh: {
     r_notifyTime: "時間：已查明個資受侵害；如符合個資法第 12 條要件，查明後即時通知（施行細則第 22 條）。實際通知時間：〔請填列〕",
     r_notifyTimePend: "時間：待查明個資是否受侵害；若符合個資法第 12 條要件，查明後即時通知（施行細則第 22 條）。實際通知時間：〔請填列〕",
     r_notifyNo: "不適用（已查明沒有個資受侵害）。",
-    r_notifyWay: "方式：〔請填列，例：簡訊、電子郵件、書面、官網公告〕",
+    r_notifyWay: "方式：〔請填列，例：簡訊、電子郵件、書面、電話〕。網際網路、新聞媒體等公開方式，僅限通知需費過鉅，並斟酌技術可行性及當事人隱私保護時採用（施行細則第 22 條）。",
     r_72: "是否於發現個資外洩後 72 小時通報本會：",
     r_yes: "是", r_no: "否", r_reasonL: "，理由：",
     r_72due: "暫估通報截止：{d}（工具以事件發現時間暫代；官方欄位為「發現個資外洩後」，兩者不一定相同，條文未明訂起算點，須經法遵確認；例假日計入）",
@@ -593,7 +593,7 @@ zh: {
     m3a: "（一）已採取：", m3b: "（二）通報情形：",
     m3bline: "A 線電話通報{phone}；B 線{b}；C 線{c}。",
     m3cYes: "已查明個資受侵害；如符合個資法第 12 條要件，須即時通知當事人（通知狀態：〔請填列〕）", m3cPend: "個資侵害待查明；若符合個資法第 12 條要件，查明後即時通知當事人（通知狀態：〔請填列〕）", m3cNo: "已查明沒有個資侵害，不適用",
-    m3phoneYes: "已／未於 30 分鐘內完成", m3phoneNo: "儘速辦理", m3phonePend: "待評估；若成立，須於確認後 30 分鐘內完成，目前不列已／未完成", m3phoneOff: "不適用（A 線不成立）",
+    m3phoneYes: "已／未於 30 分鐘內完成", m3phoneNo: "儘速辦理", m3phoneNoPend: "儘速辦理（以屬重大偶發事件為前提；適用性待評估）", m3phonePend: "待評估；若成立，須於確認後 30 分鐘內完成，目前不列已／未完成", m3phoneOff: "不適用（A 線不成立）",
     impactL: "足以影響信譽、正常營運或金融秩序：",
     m2eOff: "（五）法遵影響：A 線（重大偶發事件通報）經判斷不成立，須人工確認。個資 B 線（如已勾選）與通知當事人 C 線另行辦理。",
     m3bYes: "須於期限內通報金管會", m3bNo: "不適用（已查明沒有個資侵害）", m3bPend: "重大性尚未認定，未列為已通報，不代表免報",
@@ -614,7 +614,7 @@ zh: {
     r_pdNo: "※ 已選「已查明沒有個資受侵害」，本表僅供預備；是否通報須人工判定。",
     m4a: "（一）A 線電話通報（保險局 {h}）：", m4b: "（二）A 線函報詳細資料：",
     m4bline: "（次日起 {n} 個營業日；{h}）",
-    m4c: "（三）B 線重大個資事故通報（金管會）：", m4cpendStand: "（重大性尚未認定，保守試算，非已觸發；發現個資外洩時間未填，暫以事件發現時間代入；起點須經法遵確認，認定後重算）", m4cyesLeak: "（以發現個資外洩時間起算 72 小時試算，起算點須經法遵確認，例假日計入）", m4cyes: "（暫以事件發現後 72 小時試算，不一定等於發現個資外洩的時間，起算點須經法遵確認，例假日計入）", m4cno: "（已查明沒有個資侵害）", m4cpend: "（重大性尚未認定，保守試算，非已觸發；起點須經法遵確認，認定後重算）",
+    m4c: "（三）B 線重大個資事故通報（金管會）：", m4cpendLeak: "（重大性尚未認定，保守試算，非已觸發；自填列之發現個資外洩時間起算；起點須經法遵確認，認定後重算）", m4cpendStand: "（重大性尚未認定，保守試算，非已觸發；發現個資外洩時間未填，暫以事件發現時間代入；起點須經法遵確認，認定後重算）", m4cyesLeak: "（以發現個資外洩時間起算 72 小時試算，起算點須經法遵確認，例假日計入）", m4cyes: "（暫以事件發現後 72 小時試算，不一定等於發現個資外洩的時間，起算點須經法遵確認，例假日計入）", m4cno: "（已查明沒有個資侵害）", m4cpend: "（重大性尚未認定，保守試算，非已觸發；起點須經法遵確認，認定後重算）",
     m4d: "（四）C 線通知當事人：如符合個資法第 12 條要件，須即時辦理並保存通知紀錄；實際通知時間：〔請填列〕。",
     m4e: "（五）根因分析與矯正預防措施：〔請填列日期〕，重大個資事故之矯正預防措施須經公正獨立且具公認認證資格之專家整體診斷及檢視。",
     m4f: "（六）通報所屬公會：依保險業資安自律規範應儘速回報，時限依公會「資訊安全事件通報應變作業實施原則」，該原則未公開，須向公會確認。",
@@ -679,7 +679,7 @@ en: {
   disc3: "All text is generated locally in the browser. No input is transmitted or stored. Do not enter real personal data on a shared or public device.",
   refH: "Legal basis (verified 2026-12-05)",
   refNote: "Note: Article 12 of the Personal Data Protection Act was amended on 11 November 2025 to add mandatory notification to the competent authority for defined reporting scopes and to authorise implementing regulations. That amendment's commencement date is set by the Executive Yuan and had not taken effect as of the verification date. The current 72-hour obligation for financial institutions rests on Article 6 of the FSC regulations above, not on Article 12. The current Article 12 requires notifying data subjects after the facts have been ascertained; the amended text, once in force, will run from the time the institution becomes aware.",
-  footVer: "Version date: 2026-12-05 (v2.6 review build)",
+  footVer: "Version date: 2026-12-05 (v2.7 review build)",
   footCredit: "AIArchLab · Reference template",
   copy: "Copy", dl: "Download", copied: "Full text copied", copyFail: "Copy failed, select the text manually", downloaded: "Downloaded ",
   names: { script:"notification-script.txt", record:"personal-data-incident-record.txt", memo:"internal-memo.txt" },
@@ -770,7 +770,7 @@ en: {
     r_notifyTime: "Timing: compromise established; if the Article 12 conditions are met, notify immediately once ascertained (Article 22 of the Enforcement Rules). Actual notice time: [complete]",
     r_notifyTimePend: "Timing: still being established whether personal data was compromised; if the Article 12 conditions are met, notify immediately once established (Article 22 of the Enforcement Rules). Actual notice time: [complete]",
     r_notifyNo: "Not applicable (established that no personal data was compromised).",
-    r_notifyWay: "Method: [Complete, for example SMS, email, letter, website notice]",
+    r_notifyWay: "Method: [Complete, for example SMS, email, letter, telephone]. Public means such as the internet or news media may be used only where individual notice would cost too much, after weighing technical feasibility and the data subjects' privacy (Article 22 of the Enforcement Rules).",
     r_72: "Notified to the FSC within 72 hours of discovering the personal data leak (official form wording): ",
     r_yes: "Yes", r_no: "No", r_reasonL: ", reason: ",
     r_72due: "Provisional due time: {d}. The tool uses the incident discovery time as a stand-in; the official field says \"after discovering the personal data leak\" and the two may differ. The rule does not state the starting point; confirm with compliance. Holidays included.",
@@ -798,7 +798,7 @@ en: {
     m3a: "(a) Measures taken: ", m3b: "(b) Notification status: ",
     m3bline: "Line A telephone notification {phone}; line B {b}; line C {c}.",
     m3cYes: "compromise established; if the Article 12 conditions are met, data subjects must be notified immediately (notice status: [complete])", m3cPend: "compromise still being established; if the Article 12 conditions are met, notify data subjects promptly once established (notice status: [complete])", m3cNo: "no compromise found, not applicable",
-    m3phoneYes: "completed / not completed within 30 minutes", m3phoneNo: "handled promptly", m3phonePend: "pending assessment; if it applies, due within 30 minutes of confirmation, so no completed or not completed status is stated yet", m3phoneOff: "not applicable (line A does not arise)",
+    m3phoneYes: "completed / not completed within 30 minutes", m3phoneNo: "handled promptly", m3phoneNoPend: "handled promptly (on the premise that it is a major incidental event; applicability pending)", m3phonePend: "pending assessment; if it applies, due within 30 minutes of confirmation, so no completed or not completed status is stated yet", m3phoneOff: "not applicable (line A does not arise)",
     impactL: "Likely to affect reputation, normal operation or financial order: ",
     m2eOff: "(e) Compliance impact: line A (major incident notification) was assessed as not arising; a person must confirm. Line B (personal data, if ticked) and line C (data subject notice) are handled separately.",
     m3bYes: "must be filed with the FSC within the deadline", m3bNo: "not applicable (established that no personal data was compromised)", m3bPend: "major status not yet assessed; not recorded as notified, which does not mean no report is due",
@@ -819,7 +819,7 @@ en: {
     r_pdNo: "* \"No personal data compromised\" was selected; this form is preparatory only and a person must decide whether to notify.",
     m4a: "(a) Line A telephone notification (Insurance Bureau {h}): ", m4b: "(b) Line A written report: ",
     m4bline: "({n} business days from the day after the incident; {h})",
-    m4c: "(c) Line B major personal data incident notification (FSC): ", m4cpendStand: " (major status not yet assessed; conservative estimate, not triggered; leak discovery time not entered, so the incident discovery time is used as a stand-in; starting point to be confirmed with compliance, recompute once assessed)", m4cyesLeak: " (provisional: 72 hours from the personal data leak discovery time entered; starting point to be confirmed with compliance, holidays included)", m4cyes: " (provisional: 72 hours from the incident discovery time, which may differ from discovery of the personal data leak; starting point to be confirmed with compliance, holidays included)", m4cno: " (established that no personal data was compromised)", m4cpend: " (major status not yet assessed; conservative estimate, not triggered; starting point to be confirmed with compliance, recompute once assessed)",
+    m4c: "(c) Line B major personal data incident notification (FSC): ", m4cpendLeak: " (major status not yet assessed; conservative estimate, not triggered; counted from the personal data leak discovery time entered; starting point to be confirmed with compliance, recompute once assessed)", m4cpendStand: " (major status not yet assessed; conservative estimate, not triggered; leak discovery time not entered, so the incident discovery time is used as a stand-in; starting point to be confirmed with compliance, recompute once assessed)", m4cyesLeak: " (provisional: 72 hours from the personal data leak discovery time entered; starting point to be confirmed with compliance, holidays included)", m4cyes: " (provisional: 72 hours from the incident discovery time, which may differ from discovery of the personal data leak; starting point to be confirmed with compliance, holidays included)", m4cno: " (established that no personal data was compromised)", m4cpend: " (major status not yet assessed; conservative estimate, not triggered; starting point to be confirmed with compliance, recompute once assessed)",
     m4d: "(d) Line C data subject notice: if the Article 12 conditions are met, immediately, with records retained; actual notice time: [complete].",
     m4e: "(e) Root cause analysis and corrective measures: [date]. For a major personal data incident the corrective measures must be reviewed by an independent, properly accredited expert.",
     m4f: "(f) Report to the trade association: the insurance self-regulatory rules require prompt reporting. The deadline sits in the association's unpublished implementation principles and must be confirmed with the association.",
@@ -1051,8 +1051,8 @@ function validate(v){
   if (!v.org) miss.push(strip(L.org));
   if (!v.found || isNaN(v.found.getTime())) miss.push(strip(L.found));
   if (!v.confirm || isNaN(v.confirm.getTime())) miss.push(strip(L.confirm));
-  if (v.leak && isNaN(v.leak.getTime())) miss.push(strip(L.leak).replace(/（.*）|\(.*\)/,""));
-  if (v.leak && !isNaN(v.leak.getTime()) && v.occur && !isNaN(v.occur.getTime()) && v.leak < v.occur)
+  if (v.pd !== "no" && v.leak && isNaN(v.leak.getTime())) miss.push(strip(L.leak).replace(/（.*）|\(.*\)/,""));
+  if (v.pd !== "no" && v.leak && !isNaN(v.leak.getTime()) && v.occur && !isNaN(v.occur.getTime()) && v.leak < v.occur)
     miss.push(strip(L.leak).replace(/（.*）|\(.*\)/,"") + (LANG === "zh" ? "（早於事件發生時間）" : " (earlier than the incident occurred)"));
   if (v.found && v.confirm && !isNaN(v.found.getTime()) && !isNaN(v.confirm.getTime()) && v.confirm < v.found)
     miss.push(strip(L.confirm) + (LANG === "zh" ? "（早於發現時間）" : " (earlier than discovery)"));
@@ -1151,6 +1151,8 @@ function computeLines(v){
   if (v.pd === "no") out.c = { name: L.c, text: L.cna, cutoff: L.na, note: "", off: true };
   else if (v.pd === "pending") out.c = { name: L.c, text: L.cpend, cutoff: L.cpendCut, note: L.cnote };
   else out.c = { name: L.c, text: L.ctext, cutoff: L.instantCond, note: L.cnote };
+  if (!out.a1.off && out.a1pend) out.a1.cutoff += L.pendMark;
+  if (!out.a2.off && aState === "pending") out.a2.cutoff += L.pendMark;
   return out;
 }
 
@@ -1206,7 +1208,7 @@ function draftScript(v, L){
   if (L.a1pend) o.push(D.pendNote);
   o.push(D.harm + harmLabel);
   if (v.sector !== "bank") o.push(D.impactL + (v.impact === "yes" ? T().harmYes : v.impact === "no" ? T().harmNo : T().harmPending));
-  o.push(D.deadline + L.a1.cutoff + (L.a1pend ? T().lines.pendMark : ""));
+  o.push(D.deadline + L.a1.cutoff);
   o.push(L.a1.off ? L.a1.text : L.a1.note);
   if (L.a1.off){
     o.push("");
@@ -1261,7 +1263,7 @@ function draftScript(v, L){
   if (L.a2.off){
     o.push("   " + L.a2.text);
   } else {
-    o.push("   " + (L.aState === "pending" ? D.followPend : D.followL).replace("{n}", CFG.bizDays).replace("{d}", L.a2.cutoff) + (L.aState === "pending" ? T().lines.pendMark : ""));
+    o.push("   " + (L.aState === "pending" ? D.followPend : D.followL).replace("{n}", CFG.bizDays).replace("{d}", L.a2.cutoff));
     if (L.a2.manualNote) o.push("   " + L.a2.manualNote);
     o.push("   " + D.basisL.replace("{n}", L.a2.basis));
   }
@@ -1372,17 +1374,17 @@ function draftMemo(v, L){
   o.push(D.m3);
   o.push("   " + D.m3a + D.fill);
   o.push("   " + D.m3b + D.m3bline
-      .replace("{phone}", L.a1.off ? D.m3phoneOff : v.harm === "no" ? D.m3phoneNo : L.a1pend ? D.m3phonePend : D.m3phoneYes)
+      .replace("{phone}", L.a1.off ? D.m3phoneOff : v.harm === "no" ? (L.aState === "pending" ? D.m3phoneNoPend : D.m3phoneNo) : L.a1pend ? D.m3phonePend : D.m3phoneYes)
       .replace("{b}", v.major ? D.m3bYes : v.pd === "no" ? D.m3bNo : D.m3bPend)
       .replace("{c}", v.pd === "no" ? D.m3cNo : v.pd === "pending" ? D.m3cPend : D.m3cYes));
   o.push("   " + D.m3c);
   o.push("   " + (L.a1.off ? D.m3dOff : L.aState === "pending" ? D.m3dPend : D.m3d));
   o.push("");
   o.push(D.m4);
-  o.push("   " + D.m4a.replace("{h}", HOT()) + L.a1.cutoff + (L.a1pend ? T().lines.pendMark : ""));
-  o.push("   " + D.m4b + (L.a2.off ? L.a2.text : L.a2.cutoff + (L.aState === "pending" ? T().lines.pendMark : "") + " " + D.m4bline.replace("{n}", CFG.bizDays).replace("{h}", L.a2.basis)));
+  o.push("   " + D.m4a.replace("{h}", HOT()) + L.a1.cutoff);
+  o.push("   " + D.m4b + (L.a2.off ? L.a2.text : L.a2.cutoff + " " + D.m4bline.replace("{n}", CFG.bizDays).replace("{h}", L.a2.basis)));
   if (L.a2.manualNote) o.push("   " + L.a2.manualNote);
-  o.push("   " + D.m4c + (v.major || v.pd === "no" ? L.b.cutoff : L.b.est) + (v.major ? (L.b.leakKnown ? D.m4cyesLeak : D.m4cyes) : v.pd === "no" ? D.m4cno : (L.b.leakKnown ? D.m4cpend : D.m4cpendStand)));
+  o.push("   " + D.m4c + (v.major || v.pd === "no" ? L.b.cutoff : L.b.est) + (v.major ? (L.b.leakKnown ? D.m4cyesLeak : D.m4cyes) : v.pd === "no" ? D.m4cno : (L.b.leakKnown ? D.m4cpendLeak : D.m4cpendStand)));
   o.push("   " + (v.pd === "no" ? D.m4dNo : v.pd === "pending" ? D.m4dPend : D.m4d));
   o.push("   " + D.m4e);
   o.push("   " + D.m4f);
