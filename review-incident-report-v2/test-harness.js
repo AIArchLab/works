@@ -298,7 +298,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
     check(`v2.3 (${lang}) ins pending: A1 note is conditional, not 'must'`, /若 A 線成立|If line A applies/.test(p.L.a1.note) && !/^客戶權益受損，須於|^Customer rights harmed/.test(p.L.a1.note), p.L.a1.note);
     check(`v2.3 (${lang}) pending B estimate has the mark once in memo`, (p.OUT.memo.split("\n").filter(l => /72|B 線|line B|\(c\) Line B|（三）B/.test(l) && /2026-12-10/.test(l)).join("").match(/保守試算|conservative estimate/g) || []).length === 1, "");
   }
-  check("v2.5 footer version", /v2\.5/.test(html) && !/v2\.4/.test(html));
+  check("v2.6 footer version", /v2\.6/.test(html) && !/v2\.5/.test(html));
 
   // ===== v2.4 additions =====
   for (const lang of ["zh", "en"]) {
@@ -363,7 +363,31 @@ for (const [n, o, a1, a2, b, manual] of ins) {
     check(`v2.5 (${lang}) pending-B estimate counts from leak time`, /2026-12-10 14:00/.test(lp.L.b.cutoff) && /保守試算|conservative estimate/.test(lp.L.b.cutoff), lp.L.b.cutoff);
     const bad = run({ ...base, major: true, pd: "yes", leak: "2026-12-07T07:00" });
     check(`v2.5 (${lang}) leak time earlier than occurrence is rejected`, bad.miss.length === 1, bad.miss.join("|"));
-    check(`v2.5 (${lang}) field label exists`, /官方紀錄表|official record form/.test(vm.runInContext("T().leak", lk.ctx)));
+    check(`v2.5 (${lang}) field label exists`, /附件|annex/.test(vm.runInContext("T().leak", lk.ctx)));
+  }
+
+  // ===== v2.6 additions =====
+  for (const lang of ["zh", "en"]) {
+    const base = { lang, found: "2026-12-07T09:00", confirm: "2026-12-07T09:30", report: "2026-12-07T10:00", occur: "2026-12-07T08:00" };
+    const bp = run({ ...base, sector: "bank", harm: "pending" });
+    check(`v2.6 (${lang}) bank harm=pending: A2 screen note says item 7 still to be decided`, /第 7 款|Item 7/.test(bp.L.a2.note) && (lang === "zh" ? /尚待判定/ : /still to be decided/).test(bp.L.a2.note), bp.L.a2.note);
+    check(`v2.6 (${lang}) bank harm=pending: A1 note says whether it is a security incident is unconfirmed`, (lang === "zh" ? /是否為資通安全事件/ : /Whether this is an information security incident/).test(bp.L.a1.note), bp.L.a1.note);
+    const by = run({ ...base, sector: "bank", harm: "yes" });
+    check(`v2.6 (${lang}) bank harm=yes: no item 7 pending note on A2`, !/尚待判定|still to be decided/.test(by.L.a2.note));
+    const b9 = run({ ...base, sector: "bank", harm: "yes" });
+    const t9 = vm.runInContext("T().linesNote", b9.ctx) + b9.OUT.memo;
+    check(`v2.6 (${lang}) item 9 text names head office as the source and the local authority for both limbs`, lang === "zh" ? /總行獲知/.test(t9) && (t9.match(/當地主管機關/g) || []).length >= 4 : /head office/.test(t9) && (t9.match(/local authority/g) || []).length >= 4, "");
+    const lbl = vm.runInContext("T().leak", b9.ctx);
+    check(`v2.6 (${lang}) leak field not called an official form field; says annex has no separate field`, !/official record form field|官方紀錄表欄位/.test(lbl) && (lang === "zh" ? /附件沒有獨立欄位/ : /no separate field/).test(lbl), lbl);
+    check(`v2.6 (${lang}) major_def says the field is used, blank means stand-in`, (lang === "zh" ? /「發現個資外洩時間」欄位/ : /leak discovery time field/).test(vm.runInContext("T().major_def", b9.ctx)), "");
+    const pn = run({ ...base, major: false, pd: "pending" });
+    check(`v2.6 (${lang}) pending B, leak blank: memo says incident time is a stand-in`, (lang === "zh" ? /暫以事件發現時間代入/ : /stand-in/).test(pn.OUT.memo.split("\n").filter(l => /B 線|Line B/.test(l)).join("")), "");
+    const pl = run({ ...base, major: false, pd: "pending", leak: "2026-12-07T14:00" });
+    check(`v2.6 (${lang}) pending B, leak entered: memo has no stand-in wording`, !/暫以事件發現時間代入|stand-in/.test(pl.OUT.memo.split("\n").filter(l => /B 線|Line B/.test(l)).join("")), "");
+    const cy = run({ ...base, pd: "yes", major: true });
+    check(`v2.6 (${lang}) C yes: screen deadline keeps the Article 12 condition`, (lang === "zh" ? /符合第 12 條要件時/ : /Article 12 conditions are met/).test(cy.L.c.cutoff), cy.L.c.cutoff);
+    const pn2 = run({ ...base, major: false, pd: "no", leak: "2026-12-07T14:00" });
+    check(`v2.6 (${lang}) pd=no with leak time: record omits the leak time line`, !/發現個資外洩時間：2026|leak discovered at: 2026/.test(pn2.OUT.record), "");
   }
   // Copy fallback reports failure honestly
   const cf = run({ found: "2026-12-07T09:00", confirm: "2026-12-07T09:30" });
