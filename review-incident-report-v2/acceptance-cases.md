@@ -24,7 +24,7 @@ Run by opening `index.html` locally (double-click, or serve the folder with any 
   - B: **2026-02-16 09:00（週一）**
 
 ## General checks
-- Empty form → pressing 產出草稿 lists the 9 missing required fields and produces no drafts.
+- Empty form → pressing 產出草稿 lists the 10 missing required fields (insurer mode; bank mode has 9) and produces no drafts.
 - The record-form draft reproduces every field of the FSC attachment 「個人資料侵害事故通報與紀錄表」 (six incident-type checkboxes, 一般/特種 counts, 72-hour yes/no, notes 1–2).
 - The memo draft has the four headings: 一、事件經過 / 二、影響評估 / 三、應變措施 / 四、後續時程.
 - Copy buttons write the full draft to the clipboard; download buttons save UTF-8 .txt files.
@@ -68,4 +68,4 @@ Changes after an outside review (19 items; see the report to Allen). A2 deadline
 | 15 | any major personal data incident | 72-hour yes/no boxes both blank, due time printed |
 | 16 | switch zh to en to zh after choosing type and status | selections kept |
 
-Run: `node test-harness.js index.html` (61 checks).
+Run: `node test-harness.js index.html` (65 checks).
