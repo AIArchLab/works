@@ -24,7 +24,7 @@ Run by opening `index.html` locally (double-click, or serve the folder with any 
   - B: **2026-02-16 09:00（週一）**
 
 ## General checks
-- Empty form → pressing 產出草稿 lists the 10 missing required fields (insurer mode; bank mode has 9) and produces no drafts.
+- Empty form → pressing 產出草稿 lists the missing required fields (insurer mode 11, bank mode 10 after round 2) and produces no drafts.
 - The record-form draft reproduces every field of the FSC attachment 「個人資料侵害事故通報與紀錄表」 (six incident-type checkboxes, 一般/特種 counts, 72-hour yes/no, notes 1–2).
 - The memo draft has the four headings: 一、事件經過 / 二、影響評估 / 三、應變措施 / 四、後續時程.
 - Copy buttons write the full draft to the clipboard; download buttons save UTF-8 .txt files.
@@ -68,4 +68,16 @@ Changes after an outside review (19 items; see the report to Allen). A2 deadline
 | 15 | any major personal data incident | 72-hour yes/no boxes both blank, due time printed |
 | 16 | switch zh to en to zh after choosing type and status | selections kept |
 
-Run: `node test-harness.js index.html` (65 checks).
+Run: `node test-harness.js index.html` (also under other time zones, for example `TZ=America/Los_Angeles node test-harness.js index.html`; results must not change) (101 checks).
+
+## Review round 2 (2026-12-05, local v2.2)
+
+- All times are read and shown as Taipei time (Asia/Taipei, UTC+8), independent of the device time zone. Test: found = confirmed = 2026-03-08 01:50 gives A1 2026-03-08 02:20 and B 2026-03-11 01:50 on any device.
+- Case 4 (weekend start): occurrence = discovery 2026-12-04 17:00 (Fri), confirmed 17:20. A1 2026-12-04 17:50（週五）; A2 2026-12-15（週二）(day 1 is Mon 12-07); B 2026-12-07 17:00（週一）.
+- Line A has three states (applies / pending / does not arise) shared by the screen, the call script and the memo. Pending is labelled a conservative estimate, never "triggered". Does-not-arise prints a manual-classification hint instead of a readable call script, and the memo's police-notice line becomes conditional.
+- New required field 「是否已查明有個人資料遭侵害」 controls line C (applies / pending / not applicable). "Major personal data incident" ticked together with "not established" is rejected.
+- Line B: every place (screen, record form, memo, both languages) says the 72 hours count from discovery only as an assumption, to be confirmed with compliance. Unticked means "not yet assessed (including undecided)".
+- Occurrence time blank: the record form now says 「不明，需人工覆核」 and lists the discovery time on a separate line; script and memo carry the "may be later than the real deadline" note.
+- Any field change voids the earlier output (copy and download then do nothing until generated again).
+- Count fields accept full-width digits and need non-negative whole numbers. The same date entered as both holiday and make-up workday is rejected.
+- Bank: the deposit insurer is no longer presumed; the text says to confirm whether the institution is on the rule's list (which includes mainland China bank branches).
