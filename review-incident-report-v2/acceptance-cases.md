@@ -81,3 +81,12 @@ Run: `node test-harness.js index.html` (also under other time zones, for example
 - Any field change voids the earlier output (copy and download then do nothing until generated again).
 - Count fields accept full-width digits and need non-negative whole numbers. The same date entered as both holiday and make-up workday is rejected.
 - Bank: the deposit insurer is no longer presumed; the text says to confirm whether the institution is on the rule's list (which includes mainland China bank branches).
+
+## Review round 3 (2026-12-05, local v2.3)
+Pie's v2.2 re-review (5 items) was checked against the code and the official text. All 5 were valid in part; all were fixed in v2.3. The harness now has 174 checks (was 101). All were run under Asia/Taipei, UTC, America/Los_Angeles and Pacific/Auckland, and all passed. The same harness fails 52 checks on the v2.2 file, so the new checks do discriminate.
+- Bank A line: the field now asks about the whole of item 7 (information security incident AND harm). "No" only means item 7 is not met, and no "no report needed" conclusion is drawn.
+- Bank central bank / CDIC: the A1 text and memo say "if a major incidental event other than item 9"; CDIC is limited to the institutions listed in point 3(3).
+- Insurer pending: the `undefined` string is gone (the mark is now read from the language pack). Phone status, police notice, follow-up report and A1/A2 dates are all conditional with a "conservative estimate, not triggered" mark.
+- B line: unticked and pd is not "no" = conservative estimate with a "major status not assessed, not triggered, does not mean no report is due" label. pd = no = not applicable. Ticked with pd = no is rejected. The text no longer calls discovery time the legal start.
+- C line: the pending state has no immediate deadline; the record's notify section follows the three states; pd_def cites the Article 12 breach condition and Article 6(1)(1) of the FSC security regulations.
+- Not run: no real-browser end-to-end suite beyond manual headless-Chrome dumps of selected cases.
