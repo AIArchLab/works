@@ -151,5 +151,14 @@ for (const [n, o, a1, a2, b, manual] of ins) {
   check("insurer a1 target not restricted wording", !vm.runInContext("T().lines.a1target", r7.ctx).includes("僅適用"));
   check("content head wording", r7.OUT.script.includes("估計影響及金額"));
 }
+{
+  const a = run({ sector: "bank", harm: "no", found: "2026-12-07T09:00", confirm: "2026-12-07T09:30" });
+  check("A off: script omits recipient and hotline", !a.OUT.script.includes("02-89691294") && a.OUT.script.includes("A 線不成立，若人工改判成立才適用"));
+  const b = run({ impact: "no", found: "2026-12-07T09:00", confirm: "2026-12-07T09:30" });
+  check("A off (insurer): no hotline", !b.OUT.script.includes("0963"));
+  const c = run({ found: "2026-12-07T09:00", confirm: "2026-12-07T09:30" });
+  check("A on: hotline kept", c.OUT.script.includes("0963-393-283"));
+  check("verified date", c.OUT.script.includes("2026-12-05") && !c.OUT.script.includes("2026-12-03"));
+}
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
