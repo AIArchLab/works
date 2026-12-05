@@ -475,7 +475,7 @@ zh: {
   disc3: "本工具於瀏覽器本機產生文字，不傳送、不儲存任何輸入資料。請勿於公開或共用裝置輸入真實個人資料。",
   refH: "法規依據（查證日期 2026-12-05）",
   refNote: "註：個人資料保護法第 12 條於 114.11.11 修正，增訂「符合一定通報範圍應通報主管機關」及授權訂定通報辦法，惟該次修正施行日期由行政院定之，截至查證日尚未生效。目前金融業 72 小時通報義務的依據為金管會上開辦法第 6 條，非個資法第 12 條。現行第 12 條規定於「查明」後以適當方式通知當事人；修正條文改為「知悉」後通知，待施行後才適用。",
-  footVer: "版本日期：2026-12-05（v2.7 審查版）",
+  footVer: "版本日期：2026-12-05（v2.8 審查版）",
   footCredit: "AIArchLab · 參考範本",
   copy: "複製", dl: "下載", copied: "已複製全文", copyFail: "複製失敗，請手動選取", downloaded: "已下載 ",
   names: { script:"電話通報腳本.txt", record:"個資侵害事故通報與紀錄表.txt", memo:"內部簽呈.txt" },
@@ -486,6 +486,8 @@ zh: {
     a1urgent: "客戶權益受損，須於確認後 {m} 分鐘內電話通報（自確認時間 {t} 起算）。",
     a1pending: "權益受損尚在評估。以確認後 {m} 分鐘作為保守截止；若後續確認為「是」，須依實際確認時點重算。",
     a1no: "未造成客戶權益受損，法規要求「儘速」電話通報，未訂分鐘數。",
+    a1noCond: "未造成客戶權益受損。是否屬重大偶發事件尚待評估；若認定為重大偶發事件，才適用「儘速」電話通報（未訂分鐘數）；若認定不屬重大偶發事件，則 A 線不成立。",
+    a1fastCond: "若認定為重大偶發事件：儘速（無明訂分鐘數）",
     cpend: "個資侵害是否成立尚待查明；若符合第 12 條要件，查明後即時以適當方式通知當事人",
     cpendCut: "待查明（查明後即時，現無截止時刻）",
     cna: "不適用（已查明沒有個資侵害）",
@@ -506,7 +508,9 @@ zh: {
     bstand: "（發現個資外洩時間未填，暫以事件發現時間代入，屬暫估）",
     bnoteLeak: "條文未明訂起算點，本工具以您填的發現個資外洩時間 {t} 試算（請與法遵確認）；例假日均納入計算。",
     bconsMark: "（重大性尚未認定，保守試算，非已觸發；起點須經法遵確認）",
-    boffnote: "重大性尚未認定，不代表免報；72 小時之起點條文未明訂，此處僅以發現時間保守試算，認定後由法遵確認起點並重算。",
+    boffnote: "重大性尚未認定，不代表免報；72 小時之起點條文未明訂，認定後由法遵確認起點並重算。",
+    bstartLeak: "此處以您填的發現個資外洩時間 {t} 保守試算。",
+    bstartFound: "此處以事件發現時間 {t} 保守試算（發現個資外洩時間未填，屬暫估）。",
     na: "不適用",
     c: "C 線 · 個資法第 12 條通知當事人",
     ctext: "已查明有個資侵害；如屬違反個資法所致（第 12 條要件，由法遵確認），即時以言詞、書面、電話、簡訊、電子郵件等適當方式通知",
@@ -553,6 +557,8 @@ zh: {
     r_to: "通報機關：金融監督管理委員會", r_tel: "電話：", r_mail: "Email：", r_addr: "地址：",
     r_when: "事件發生時間：", r_whenNote: "（事件發生時間未填，暫填發現時間）", r_kind: "事件發生種類：",
     kinds: ["竊取","洩漏","竄改","毀損","滅失","其他侵害事故"],
+    kindHold: "※ 個資侵害狀態為「{s}」，事件發生種類與個資筆數尚未確認為個資侵害事實，本工具暫不勾選；您輸入的事件類型為「{t}」，查明確有個資受侵害後再勾選。",
+    pdNoName: "已查明沒有個資受侵害", pdPendName: "待查明",
     kindNote: "（工具對照：輸入「{t}」對應官方欄位「其他侵害事故」，請於摘要敘明）",
     r_total: "個資侵害之總筆數（大約）：", r_general: "一般個資", r_special: "特種個資", r_unknown: "不明", r_unit: " 筆",
     r_reason: "發生原因及事件摘要：", r_sysline: "受影響系統：{s}；估計受影響人數約 {n} 人。",
@@ -679,7 +685,7 @@ en: {
   disc3: "All text is generated locally in the browser. No input is transmitted or stored. Do not enter real personal data on a shared or public device.",
   refH: "Legal basis (verified 2026-12-05)",
   refNote: "Note: Article 12 of the Personal Data Protection Act was amended on 11 November 2025 to add mandatory notification to the competent authority for defined reporting scopes and to authorise implementing regulations. That amendment's commencement date is set by the Executive Yuan and had not taken effect as of the verification date. The current 72-hour obligation for financial institutions rests on Article 6 of the FSC regulations above, not on Article 12. The current Article 12 requires notifying data subjects after the facts have been ascertained; the amended text, once in force, will run from the time the institution becomes aware.",
-  footVer: "Version date: 2026-12-05 (v2.7 review build)",
+  footVer: "Version date: 2026-12-05 (v2.8 review build)",
   footCredit: "AIArchLab · Reference template",
   copy: "Copy", dl: "Download", copied: "Full text copied", copyFail: "Copy failed, select the text manually", downloaded: "Downloaded ",
   names: { script:"notification-script.txt", record:"personal-data-incident-record.txt", memo:"internal-memo.txt" },
@@ -690,6 +696,8 @@ en: {
     a1urgent: "Customer rights harmed. Call within {m} minutes of confirmation, counted from {t}.",
     a1pending: "Harm still under assessment. The {m} minute cutoff is shown as a conservative value. If harm is later confirmed, recompute from the actual confirmation time.",
     a1no: "No customer rights harmed. The rules require prompt telephone notification with no fixed number of minutes.",
+    a1noCond: "No customer rights harmed. Whether this is a major incidental event is still being assessed. Prompt telephone notification (no fixed number of minutes) applies only if it is decided to be a major incidental event; if it is decided not to be one, line A does not arise.",
+    a1fastCond: "If decided to be a major incidental event: prompt (no fixed minutes)",
     cpend: "Whether personal data was compromised is still being established; if the Article 12 conditions are met, notify data subjects promptly by suitable means once established",
     cpendCut: "To be established (immediate once established; no deadline yet)",
     cna: "Not applicable (established that no personal data was compromised)",
@@ -710,7 +718,9 @@ en: {
     bstand: " (leak discovery time not entered; incident discovery time used as a stand-in, provisional)",
     bnoteLeak: "The rule does not state the starting point; this tool counts from the personal data leak discovery time you entered, {t} (confirm with compliance). Weekends and holidays are included.",
     bconsMark: " (major status not yet assessed; conservative estimate, not triggered; starting point to be confirmed with compliance)",
-    boffnote: "Major status is not yet assessed, which does not mean no report is due. The rule does not state the starting point of the 72 hours; this is only a conservative estimate from discovery. Compliance confirms the starting point and recomputes once it is assessed.",
+    boffnote: "Major status is not yet assessed, which does not mean no report is due. The rule does not state the starting point of the 72 hours. Compliance confirms the starting point and recomputes once it is assessed.",
+    bstartLeak: " This estimate counts from the personal data leak discovery time you entered, {t}.",
+    bstartFound: " This estimate counts from the incident discovery time {t} (leak discovery time not entered; provisional).",
     na: "Not applicable",
     c: "Line C · Data subject notice under Article 12",
     ctext: "Compromise established; if it results from a breach of the Act (Article 12 condition, confirmed by compliance), notify immediately by speech, writing, telephone, SMS, email or other suitable means",
@@ -758,6 +768,8 @@ en: {
     r_to: "Notified authority: Financial Supervisory Commission", r_tel: "Telephone: ", r_mail: "Email: ", r_addr: "Address: ",
     r_when: "Time of incident: ", r_whenNote: " (occurrence time not entered; discovery time shown)", r_kind: "Type of incident: ",
     kinds: ["Theft","Leak","Alteration","Destruction","Loss","Other infringement"],
+    kindHold: "* Personal data compromise status is \"{s}\", so the incident type and record counts are not yet established as personal data compromise facts. This tool leaves them unticked. The incident type you entered is \"{t}\"; tick after it is established that personal data was compromised.",
+    pdNoName: "established that no personal data was compromised", pdPendName: "still to be established",
     kindNote: "(Mapping: your input {t} is filed under the official category Other infringement. State this in the summary.)",
     r_total: "Approximate number of personal data records infringed: ", r_general: "general records", r_special: "sensitive records", r_unknown: "Unknown", r_unit: "",
     r_reason: "Cause and summary of the incident:", r_sysline: "Affected system: {s}. Individuals affected: approximately {n}.",
@@ -1093,8 +1105,8 @@ function computeLines(v){
     a1.note = L.a1pending.replace("{m}", CFG.minuteRule);
     a1.urgent = true;
   } else {
-    a1.cutoff = L.a1fast;
-    a1.note = L.a1no;
+    a1.cutoff = (SECTOR !== "bank" && v.impact === "pending") ? L.a1fastCond : L.a1fast;
+    a1.note = (SECTOR !== "bank" && v.impact === "pending") ? L.a1noCond : L.a1no;
   }
   out.a1 = a1;
 
@@ -1103,7 +1115,7 @@ function computeLines(v){
   var aState = aOff ? "off" : (isBank ? v.harm === "pending" : v.impact === "pending") ? "pending" : "on";
   out.aState = aState;
   out.a1pend = aState !== "off" && (aState === "pending" || v.harm === "pending");
-  if (!isBank && v.impact === "pending"){ a1.note = (v.harm === "yes" ? L.a1cond.replace("{m}", CFG.minuteRule).replace("{t}", fmt(v.confirm)) : a1.note) + L.impactPend; }
+  if (!isBank && v.impact === "pending"){ a1.note = v.harm === "no" ? a1.note : (v.harm === "yes" ? L.a1cond.replace("{m}", CFG.minuteRule).replace("{t}", fmt(v.confirm)) : a1.note) + L.impactPend; }
   if (isBank && v.harm === "pending"){ a1.note += ""; }
   var baseT = isBank ? v.report : v.occur;
   var occurKnown = !!(baseT && !isNaN(baseT.getTime()));
@@ -1143,7 +1155,7 @@ function computeLines(v){
     b.text = L.boff;
     b.est = bEst;
     b.cutoff = b.est + L.bconsMark;
-    b.note = L.boffnote + (leakKnown ? "" : L.bstand);
+    b.note = L.boffnote + (leakKnown ? L.bstartLeak : L.bstartFound).replace("{t}", fmt(bBase));
     b.off = true;
   }
   out.b = b;
@@ -1151,7 +1163,7 @@ function computeLines(v){
   if (v.pd === "no") out.c = { name: L.c, text: L.cna, cutoff: L.na, note: "", off: true };
   else if (v.pd === "pending") out.c = { name: L.c, text: L.cpend, cutoff: L.cpendCut, note: L.cnote };
   else out.c = { name: L.c, text: L.ctext, cutoff: L.instantCond, note: L.cnote };
-  if (!out.a1.off && out.a1pend) out.a1.cutoff += L.pendMark;
+  if (!out.a1.off && out.a1pend && v.harm !== "no") out.a1.cutoff += L.pendMark;
   if (!out.a2.off && aState === "pending") out.a2.cutoff += L.pendMark;
   return out;
 }
@@ -1294,11 +1306,13 @@ function draftRecord(v, L){
   else { o.push(D.r_when + D.r_whenUnknown); o.push(D.r_foundRef + fmt(v.found)); }
   if (v.pd === "no") o.push(D.r_pdNo);
   o.push("");
-  o.push(D.r_kind + D.kinds.map(function(k,i){ return box(i===ki) + k; }).join(LANG==="zh"?"　":"   "));
-  if (ki === 5 && D.kinds.indexOf(v.type) < 0) o.push(D.kindNote.replace("{t}", v.type));
+  var pdSure = v.pd === "yes";
+  o.push(D.r_kind + D.kinds.map(function(k,i){ return box(pdSure && i===ki) + k; }).join(LANG==="zh"?"　":"   "));
+  if (!pdSure) o.push(D.kindHold.replace("{s}", v.pd === "no" ? D.pdNoName : D.pdPendName).replace("{t}", v.type));
+  else if (ki === 5 && D.kinds.indexOf(v.type) < 0) o.push(D.kindNote.replace("{t}", v.type));
   o.push("");
-  o.push(D.r_total + box(Number(v.nGeneral) > 0) + D.r_general + " " + (v.nGeneral || D.r_unknown) + D.r_unit +
-    (LANG==="zh"?"　":"   ") + box(Number(v.nSpecial) > 0) + D.r_special + " " + (v.nSpecial || D.r_unknown) + D.r_unit);
+  o.push(D.r_total + box(pdSure && Number(v.nGeneral) > 0) + D.r_general + " " + (v.nGeneral || D.r_unknown) + D.r_unit +
+    (LANG==="zh"?"　":"   ") + box(pdSure && Number(v.nSpecial) > 0) + D.r_special + " " + (v.nSpecial || D.r_unknown) + D.r_unit);
   o.push("");
   o.push(D.r_reason);
   o.push("   " + v.summary);
