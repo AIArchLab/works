@@ -54,6 +54,7 @@ function run(o) {
   vm.runInContext(`applyLang(${JSON.stringify(lang)});`, ctx);
   const set = (id, v) => { el(id).value = v || ""; };
   set("f_org", o.org === undefined ? "X" : o.org);
+  set("f_leak", o.leak);
   set("f_occur", o.occur); set("f_report", o.report); set("f_found", o.found); set("f_confirm", o.confirm);
   set("f_type", o.type || vm.runInContext("T().types[5]", ctx));
   set("f_sys", "sys"); set("f_count", o.count === undefined ? "10" : o.count);
@@ -297,7 +298,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
     check(`v2.3 (${lang}) ins pending: A1 note is conditional, not 'must'`, /若 A 線成立|If line A applies/.test(p.L.a1.note) && !/^客戶權益受損，須於|^Customer rights harmed/.test(p.L.a1.note), p.L.a1.note);
     check(`v2.3 (${lang}) pending B estimate has the mark once in memo`, (p.OUT.memo.split("\n").filter(l => /72|B 線|line B|\(c\) Line B|（三）B/.test(l) && /2026-12-10/.test(l)).join("").match(/保守試算|conservative estimate/g) || []).length === 1, "");
   }
-  check("v2.4 footer version", /v2\.4/.test(html) && !/v2\.3/.test(html));
+  check("v2.5 footer version", /v2\.5/.test(html) && !/v2\.4/.test(html));
 
   // ===== v2.4 additions =====
   for (const lang of ["zh", "en"]) {
@@ -339,6 +340,30 @@ for (const [n, o, a1, a2, b, manual] of ins) {
       check(`v2.4 (${lang}) C ${nm}: nothing says the notice was already given or has no condition`, !/當事人通知即時辦理|handled immediately|尚未通知|Not yet notified|須通知當事人；$/.test(r.OUT.memo + r.OUT.record), "");
     }
     check(`v2.4 (${lang}) C yes: on-screen text keeps the Article 12 condition`, (lang === "zh" ? /第 12 條要件/ : /Article 12 condition/).test(cy.L.c.text), cy.L.c.text);
+  }
+
+  // ===== v2.5 additions =====
+  const keyLines = (r) => r.OUT.memo.split("\n").filter(l => /（一）A 線電話|\(a\) Line A telephone/.test(l)).join("");
+  for (const lang of ["zh", "en"]) {
+    const base = { lang, found: "2026-12-07T09:00", confirm: "2026-12-07T09:30", report: "2026-12-07T10:00", occur: "2026-12-07T08:00" };
+    const n1 = run({ ...base, impact: "no", harm: "pending" });
+    check(`v2.5 (${lang}) ins impact=no harm=pending: A1 off, no conservative mark or pending note`, n1.L.a1.off === true && !/保守試算|conservative estimate/.test(keyLines(n1)) && !/適用性待評估|applicability is pending/.test(n1.OUT.script + keyLines(n1)), keyLines(n1));
+    check(`v2.5 (${lang}) ins impact=no harm=pending: harm assessment fact is kept`, new RegExp(lang === "zh" ? "評估中" : "Under assessment").test(n1.OUT.memo), "");
+    check(`v2.5 (${lang}) ins impact=no harm=pending: a1pend false`, n1.L.a1pend === false);
+    check(`v2.5 (${lang}) ins impact=pending harm=pending: a1pend true`, run({ ...base, impact: "pending", harm: "pending" }).L.a1pend === true);
+    check(`v2.5 (${lang}) ins impact=yes harm=pending: a1pend true`, run({ ...base, impact: "yes", harm: "pending" }).L.a1pend === true);
+    check(`v2.5 (${lang}) bank harm=no: a1pend false`, run({ ...base, sector: "bank", harm: "no" }).L.a1pend === false);
+    const lk = run({ ...base, major: true, pd: "yes", leak: "2026-12-07T14:00" });
+    const nl = run({ ...base, major: true, pd: "yes" });
+    check(`v2.5 (${lang}) B uses leak time when given (+72h from 14:00)`, /2026-12-10 14:00/.test(lk.L.b.cutoff) && lk.L.b.leakKnown === true, lk.L.b.cutoff);
+    check(`v2.5 (${lang}) B falls back to incident time and says provisional`, /2026-12-10 09:00/.test(nl.L.b.cutoff) && nl.L.b.leakKnown === false && (lang === "zh" ? /暫估|暫以事件發現時間代入/ : /provisional|stand-in/).test(nl.L.b.note), nl.L.b.note);
+    check(`v2.5 (${lang}) with leak time: record shows it, no stand-in wording`, (lang === "zh" ? /發現個資外洩時間：2026-12-07 14:00/ : /leak discovered at: 2026-12-07 14:00/).test(lk.OUT.record) && !/不一定等於|may differ|stand-in|暫以事件發現時間/.test(lk.OUT.record + lk.OUT.memo.split("\n").filter(l => /B 線|Line B/.test(l)).join("")), "");
+    check(`v2.5 (${lang}) without leak time: stand-in labelled provisional`, (lang === "zh" ? /暫估|不一定等於/ : /Provisional|may differ/).test(nl.OUT.record) && (lang === "zh" ? /不一定等於/ : /may differ/).test(nl.OUT.memo), "");
+    const lp = run({ ...base, major: false, pd: "pending", leak: "2026-12-07T14:00" });
+    check(`v2.5 (${lang}) pending-B estimate counts from leak time`, /2026-12-10 14:00/.test(lp.L.b.cutoff) && /保守試算|conservative estimate/.test(lp.L.b.cutoff), lp.L.b.cutoff);
+    const bad = run({ ...base, major: true, pd: "yes", leak: "2026-12-07T07:00" });
+    check(`v2.5 (${lang}) leak time earlier than occurrence is rejected`, bad.miss.length === 1, bad.miss.join("|"));
+    check(`v2.5 (${lang}) field label exists`, /官方紀錄表|official record form/.test(vm.runInContext("T().leak", lk.ctx)));
   }
   // Copy fallback reports failure honestly
   const cf = run({ found: "2026-12-07T09:00", confirm: "2026-12-07T09:30" });
