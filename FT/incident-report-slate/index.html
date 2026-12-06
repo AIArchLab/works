@@ -478,7 +478,7 @@ zh: {
   disc3: "本工具於瀏覽器本機產生文字，不傳送、不儲存任何輸入資料。請勿於公開或共用裝置輸入真實個人資料。",
   refH: "法規依據（查證日期 2026-12-05）",
   refNote: "註：個人資料保護法第 12 條於 114.11.11 修正，增訂「符合一定通報範圍應通報主管機關」及授權訂定通報辦法，惟該次修正施行日期由行政院定之，截至查證日尚未生效。目前金融業 72 小時通報義務的依據為金管會上開辦法第 6 條，非個資法第 12 條。現行第 12 條規定於「查明」後以適當方式通知當事人；修正條文改為「知悉」後通知，待施行後才適用。",
-  footVer: "版本日期：2026-12-06（v2.13 審查版）",
+  footVer: "版本日期：2026-12-06（v2.14 審查版）",
   footCredit: "AIArchLab · 參考範本",
   copy: "複製", dl: "下載", copied: "已複製全文", copyFail: "複製失敗，請手動選取", downloaded: "已下載 ",
   names: { script:"電話通報腳本.txt", record:"個資侵害事故通報與紀錄表.txt", memo:"內部簽呈.txt" },
@@ -553,7 +553,7 @@ zh: {
     blkDocScript: "電話稿未產出：A 線欄位缺漏或矛盾（見上方提示）；B、C 線不受影響。",
     blkDocRecord: "通報紀錄表未產出：B 線欄位缺漏或矛盾（見上方提示）；A、C 線不受影響。",
     eA_blk: "A 線未計算（欄位缺漏或矛盾）；", eB_blk: "B 線未計算（欄位缺漏或矛盾）；", eC_blk: "C 線未計算（欄位缺漏或矛盾）；",
-    m3phoneBlk: "A 線未計算", m3bBlk: "B 線未計算", m3cBlk: "C 線未計算",
+    m3phoneBlk: "未計算", m3bBlk: "未計算", m3cBlk: "未計算",
     m3dBlk: "（四）立即通知治安或其他有關機關：A 線未計算（欄位缺漏或矛盾），待補齊後重新產出。",
     m4aBlk: "（一）A 線電話通報期限：未計算（欄位缺漏或矛盾）。",
     m4bBlk: "（二）A 線函報期限：未計算（欄位缺漏或矛盾）。",
@@ -710,7 +710,7 @@ en: {
   disc3: "All text is generated locally in the browser. No input is transmitted or stored. Do not enter real personal data on a shared or public device.",
   refH: "Legal basis (verified 2026-12-05)",
   refNote: "Note: Article 12 of the Personal Data Protection Act was amended on 11 November 2025 to add mandatory notification to the competent authority for defined reporting scopes and to authorise implementing regulations. That amendment's commencement date is set by the Executive Yuan and had not taken effect as of the verification date. The current 72-hour obligation for financial institutions rests on Article 6 of the FSC regulations above, not on Article 12. The current Article 12 requires notifying data subjects after the facts have been ascertained; the amended text, once in force, will run from the time the institution becomes aware.",
-  footVer: "Version date: 2026-12-06 (v2.13 review build)",
+  footVer: "Version date: 2026-12-06 (v2.14 review build)",
   footCredit: "AIArchLab · Reference template",
   copy: "Copy", dl: "Download", copied: "Full text copied", copyFail: "Copy failed, select the text manually", downloaded: "Downloaded ",
   names: { script:"notification-script.txt", record:"personal-data-incident-record.txt", memo:"internal-memo.txt" },
@@ -786,7 +786,7 @@ en: {
     blkDocScript: "Call script not produced: a line A field is missing or inconsistent (see the notice above); lines B and C are not affected.",
     blkDocRecord: "Notification record not produced: a line B field is missing or inconsistent (see the notice above); lines A and C are not affected.",
     eA_blk: "line A not calculated (a field is missing or inconsistent); ", eB_blk: "line B not calculated (a field is missing or inconsistent); ", eC_blk: "line C not calculated (a field is missing or inconsistent); ",
-    m3phoneBlk: "line A not calculated", m3bBlk: "line B not calculated", m3cBlk: "line C not calculated",
+    m3phoneBlk: "not calculated", m3bBlk: "not calculated", m3cBlk: "not calculated",
     m3dBlk: "(d) Immediate notice to the police or other relevant authorities: line A not calculated (a field is missing or inconsistent); generate again once completed.",
     m4aBlk: "(a) Line A telephone notice deadline: not calculated (a field is missing or inconsistent).",
     m4bBlk: "(b) Line A written report deadline: not calculated (a field is missing or inconsistent).",
@@ -1452,7 +1452,7 @@ function draftMemo(v, L){
   o.push("   " + D.m3a + D.fill);
   o.push("   " + D.m3b + D.m3bline
       .replace("{phone}", L.aBlk ? D.m3phoneBlk : L.a1.off ? D.m3phoneOff : v.harm === "no" ? (L.aState === "pending" ? D.m3phoneNoPend : D.m3phoneNo) : L.a1pend ? D.m3phonePend : D.m3phoneYes)
-      .replace("{b}", L.bBlk ? D.m3bBlk.replace(/^(B 線|line B )/, "") : v.major ? (v.pd === "pending" ? D.m3bClar : D.m3bYes) : v.pd === "no" ? D.m3bNo : D.m3bPend)
+      .replace("{b}", L.bBlk ? D.m3bBlk : v.major ? (v.pd === "pending" ? D.m3bClar : D.m3bYes) : v.pd === "no" ? D.m3bNo : D.m3bPend)
       .replace("{c}", L.cBlk ? D.m3cBlk : v.pd === "no" ? D.m3cNo : v.pd === "pending" ? D.m3cPend : D.m3cYes));
   o.push("   " + D.m3c);
   o.push("   " + (L.aBlk ? D.m3dBlk : L.a1.off ? D.m3dOff : L.aState === "pending" ? D.m3dPend : D.m3d));

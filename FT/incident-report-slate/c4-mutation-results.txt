@@ -1,3 +1,0 @@
-baseline (unmutated page): not re-run in this batch (run separately)
-killed    1 memo C confirmed conclusion inverted  <- KILLED by matrix rule: C4 independent memo conclusion
-mutants run: 1 of 126, killed by an assertion: 1, crashed without assertion: 0, survived or not planted: 0

@@ -1,1 +1,1 @@
-本候選未全量重跑 135 個變異。實跑新增矛盾附加句變異：1 run, 1 assertion-killed, 0 crashes。詳 repair-c-contradiction-results.txt。基底歷史紀錄另存 mutation-results-v2.13-submitted.txt。
+本候選145個變異未全量重跑。本次實跑142–145：4個均由斷言攔下，0崩潰、0存活。見slate-mutations-*.txt。基底歷史紀錄另存mutation-results-v2.14-submitted.txt。

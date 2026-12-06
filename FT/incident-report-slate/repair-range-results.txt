@@ -1,6 +1,0 @@
-'136'..'146': exit=2 INVALID_MUTATION_RANGE: require 1 <= MUT_FROM <= MUT_TO <= 135; got 136..146
-'0'..'1': exit=2 INVALID_MUTATION_RANGE: require 1 <= MUT_FROM <= MUT_TO <= 135; got 0..1
-'2'..'1': exit=2 INVALID_MUTATION_RANGE: require 1 <= MUT_FROM <= MUT_TO <= 135; got 2..1
-'abc'..'2': exit=2 INVALID_MUTATION_RANGE: require 1 <= MUT_FROM <= MUT_TO <= 135; got abc..2
-''..'2': exit=2 INVALID_MUTATION_RANGE: require 1 <= MUT_FROM <= MUT_TO <= 135; got ..2
-135..146: exit=2 INVALID_MUTATION_RANGE: require 1 <= MUT_FROM <= MUT_TO <= 135; got 135..146
