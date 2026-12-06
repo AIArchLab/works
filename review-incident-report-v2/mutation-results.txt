@@ -1,9 +1,9 @@
-Mutation test output, v2.16. node test-harness.js index.html --mutate.
-Method, as run this round: the whole 162-mutant list was run in full against v2.16 in 3 parallel ranges (MUT_FROM/MUT_TO = 1-54, 55-108, 109-162), throttled so no run hit the 300 s limit. Every mutant runs the ENTIRE suite to completion (the full 17,280-combination oracle matrix and every other check), no sampling, and prints one verdict line. A mutant counts as run only if its process started; none failed to start. No mutant crashed or timed out.
-Honest account: in the first pass, mutant 160 SURVIVED. It replaced the markStale guard by "never return early", which only voids more often and is not a defect. It was replaced by a real defect ("editing a field never voids the earlier output"), re-run alone and killed. The line for 160 below is from that re-run; all other lines are from the 3-range run.
-New this round (151-162): keyword-free contradicting sentence below the section-4 C line (zh 151, en 152); in the status line (zh 153); in the premise line (en 154); zero-width space (155) and HTML entity (156) in the C sentence; B line name behind a slash (zh 157, en 158); A line name behind a full-width slash (159); three markStale mutants (160-162, 162 is the v2.15 behaviour).
+Mutation test output, v2.17. node test-harness.js index.html --mutate.
+Method, as run this round: the whole 175-mutant list was run in full against v2.17 in 3 parallel ranges (MUT_FROM/MUT_TO = 1-58, 59-117, 118-175), throttled so no run hit the 300 s limit. Every mutant runs the ENTIRE suite to completion (the full 17,280-combination oracle matrix and every other check), no sampling, and prints one verdict line. A mutant counts as run only if its process started; none failed to start. No mutant crashed or timed out.
+Honest account: the FIRST v2.17 full pass was not clean. (a) 12 mutants were not planted because the page now passes every template replacement as a function and their search text no longer matched; (b) 3 new version-check mutants survived because the copy path has two layers of version checks that cover each other (removing one is equivalent); (c) 3 mutants ("Reset button not bound", "copy and download buttons not bound", "language buttons not bound") crashed the new clipboard tests with a TypeError, which counts as not killed. Fixes: mutant text is normalised the same way as the page, the equivalent mutants were rewritten to remove both layers or to change the version handed to the fallback, and the new tests tolerate unbound buttons. All 175 were then planted-checked and the whole list was run again from scratch; the lines below are from that second full run.
+New this round (161-173): raw replacement parameters (memo subject, event line, system lines, organisation), braces not encoded, not decoded, and the version-check mutants. 174 and 175 are the former 161 and 162.
 
-SUMMARY: mutants 162 of 162 killed by an assertion, 0 survived, 0 not planted, 0 not started, 0 crashed or timed out.
+SUMMARY: mutants 175 of 175 killed by an assertion, 0 survived, 0 not planted, 0 not started, 0 crashed or timed out.
 
 killed     1 record panel not rendered  <- KILLED: 18 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactl
 killed     2 alert text cleared  <- KILLED: 1 assertion(s) failed; first: common defects: 28 cases withhold everything and clear stale output (1 r
@@ -86,11 +86,11 @@ killed    78 bank item 7 off rule changed  <- KILLED: 23 assertion(s) failed; fi
 killed    79 form hint always the old wording  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (4992 found)
 killed    80 form hint ignores bank  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (2496 found)
 killed    81 form hint not refreshed on impact change  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (3744 found)
-killed    82 a blocked line blocks every line again  <- KILLED: 50 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactl
+killed    82 a blocked line blocks every line again  <- KILLED: 56 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactl
 killed    83 partial-block alert not shown  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
 killed    84 record still produced when B/C is blocked  <- KILLED: 10 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactl
 killed    85 script still produced when A is blocked  <- KILLED: 20 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactl
-killed    86 missing confirmation classed as a B/C defect  <- KILLED: 9120 assertion(s) failed; first: page must not throw on input {"lang":"zh","sector":"ins","harm":"yes"
+killed    86 missing confirmation classed as a B/C defect  <- KILLED: 9138 assertion(s) failed; first: page must not throw on input {"lang":"zh","sector":"ins","harm":"yes"
 killed    87 missing compromise status classed as an A defect  <- KILLED: 3 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
 killed    88 pd=no with major classed as an A defect  <- KILLED: 12 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactl
 killed    89 early leak classed as an A defect  <- KILLED: 12 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactl
@@ -98,7 +98,7 @@ killed    90 blocked A line shows no placeholder in the memo  <- KILLED: 2 asser
 killed    91 blocked B line shows no placeholder in the memo  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
 killed    92 blocked A card shows a date  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
 killed    93 blocked B/C cards not marked off  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
-killed    94 memo confirm time shows a date when A is blocked  <- KILLED: 9114 assertion(s) failed; first: page must not throw on input {"lang":"zh","sector":"ins","harm":"yes"
+killed    94 memo confirm time shows a date when A is blocked  <- KILLED: 9132 assertion(s) failed; first: page must not throw on input {"lang":"zh","sector":"ins","harm":"yes"
 killed    95 early leak classed as a B and C defect  <- KILLED: 8 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
 killed    96 missing compromise status blocks only B  <- KILLED: 3 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
 killed    97 general count validated although compromise not established  <- KILLED: 8 assertion(s) failed; first: independence (zh): bad personal data count while pd=no blocks only none
@@ -113,11 +113,11 @@ killed   105 script prints entered counts although compromise is not established
 killed   106 script count line removed  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (4160 found)
 killed   107 script count line ignores pd=no  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (960 found)
 killed   108 Generate button not bound  <- KILLED: 14 assertion(s) failed; first: UI (zh): Generate button is bound
-killed   109 Reset button not bound  <- KILLED: 4 assertion(s) failed; first: UI (zh): Reset button is bound
+killed   109 Reset button not bound  <- KILLED: 8 assertion(s) failed; first: UI (zh): delayed clipboard failure after "reset" does not copy the old d
 killed   110 copy and download buttons not bound  <- KILLED: 8 assertion(s) failed; first: UI (zh): output panel click handler is bound
-killed   111 language buttons not bound  <- KILLED: 4 assertion(s) failed; first: UI (zh): both language buttons are bound
+killed   111 language buttons not bound  <- KILLED: 12 assertion(s) failed; first: UI (zh): delayed clipboard failure after "language switch" does not cop
 killed   112 sector select not bound  <- KILLED: 4 assertion(s) failed; first: UI (zh): sector select is bound
-killed   113 editing a field no longer voids the output  <- KILLED: 13 assertion(s) failed; first: edit voids earlier output
+killed   113 editing a field no longer voids the output  <- KILLED: 29 assertion(s) failed; first: edit voids earlier output
 killed   114 copy button copies nothing  <- KILLED: 2 assertion(s) failed; first: UI (zh): Copy puts the whole script on the clipboard path and confirms
 killed   115 download uses the wrong file name  <- KILLED: 2 assertion(s) failed; first: UI (zh): Download names the file and clicks it
 killed   116 urgent card style removed  <- KILLED: 1 assertion(s) failed; first: style: an urgent card has its own border and background
@@ -164,6 +164,19 @@ killed   156 memo section-4 C sentence carries an HTML entity (en)  <- KILLED: 2
 killed   157 memo status line repeats the B line name behind a slash (zh)  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
 killed   158 memo status line repeats the B line name behind a slash (en)  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
 killed   159 memo status line repeats the A line name behind a full-width slash (zh)  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
-killed   160 editing a field never voids the earlier output  <- KILLED: 13 assertion(s) failed; first: edit voids earlier output
-killed   161 editing a field voids only the script and record, not the memo, when the phone script is empty  <- KILLED: 4 assertion(s) failed; first: UI (zh): A and B blocked, editing a field (input) voids the record and m
-killed   162 editing a field does nothing when the phone script is empty  <- KILLED: 8 assertion(s) failed; first: UI (zh): A only blocked, editing a field (input) voids the record and me
+killed   160 editing a field never voids the earlier output  <- KILLED: 29 assertion(s) failed; first: edit voids earlier output
+killed   161 system name used as a raw String.replace replacement in the memo subject ($& is expanded)  <- KILLED: 2 assertion(s) failed; first: UI (zh): 110 special-text inputs ($&, $1, $$, $', $`, braces) are kept v
+killed   162 system name used as a raw String.replace replacement in the event line of the phone script  <- KILLED: 2 assertion(s) failed; first: UI (zh): 110 special-text inputs ($&, $1, $$, $', $`, braces) are kept v
+killed   163 system name used as a raw String.replace replacement in the system line of the phone script  <- KILLED: 2 assertion(s) failed; first: UI (zh): 110 special-text inputs ($&, $1, $$, $', $`, braces) are kept v
+killed   164 system name used as a raw String.replace replacement in the system line of the record  <- KILLED: 2 assertion(s) failed; first: UI (zh): 110 special-text inputs ($&, $1, $$, $', $`, braces) are kept v
+killed   165 organisation used as a raw String.replace replacement in the event line of the phone script  <- KILLED: 2 assertion(s) failed; first: UI (zh): 110 special-text inputs ($&, $1, $$, $', $`, braces) are kept v
+killed   166 user text braces are not encoded before the templates are filled  <- KILLED: 2 assertion(s) failed; first: UI (zh): 110 special-text inputs ($&, $1, $$, $', $`, braces) are kept v
+killed   167 encoded braces are not decoded in the script  <- KILLED: 2 assertion(s) failed; first: UI (zh): 110 special-text inputs ($&, $1, $$, $', $`, braces) are kept v
+killed   168 clipboard failure path and fallback copy both ignore the draft version  <- KILLED: 16 assertion(s) failed; first: UI (zh): delayed clipboard failure after "edit input" does not copy the
+killed   169 copy success confirmation ignores the draft version  <- KILLED: 16 assertion(s) failed; first: UI (zh): delayed clipboard success after "edit input" shows no confirma
+killed   170 clipboard failure path hands the current version to the fallback copy  <- KILLED: 16 assertion(s) failed; first: UI (zh): delayed clipboard failure after "edit input" does not copy the
+killed   171 clearing the drafts does not change the draft version  <- KILLED: 28 assertion(s) failed; first: UI (zh): delayed clipboard failure after "edit input" does not copy the
+killed   172 generating does not change the draft version  <- KILLED: 4 assertion(s) failed; first: UI (zh): delayed clipboard failure after "regenerate" does not copy the 
+killed   173 copy success confirmation compares with itself instead of the draft version  <- KILLED: 16 assertion(s) failed; first: UI (zh): delayed clipboard success after "edit input" shows no confirma
+killed   174 editing a field voids only the script and record, not the memo, when the phone script is empty  <- KILLED: 4 assertion(s) failed; first: UI (zh): A and B blocked, editing a field (input) voids the record and m
+killed   175 editing a field does nothing when the phone script is empty  <- KILLED: 16 assertion(s) failed; first: UI (zh): A only blocked, editing a field (input) voids the record and m
