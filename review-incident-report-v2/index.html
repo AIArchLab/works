@@ -84,7 +84,7 @@ button:active{transform:translateY(1px)}
 .line .lt{font-size:13.5px;font-weight:600;margin:0 0 4px;line-height:1.45}
 .line .lc{font-size:15px;font-weight:700;margin:0;color:var(--accent);font-variant-numeric:tabular-nums}
 .line.urgent .lc{color:var(--warn)}
-.line .lnote{font-size:12px;color:var(--sub);margin:5px 0 0;line-height:1.6}
+.line .lnote,.line .lbase{font-size:12px;color:var(--sub);margin:5px 0 0;line-height:1.6}
 .linenote{font-size:12px;color:var(--sub);margin:0 0 4px;line-height:1.6}
 
 .out .empty{color:var(--sub);font-size:14px;padding:6px 0}
@@ -478,7 +478,7 @@ zh: {
   disc3: "本工具於瀏覽器本機產生文字，不傳送、不儲存任何輸入資料。請勿於公開或共用裝置輸入真實個人資料。",
   refH: "法規依據（查證日期 2026-12-05）",
   refNote: "註：個人資料保護法第 12 條於 114.11.11 修正，增訂「符合一定通報範圍應通報主管機關」及授權訂定通報辦法，惟該次修正施行日期由行政院定之，截至查證日尚未生效。目前金融業 72 小時通報義務的依據為金管會上開辦法第 6 條，非個資法第 12 條。現行第 12 條規定於「查明」後以適當方式通知當事人；修正條文改為「知悉」後通知，待施行後才適用。",
-  footVer: "版本日期：2026-12-06（v2.17 審查版）",
+  footVer: "版本日期：2026-12-06（v2.18 審查版）",
   footCredit: "AIArchLab · 參考範本",
   copy: "複製", dl: "下載", copied: "已複製全文", copyFail: "複製失敗，請手動選取", downloaded: "已下載 ",
   names: { script:"電話通報腳本.txt", record:"個資侵害事故通報與紀錄表.txt", memo:"內部簽呈.txt" },
@@ -512,6 +512,11 @@ zh: {
     bnote: "條文未明訂起算點，本工具暫以事件發現時間 {t} 試算（不一定等於官方紀錄表所稱「發現個資外洩」的時間，請與法遵確認）；例假日均納入計算。",
     boff: "尚未認定為重大個資事故（含待判定）；若認定為重大個資事故，須於 72 小時內通報金管會",
     bna: "不適用（已查明沒有個資受侵害，不構成重大個資事故）",
+    a1base: "A 線電話通報期限起算依據：確認時間 {t}。",
+    a2baseKnown: "A 線函報期限起算依據：事件發生時間 {t}（自發生次日起算）。",
+    a2baseUnk: "A 線函報期限起算依據：事件發生時間未填，暫以發現時間 {t} 代入（屬暫估）。",
+    bbaseLeak: "B 線 72 小時期限起算依據：發現個資外洩時間 {t}（條文未明訂起算點，須經法遵確認）。",
+    bbaseFound: "B 線 72 小時期限起算依據：發現個資外洩時間未填，暫以事件發現時間 {t} 代入（屬暫估）。",
     bstand: "（發現個資外洩時間未填，暫以事件發現時間代入，屬暫估）",
     bnoteLeak: "條文未明訂起算點，本工具以您填的發現個資外洩時間 {t} 試算（請與法遵確認）；例假日均納入計算。",
     bconsMark: "（重大性尚未認定，保守試算，非已觸發；起點須經法遵確認）",
@@ -538,7 +543,7 @@ zh: {
     judgeHead: "【A 線判定】",
     category: "案件類別：", harm: "客戶權益受損：", deadline: "通報時限：",
     target: "通報對象：金融監督管理委員會保險局", hotline: "通報專線：", targetOff: "（A 線不成立，若人工改判成立才適用）",
-    reporter: "通報人（條文為保險業負責人；如由他人代為通報，建議先取得負責人授權並於通報中敘明，此為內部作業建議）：", titleL: "職稱：", callTime: "撥出時間：", receiver: "受理人姓名／分機：",
+    reporter: "通報人（條文為保險業負責人；如由他人代為通報，建議先取得負責人授權並於通報中敘明，此為內部作業建議）：", titleL: "職稱：", callTime: "撥出時間：", callReported: "（您填入的實際通報時間，請與實際撥出時間核對）", receiver: "受理人姓名／分機：",
     contentHead: "【通報內容：人、事、時、地、物及估計影響及金額】",
     s1: "一、人", s2: "二、事", s3: "三、時", s4: "四、地", s5: "五、物",
     s6: "六、估計影響及金額", s7: "七、已採取措施", s8: "八、後續作為",
@@ -710,7 +715,7 @@ en: {
   disc3: "All text is generated locally in the browser. No input is transmitted or stored. Do not enter real personal data on a shared or public device.",
   refH: "Legal basis (verified 2026-12-05)",
   refNote: "Note: Article 12 of the Personal Data Protection Act was amended on 11 November 2025 to add mandatory notification to the competent authority for defined reporting scopes and to authorise implementing regulations. That amendment's commencement date is set by the Executive Yuan and had not taken effect as of the verification date. The current 72-hour obligation for financial institutions rests on Article 6 of the FSC regulations above, not on Article 12. The current Article 12 requires notifying data subjects after the facts have been ascertained; the amended text, once in force, will run from the time the institution becomes aware.",
-  footVer: "Version date: 2026-12-06 (v2.17 review build)",
+  footVer: "Version date: 2026-12-06 (v2.18 review build)",
   footCredit: "AIArchLab · Reference template",
   copy: "Copy", dl: "Download", copied: "Full text copied", copyFail: "Copy failed, select the text manually", downloaded: "Downloaded ",
   names: { script:"notification-script.txt", record:"personal-data-incident-record.txt", memo:"internal-memo.txt" },
@@ -744,6 +749,11 @@ en: {
     bnote: "The rule does not state the starting point; this tool provisionally counts from the incident discovery time {t}, which may differ from the time the personal data leak was discovered (confirm with compliance). Weekends and holidays are included.",
     boff: "Not yet assessed as a major personal data incident (including undecided); if it is assessed as major, notify the FSC within 72 hours",
     bna: "Not applicable (established that no personal data was compromised, so not a major personal data incident)",
+    a1base: "Basis for the line A call deadline: confirmation time {t}.",
+    a2baseKnown: "Basis for the line A written report deadline: occurrence time {t} (counted from the day after occurrence).",
+    a2baseUnk: "Basis for the line A written report deadline: occurrence time not entered, discovery time {t} used as a stand-in (provisional).",
+    bbaseLeak: "Basis for the line B 72 hour deadline: personal data leak discovery time {t} (the rule does not state the starting point; confirm with compliance).",
+    bbaseFound: "Basis for the line B 72 hour deadline: personal data leak discovery time not entered, incident discovery time {t} used as a stand-in (provisional).",
     bstand: " (leak discovery time not entered; incident discovery time used as a stand-in, provisional)",
     bnoteLeak: "The rule does not state the starting point; this tool counts from the personal data leak discovery time you entered, {t} (confirm with compliance). Weekends and holidays are included.",
     bconsMark: " (major status not yet assessed; conservative estimate, not triggered; starting point to be confirmed with compliance)",
@@ -771,7 +781,7 @@ en: {
     category: "Case category: ", harm: "Customer rights harmed: ", deadline: "Notification deadline: ",
     target: "Call: Financial Supervisory Commission, Insurance Bureau", hotline: "Hotline: ", targetOff: "(Line A does not arise; applies only if a person reclassifies the event)",
     reporter: "Notifying officer (the rule names the insurer's responsible person; if someone else reports for them, getting the responsible person's authorisation first is an internal practice suggestion): ", titleL: "Title: ",
-    callTime: "Time of call: ", receiver: "Officer taking the call / extension: ",
+    callTime: "Time of call: ", callReported: " (the actual notice time you entered; check it against the real call time)", receiver: "Officer taking the call / extension: ",
     contentHead: "[Call content: who, what, when, where, what was affected, estimated impact and amount]",
     s1: "1. Who", s2: "2. What happened", s3: "3. When", s4: "4. Where", s5: "5. What was affected",
     s6: "6. Estimated impact and amount", s7: "7. Measures already taken", s8: "8. Follow-up",
@@ -906,6 +916,8 @@ var BANK = {
       a1off: "第 2 點第 1 項第 7 款未成立（須為資通安全事件，且造成客戶權益受損或影響機構健全營運），本工具不計 A 線 30 分鐘。這不代表免通報：其他款重大偶發事件（例如第 11 款）須人工判定，並依第（一）款儘速通報。",
       a2off: "第 7 款未成立，本工具不計 A 線 30 分鐘及函報時限；其他款重大偶發事件仍須依第 3 點儘速通報，並於通報次日起 7 個營業日內函報，須人工判定。",
       a2text: "自通報重大偶發事件之次日起 {n} 個營業日內函報",
+      a2baseKnown: "A 線函報期限起算依據：實際向主管機關通報時間 {t}（自通報次日起算）。",
+      a2baseUnk: "A 線函報期限起算依據：實際通報時間未填，暫以確認時間 {t} 代入（屬暫估）。",
       a2manual: "（實際通報時間未填，暫以確認時間代入，需人工覆核）",
       a2manualNote: "實際通報時間未填：銀行業 7 個營業日自「通報重大偶發事件之次日」起算。本日期暫以確認時間代入，實際通報若較晚則期限順延，請填入實際通報時間後重算。"
     },
@@ -945,6 +957,8 @@ var BANK = {
       a1off: "Item 7 of point 2(1) is not met (it must be an information security incident that harmed customer rights or affected sound operation), so this tool does not time the 30 minute call. This does not mean no report is needed: other items (for example item 11) need a manual decision and prompt reporting under sub-paragraph (1).",
       a2off: "Item 7 is not met, so this tool does not time the 30 minute call or the written report; for other items of major incidental event, report as soon as possible under point 3 and file the written report within 7 business days from the day after the notice. A person must decide.",
       a2text: "Written report within {n} business days from the day after the major incident was reported",
+      a2baseKnown: "Basis for the line A written report deadline: actual time of notice to the authority {t} (counted from the day after the notice).",
+      a2baseUnk: "Basis for the line A written report deadline: actual notice time not entered, confirmation time {t} used as a stand-in (provisional).",
       a2manual: " (actual notice time not entered; confirmation time used as a stand-in; manual review needed)",
       a2manualNote: "Actual notice time not entered: for banks the 7 business days count from the day after the major incident was reported. This date uses the confirmation time as a stand-in and moves later if the actual notice was later. Enter the actual notice time and recompute."
     },
@@ -1154,10 +1168,12 @@ function computeLines(v, blkA, blkB, blkC){
   if (v.harm === "yes"){
     a1.cutoff = fmt(addMin(v.confirm, CFG.minuteRule));
     a1.note = L.a1urgent.replace("{m}", function(){ return CFG.minuteRule; }).replace("{t}", function(){ return fmt(v.confirm); });
+    a1.base = L.a1base.replace("{t}", function(){ return fmt(v.confirm); });
     a1.urgent = true;
   } else if (v.harm === "pending"){
     a1.cutoff = fmt(addMin(v.confirm, CFG.minuteRule));
     a1.note = L.a1pending.replace("{m}", function(){ return CFG.minuteRule; });
+    a1.base = L.a1base.replace("{t}", function(){ return fmt(v.confirm); });
     a1.urgent = true;
   } else {
     a1.cutoff = (SECTOR !== "bank" && v.impact === "pending") ? L.a1fastCond : L.a1fast;
@@ -1176,7 +1192,8 @@ function computeLines(v, blkA, blkB, blkC){
   var occurKnown = !!(baseT && !isNaN(baseT.getTime()));
   var bd = addBizDays(occurKnown ? baseT : (isBank ? v.confirm : v.found), CFG.bizDays, v.extra);
   out.a2 = { name: L.a2, text: L.a2text.replace("{n}", function(){ return CFG.bizDays; }), cutoff: fmtDay(bd.date) + (occurKnown ? "" : L.a2manual),
-    note: "", manual: !occurKnown };
+    note: "", manual: !occurKnown,
+    base: (occurKnown ? L.a2baseKnown : L.a2baseUnk).replace("{t}", function(){ return fmt(occurKnown ? baseT : (isBank ? v.confirm : v.found)); }) };
   var basis = L.holnote.replace("{y}", function(){ return officialYears().join(SEP); }) + (v.extra && (Object.keys(v.extra.hol).length || Object.keys(v.extra.work).length) ? L.holExtra : "");
   var warn = bd.derivedYears.length ? L.holWarn.replace("{y}", function(){ return bd.derivedYears.join(SEP); }) : "";
   out.a2.basis = basis + (warn ? " " + warn : "");
@@ -1205,6 +1222,7 @@ function computeLines(v, blkA, blkB, blkC){
     b.cutoff = bEst + (v.pd === "pending" ? L.bClarMark : "") + (leakKnown ? "" : L.bStandMark);
     b.note = (leakKnown ? L.bnoteLeak : L.bnote).replace("{t}", function(){ return fmt(bBase); }) + (leakKnown ? "" : L.bstand);
     b.urgent = true;
+    b.base = (leakKnown ? L.bbaseLeak : L.bbaseFound).replace("{t}", function(){ return fmt(bBase); });
   } else if (v.pd === "no"){
     b.text = L.bna;
     b.cutoff = L.na;
@@ -1216,6 +1234,7 @@ function computeLines(v, blkA, blkB, blkC){
     b.cutoff = b.est + L.bconsMark;
     b.note = L.boffnote + (leakKnown ? L.bstartLeak : L.bstartFound).replace("{t}", function(){ return fmt(bBase); });
     b.off = true;
+    b.base = (leakKnown ? L.bbaseLeak : L.bbaseFound).replace("{t}", function(){ return fmt(bBase); });
   }
   out.b = b;
 
@@ -1284,6 +1303,7 @@ function draftScript_(v, L){
   if (v.sector !== "bank") o.push(D.impactL + (v.impact === "yes" ? T().harmYes : v.impact === "no" ? T().harmNo : T().harmPending));
   o.push(D.deadline + L.a1.cutoff);
   o.push(L.a1.off ? L.a1.text : L.a1.note);
+  if (L.a1.base) o.push(L.a1.base);
   if (L.a1.off){
     o.push("");
     o.push(D.targetOff);
@@ -1297,7 +1317,7 @@ function draftScript_(v, L){
   o.push("");
   o.push(D.target); o.push(D.hotline + HOT());
   o.push(D.reporter + orPh(v.person, D.ph) + "   " + D.titleL + orPh(v.title, D.phTitle));
-  o.push(D.callTime + D.fillNow);
+  o.push(D.callTime + (v.sector === "bank" && v.report && !isNaN(v.report.getTime()) ? fmt(v.report) + D.callReported : D.fillNow));
   o.push(D.receiver + D.fillCall);
   o.push("");
   o.push(D.contentHead);
@@ -1338,6 +1358,7 @@ function draftScript_(v, L){
     o.push("   " + L.a2.text);
   } else {
     o.push("   " + (L.aState === "pending" ? D.followPend : D.followL).replace("{n}", function(){ return CFG.bizDays; }).replace("{d}", function(){ return L.a2.cutoff; }));
+    if (L.a2.base) o.push("   " + L.a2.base);
     if (L.a2.manualNote) o.push("   " + L.a2.manualNote);
     o.push("   " + D.basisL.replace("{n}", function(){ return L.a2.basis; }));
   }
@@ -1407,12 +1428,14 @@ function draftRecord_(v, L){
     if (v.pd === "pending") o.push(D.r_72clar);
     o.push(D.r_72 + box(false) + D.r_yes + (LANG==="zh"?"　":"   ") + box(false) + D.r_no + D.r_reasonL + "____");
     o.push("   " + (L.b.leakKnown ? D.r_72dueLeak : D.r_72due).replace("{d}", function(){ return L.b.cutoff; }));
+    if (L.b.base) o.push("   " + L.b.base);
   } else if (v.pd === "no"){
     o.push(D.r_72 + D.r_72na);
   } else {
     o.push(D.r_72 + box(false) + D.r_yes + (LANG==="zh"?"　":"   ") + box(false) + D.r_no + D.r_reasonL + "____");
     o.push("   " + D.r_72no);
     o.push("   " + (L.b.leakKnown ? D.r_72estLeak : D.r_72est).replace("{d}", function(){ return L.b.est; }));
+    if (L.b.base) o.push("   " + L.b.base);
   }
   o.push("");
   o.push(D.r_note1);
@@ -1462,9 +1485,12 @@ function draftMemo_(v, L){
   o.push("");
   o.push(D.m4);
   o.push("   " + (L.aBlk ? D.m4aBlk : D.m4a.replace("{h}", function(){ return HOT(); }) + L.a1.cutoff));
+  if (L.a1.base) o.push("   " + L.a1.base);
   o.push("   " + (L.aBlk ? D.m4bBlk : D.m4b + (L.a2.off ? L.a2.text : L.a2.cutoff + " " + D.m4bline.replace("{n}", function(){ return CFG.bizDays; }).replace("{h}", function(){ return L.a2.basis; }))));
+  if (L.a2.base) o.push("   " + L.a2.base);
   if (L.a2.manualNote) o.push("   " + L.a2.manualNote);
   o.push("   " + (L.bBlk ? D.m4cBlk : D.m4c + (v.major || v.pd === "no" ? L.b.cutoff : L.b.est) + (v.major ? (L.b.leakKnown ? D.m4cyesLeak : D.m4cyes) : v.pd === "no" ? D.m4cno : (L.b.leakKnown ? D.m4cpendLeak : D.m4cpendStand))));
+  if (L.b.base) o.push("   " + L.b.base);
   o.push("   " + (L.cBlk ? D.m4dBlk : v.pd === "no" ? D.m4dNo : v.pd === "pending" ? D.m4dPend : D.m4d));
   o.push("   " + D.m4e);
   o.push("   " + D.m4f);
@@ -1500,6 +1526,7 @@ function renderLine(l){
     '<p class="lt">' + esc(l.text || "") + '</p>' +
     '<p class="lc">' + esc(l.cutoff) + '</p>' +
     (l.note ? '<p class="lnote">' + esc(l.note) + '</p>' : '') +
+    (l.base ? '<p class="lbase">' + esc(l.base) + '</p>' : '') +
     '</div>';
 }
 function renderDoc(key, title, body){
