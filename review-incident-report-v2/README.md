@@ -1,4 +1,4 @@
-# 審查包 v2.13（第十三輪審查後修正）：金融業資安事件通報草稿產生器（看這裡）
+# 審查包 v2.14（第十四輪審查後修正）：金融業資安事件通報草稿產生器（看這裡）
 
 這個分支只放審查用材料，不影響 main 與線上頁面。內容只有程式、法條原文與測試案例。
 
@@ -8,7 +8,7 @@
 - REVIEW_INSTRUCTIONS_A.md：審查者 A 的指示
 - REVIEW_INSTRUCTIONS_B.md：審查者 B 的指示
 - test-harness.js：node 自動測試，載入頁面自己的程式碼對照手算結果
-- mutation-results.txt：變異測試逐項輸出（134 個變異，每隻完整跑完全部檢查、不抽樣、不在第一個斷言停止，方法見 acceptance-cases.md）
+- mutation-results.txt：變異測試逐項輸出（141 個變異，每隻完整跑完全部檢查、不抽樣、不在第一個斷言停止，方法見 acceptance-cases.md）
 - dom-test-mk.py、dom-test-run.sh：用 headless Chrome 跑真實頁面的測試腳本
 
 可直接複製的指令（變異預設每 4 隻印一次進度，單隻上限 300 秒；下列每批 12 隻，單批可在一般環境跑完）：
@@ -28,7 +28,9 @@
     MUT_FROM=97 MUT_TO=108 node test-harness.js index.html --mutate
     MUT_FROM=109 MUT_TO=120 node test-harness.js index.html --mutate
     MUT_FROM=121 MUT_TO=132 node test-harness.js index.html --mutate
-    MUT_FROM=133 MUT_TO=134 node test-harness.js index.html --mutate
+    MUT_FROM=133 MUT_TO=141 node test-harness.js index.html --mutate
+
+範圍不合法（小於 1、大於 141、起點大於終點、非整數）會印出 INVALID RANGE 並以非 0 結束，不會跑任何變異；總結行會顯示實際跑的數量與選定的數量，兩者不相等也以非 0 結束。
 
 跑不動可再調：MUT_TIMEOUT（單隻秒數上限，預設 300）、MUT_PAR（同時跑幾隻，預設 1）、MUT_CHUNK（幾隻印一次進度，預設 4）、MUT_FROM／MUT_TO（起訖編號）。
 
