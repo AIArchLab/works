@@ -50,7 +50,7 @@ if (process.argv.includes("--mutate")) {
     // the three mutants Pie planted, plus the bank/insurer stand-in start point
     ["record panel not rendered", 'renderDoc("record", H[1], OUT.record)', '""'],
     ["alert text cleared", 'alertBox.innerHTML = T().missHead + "<ul>" + miss.map(function(m){ return "<li>" + esc(m) + "</li>"; }).join("") + "</ul>";', 'alertBox.innerHTML = "";'],
-    ["deadline cards not cleared after block", '    emptyLines();\n    OUT = { script:"", record:"", memo:"" };\n    return;', '    OUT = { script:"", record:"", memo:"" };\n    return;'],
+    ["deadline cards not cleared after block", '    emptyLines();\n    clearOut();\n    return;', '    clearOut();\n    return;'],
     ["bank A2 stand-in start = discovery instead of confirmation", "(isBank ? v.confirm : v.found)", "v.found"],
     ["insurer A2 stand-in start = confirmation instead of discovery", "(isBank ? v.confirm : v.found)", "v.confirm"],
     // constants and calculations
@@ -164,7 +164,7 @@ if (process.argv.includes("--mutate")) {
     // v2.10: provisional start for line B
     ["line B stand-in start not marked provisional", ' + (leakKnown ? "" : L.bStandMark);', ";"],
     // v2.10: counts in the phone script
-    ["script prints entered counts although compromise is not established", '(v.pd === "yes" && v.nGeneral) || D.r_unknown).replace("{b}", (v.pd === "yes" && v.nSpecial) || D.r_unknown)', "v.nGeneral || D.r_unknown).replace(\"{b}\", v.nSpecial || D.r_unknown)"],
+    ["script prints entered counts although compromise is not established", '(v.pd === "yes" && v.nGeneral) || D.r_unknown; }).replace("{b}", function(){ return (v.pd === "yes" && v.nSpecial) || D.r_unknown;', 'v.nGeneral || D.r_unknown; }).replace("{b}", function(){ return v.nSpecial || D.r_unknown;'],
     ["script count line removed", 'o.push("   " + (v.pd === "no" ? D.pdLineNo', 'void ("   " + (v.pd === "no" ? D.pdLineNo'],
     ["script count line ignores pd=no", 'v.pd === "no" ? D.pdLineNo :', 'false ? D.pdLineNo :'],
     // v2.10: buttons, handlers, styling
@@ -174,7 +174,7 @@ if (process.argv.includes("--mutate")) {
     ["language buttons not bound", 'b.addEventListener("click", function(){ applyLang(', 'b.addEventListener("clickX", function(){ applyLang('],
     ["sector select not bound", 'document.getElementById("f_sector").addEventListener("change", function(){', 'document.getElementById("f_sector").addEventListener("changeX", function(){'],
     ["editing a field no longer voids the output", "    markStale();\n  });", "  });"],
-    ["copy button copies nothing", "if (b.getAttribute(\"data-act\") === \"copy\") copyText(text);", "if (b.getAttribute(\"data-act\") === \"copy\") copyText(\"\");"],
+    ["copy button copies nothing", "if (b.getAttribute(\"data-act\") === \"copy\") copyText(text, DRAFT_VER);", "if (b.getAttribute(\"data-act\") === \"copy\") copyText(\"\", DRAFT_VER);"],
     ["download uses the wrong file name", "else download(text, T().names[key]);", "else download(text, T().names.script);"],
     ["urgent card style removed", ".line.urgent{border-left-color:var(--warn);background:#fdf6f4}", ""],
     ["urgent date colour removed", ".line.urgent .lc{color:var(--warn)}", ""],
@@ -200,7 +200,7 @@ if (process.argv.includes("--mutate")) {
     // v2.14: Pie's round-13 escapes (appended opposite conclusion; duplicate line name) and same-family variants
     ["memo section-4 C line gets an opposite conclusion appended", ': D.m4d));', ': D.m4d) + "本案不必通知當事人");'],
     ["memo section-4 C line gets an opposite conclusion appended only when line B is blocked", ': D.m4d));', ': D.m4d) + (L.bBlk ? "本案不必通知當事人" : ""));'],
-    ["memo status-line C segment gets an opposite conclusion appended", 'v.pd === "pending" ? D.m3cPend : D.m3cYes));', 'v.pd === "pending" ? D.m3cPend : D.m3cYes) + "，本案不必通知當事人");'],
+    ["memo status-line C segment gets an opposite conclusion appended", 'v.pd === "pending" ? D.m3cPend : D.m3cYes; }));', 'v.pd === "pending" ? D.m3cPend : D.m3cYes; }) + "，本案不必通知當事人");'],
     ["memo premise-line C segment gets an opposite conclusion appended", ': D.eC_yes)) +', ': D.eC_yes)) + "本案不必通知當事人；" +'],
     ["memo status line repeats the B line name when B is blocked (zh)", 'm3bBlk: "未計算"', 'm3bBlk: "B 線未計算"'],
     ["memo status line repeats the C line name when C is blocked (en)", 'm3cBlk: "not calculated"', 'm3cBlk: "line C not calculated"'],
@@ -226,6 +226,20 @@ if (process.argv.includes("--mutate")) {
     ["memo status line repeats the B line name behind a slash (en)", 'm3bBlk: "not calculated"', 'm3bBlk: " / line B not calculated"'],
     ["memo status line repeats the A line name behind a full-width slash (zh)", 'm3phoneBlk: "未計算"', 'm3phoneBlk: "／A 線電話通報未計算"'],
     ["editing a field never voids the earlier output", 'if (!OUT.script && !OUT.record && !OUT.memo) return;', 'if (true) return;'],
+    // v2.17: replacement patterns in user text, and stale asynchronous clipboard callbacks
+    ["system name used as a raw String.replace replacement in the memo subject ($& is expanded)", 'D.memoSubject.replace("{s}", function(){ return v.sys; })', 'D.memoSubject.replace("{s}", v.sys)'],
+    ["system name used as a raw String.replace replacement in the event line of the phone script", 'D.eventLine.replace("{o}", function(){ return v.org; }).replace("{f}", function(){ return fmt(v.found); }).replace("{s}", function(){ return v.sys; })', 'D.eventLine.replace("{o}", function(){ return v.org; }).replace("{f}", function(){ return fmt(v.found); }).replace("{s}", v.sys)'],
+    ["system name used as a raw String.replace replacement in the system line of the phone script", 'D.sysLine.replace("{s}", function(){ return v.sys; })', 'D.sysLine.replace("{s}", v.sys)'],
+    ["system name used as a raw String.replace replacement in the system line of the record", 'D.r_sysline.replace("{s}", function(){ return v.sys; })', 'D.r_sysline.replace("{s}", v.sys)'],
+    ["organisation used as a raw String.replace replacement in the event line of the phone script", '.replace("{o}", function(){ return v.org; }).replace("{f}", function(){ return fmt(v.found); }).replace("{s}"', '.replace("{o}", v.org).replace("{f}", function(){ return fmt(v.found); }).replace("{s}"'],
+    ["user text braces are not encoded before the templates are filled", 'return decB(draftMemo_(encV(v), L));', 'return decB(draftMemo_(v, L));'],
+    ["encoded braces are not decoded in the script", 'return decB(draftScript_(encV(v), L));', 'return draftScript_(encV(v), L);'],
+    ["clipboard failure path and fallback copy both ignore the draft version", 'if (ver === DRAFT_VER) fallbackCopy(text, ver); });\n  } else fallbackCopy(text, ver);\n}\nfunction fallbackCopy(text, ver){\n  if (ver === undefined) ver = DRAFT_VER;\n  if (ver !== DRAFT_VER) return;', 'fallbackCopy(text, ver); });\n  } else fallbackCopy(text, ver);\n}\nfunction fallbackCopy(text, ver){\n  if (ver === undefined) ver = DRAFT_VER;'],
+    ["copy success confirmation ignores the draft version", 'if (ver === DRAFT_VER) toast(T().copied);', 'toast(T().copied);'],
+    ["clipboard failure path hands the current version to the fallback copy", 'if (ver === DRAFT_VER) fallbackCopy(text, ver);', 'fallbackCopy(text, DRAFT_VER);'],
+    ["clearing the drafts does not change the draft version", 'function clearOut(){ DRAFT_VER++;', 'function clearOut(){'],
+    ["generating does not change the draft version", '  DRAFT_VER++;\n  OUT.script =', '  OUT.script ='],
+    ["copy success confirmation compares with itself instead of the draft version", 'if (ver === DRAFT_VER) toast(T().copied); })', 'if (ver === ver) toast(T().copied); })'],
     ["editing a field voids only the script and record, not the memo, when the phone script is empty", 'if (!OUT.script && !OUT.record && !OUT.memo) return;', 'if (!OUT.script && !OUT.record) return;'],
     ["editing a field does nothing when the phone script is empty", 'if (!OUT.script && !OUT.record && !OUT.memo) return;', 'if (!OUT.script) return;'],
   ];
@@ -239,8 +253,23 @@ if (process.argv.includes("--mutate")) {
   }
   const lo = fromV - 1, hi = toV;
   const planted = {};
-  MUT.forEach(([name, find, to], i) => {
+  // v2.17: the page passes every template replacement as a function; older mutants are written with plain arguments, so their find/to text is normalised the same way (mutants that deliberately plant a raw replacement are exempt for the planted side)
+  const wrapRepl = (t) => {
+    let out = "", p = 0; const re = /\.replace\("\{[a-zA-Z0-9]+\}", /g; let m;
+    while ((m = re.exec(t))) {
+      let j = re.lastIndex, d = 0, q = null;
+      for (; j < t.length; j++) { const c = t[j]; if (q) { if (c === "\\") { j++; continue; } if (c === q) q = null; } else if (c === '"' || c === "'") q = c; else if ("([{".includes(c)) d++; else if (")]}".includes(c)) { if (d === 0) break; d--; } }
+      if (j >= t.length) break;
+      const expr = t.slice(re.lastIndex, j);
+      out += t.slice(p, re.lastIndex);
+      out += /^function\(\)\{ return /.test(expr) ? expr : "function(){ return " + expr + "; }";
+      p = j; re.lastIndex = j;
+    }
+    return out + t.slice(p);
+  };
+  MUT.forEach(([name, find0, to0], i) => {
     if (i < lo || i >= hi) return;
+    const find = wrapRepl(find0), to = /raw String\.replace/.test(name) ? to0 : wrapRepl(to0);
     if (src.split(find).length - 1 < 1) return;
     fs.writeFileSync(path.join(dir, "m" + i + ".html"), src.split(find).join(to));
     planted[i] = true;
@@ -555,7 +584,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
     check(`v2.3 (${lang}) ins pending: A1 note is conditional, not 'must'`, /若 A 線成立|If line A applies/.test(p.L.a1.note) && !/^客戶權益受損，須於|^Customer rights harmed/.test(p.L.a1.note), p.L.a1.note);
     check(`v2.3 (${lang}) pending B estimate has the mark once in memo`, (p.OUT.memo.split("\n").filter(l => /72|B 線|line B|\(c\) Line B|（三）B/.test(l) && /2026-12-10/.test(l)).join("").match(/保守試算|conservative estimate/g) || []).length === 1, "");
   }
-  check("v2.16 footer version", /v2\.16/.test(html) && !/v2\.15/.test(html));
+  check("v2.17 footer version", /v2\.17/.test(html) && !/v2\.16/.test(html));
 
   // ===== v2.4 additions =====
   for (const lang of ["zh", "en"]) {
@@ -1204,6 +1233,51 @@ for (const [n, o, a1, a2, b, manual] of ins) {
       q.els.output.innerHTML = '<div class="doc"><pre>x</pre></div>';
       qd.l[ev]({ target: { closest: () => null } });
       check(`UI (${lang}): ${lbl}, editing a field (${ev}) voids the record and memo that were produced`, had && qt("OUT.script") === "" && qt("OUT.record") === "" && qt("OUT.memo") === "" && q.els.output.innerHTML.includes(qt("T().stale")), `${had} ${q.els.output.innerHTML.slice(0, 60)}`);
+    }
+    // v2.17 (B): a clipboard request that fails later must not copy an earlier draft after the drafts were voided
+    for (const scen of ["edit input", "edit change", "language switch", "A only blocked, input", "A only blocked, change", "A only blocked, language switch", "regenerate", "reset"]) {
+      const blockedA = scen.startsWith("A only");
+      const q = run(blockedA ? { ...ok, confirm: "" } : ok), qt = (e) => vm.runInContext(e, q.ctx), qd = q.ctx.document;
+      const th = { then(fn) { this.f = fn; return this; }, catch(fn) { this.g = fn; return this; } };
+      qd.__copies = []; qd.__copyOk = true; qd.execCommand = () => { qd.__copies.push(qd.__made ? qd.__made.value : null); return true; };
+      qt("navigator.clipboard = { writeText: function(t){ return window.__th; } }"); q.ctx.window.__th = th;
+      const key = blockedA ? "memo" : "script", old = qt("OUT." + key);
+      q.el("toast").textContent = "";
+      const clk = (e, a) => { const h = e.handlers.click; if (typeof h === "function") h(a); };
+      clk(q.el("output"), { target: { closest: () => ({ getAttribute: (k) => (k === "data-act" ? "copy" : key) }) } });
+      if (/language/.test(scen)) clk(qd.__langBtns && qd.__langBtns[lang === "zh" ? 1 : 0] || { handlers: {} }, undefined);
+      else if (scen === "regenerate") { q.el("f_org").value = "Y"; qt("generate()"); }
+      else if (scen === "reset") clk(q.el("btnReset"));
+      else qd.l[/change/.test(scen) ? "change" : "input"]({ target: { closest: () => null } });
+      if (th.g) th.g();
+      check(`UI (${lang}): delayed clipboard failure after "${scen}" does not copy the old draft`, old !== "" && qd.__copies.length === 0 && q.el("toast").textContent !== qt("T().copied"), `copies=${qd.__copies.length} toast=${q.el("toast").textContent}`);
+      // and a delayed success after the draft changed shows no confirmation for the old draft
+      const q2 = run(blockedA ? { ...ok, confirm: "" } : ok), q2t = (e) => vm.runInContext(e, q2.ctx), d2 = q2.ctx.document;
+      const th2 = { then(fn) { this.f = fn; return this; }, catch(fn) { this.g = fn; return this; } };
+      q2t("navigator.clipboard = { writeText: function(t){ return window.__th; } }"); q2.ctx.window.__th = th2;
+      q2.el("toast").textContent = "";
+      clk(q2.el("output"), { target: { closest: () => ({ getAttribute: (k) => (k === "data-act" ? "copy" : key) }) } });
+      if (/language/.test(scen)) clk(d2.__langBtns && d2.__langBtns[lang === "zh" ? 1 : 0] || { handlers: {} }, undefined); else if (scen === "regenerate") { q2.el("f_org").value = "Y"; q2t("generate()"); } else if (scen === "reset") clk(q2.el("btnReset")); else d2.l[/change/.test(scen) ? "change" : "input"]({ target: { closest: () => null } });
+      if (th2.f) th2.f();
+      check(`UI (${lang}): delayed clipboard success after "${scen}" shows no confirmation for the old draft`, q2.el("toast").textContent !== q2t("T().copied"), q2.el("toast").textContent);
+    }
+    // v2.17 (A): user text with replacement patterns and braces is kept verbatim in the memo, the phone script and the record
+    {
+      const vals = ["$&", "$1", "$$", "$'", "$`", "{s}", "{t}", "{o}", "a}{b", "$&$&{s}", "\uE000a"];
+      const bad = [];
+      let nChk = 0;
+      for (const fld of ["f_org", "f_sys", "f_type", "f_data", "f_person", "f_title", "f_tel", "f_mail", "f_addr", "f_summary"]) {
+        const base = run({ ...ok, raw: { [fld]: "QZQ" } });
+        for (const val2 of vals) {
+          const g = run({ ...ok, raw: { [fld]: val2 } });
+          nChk++;
+          for (const k of ["script", "record", "memo"]) {
+            const want = String(base.OUT[k]).split("QZQ").join(val2);
+            if (base.OUT[k] === "" || g.OUT[k] !== want) bad.push(`${lang}/${fld}/${JSON.stringify(val2)}/${k}`);
+          }
+        }
+      }
+      check(`UI (${lang}): ${nChk} special-text inputs ($&, $1, $$, $', $\`, braces) are kept verbatim in script, record and memo (${bad.length} violations)`, nChk === 110 && bad.length === 0, bad.slice(0, 4).join(" | "));
     }
     // sector switch and language buttons
     r.el("f_sector").value = "bank";
