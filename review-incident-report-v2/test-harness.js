@@ -179,7 +179,7 @@ if (process.argv.includes("--mutate")) {
     ["urgent card style removed", ".line.urgent{border-left-color:var(--warn);background:#fdf6f4}", ""],
     ["urgent date colour removed", ".line.urgent .lc{color:var(--warn)}", ""],
     ["urgent class never applied", '(l.urgent ? " urgent" : "")', '""'],
-    ["A1 card never urgent", "a1.note = L.a1urgent.replace(\"{m}\", CFG.minuteRule).replace(\"{t}\", fmt(v.confirm));\n    a1.urgent = true;", "a1.note = L.a1urgent.replace(\"{m}\", CFG.minuteRule).replace(\"{t}\", fmt(v.confirm));"],
+    ["A1 card never urgent", '    a1.base = L.a1base.replace("{t}", function(){ return fmt(v.confirm); });\n    a1.urgent = true;\n  } else if (v.harm === "pending"){', '    a1.base = L.a1base.replace("{t}", function(){ return fmt(v.confirm); });\n  } else if (v.harm === "pending"){'],
     ["B card never urgent", "    b.urgent = true;", ""],
     ["reset leaves the major box ticked", 'document.getElementById("f_major").checked = false;\n  document.querySelectorAll("#f_harm input")', 'document.querySelectorAll("#f_harm input")'],
     ["blocked A line shows no status placeholder in the memo", "L.aBlk ? D.m3phoneBlk", "false ? D.m3phoneBlk"],
@@ -189,7 +189,7 @@ if (process.argv.includes("--mutate")) {
     // v2.12: the memo C conclusion must follow the compromise status in both places it appears
     ["memo status line C conclusion inverted", "L.cBlk ? D.m3cBlk : v.pd === \"no\" ? D.m3cNo :", "L.cBlk ? D.m3cBlk : v.pd === \"no\" ? D.m3cYes :"],
     ["memo section 4 C conclusion inverted", "L.cBlk ? D.m4dBlk : v.pd === \"no\" ? D.m4dNo :", "L.cBlk ? D.m4dBlk : v.pd === \"no\" ? D.m4d :"],
-    ["memo C conclusion inverted in both places at once", ".replace(\"{c}\", L.cBlk ? D.m3cBlk : v.pd === \"no\" ? D.m3cNo : v.pd === \"pending\" ? D.m3cPend : D.m3cYes));\n  o.push(\"   \" + D.m3c);\n  o.push(\"   \" + (L.aBlk ? D.m3dBlk : L.a1.off ? D.m3dOff : L.aState === \"pending\" ? D.m3dPend : D.m3d));\n  o.push(\"\");\n  o.push(D.m4);\n  o.push(\"   \" + (L.aBlk ? D.m4aBlk : D.m4a.replace(\"{h}\", HOT()) + L.a1.cutoff));\n  o.push(\"   \" + (L.aBlk ? D.m4bBlk : D.m4b + (L.a2.off ? L.a2.text : L.a2.cutoff + \" \" + D.m4bline.replace(\"{n}\", CFG.bizDays).replace(\"{h}\", L.a2.basis))));\n  if (L.a2.manualNote) o.push(\"   \" + L.a2.manualNote);\n  o.push(\"   \" + (L.bBlk ? D.m4cBlk : D.m4c + (v.major || v.pd === \"no\" ? L.b.cutoff : L.b.est) + (v.major ? (L.b.leakKnown ? D.m4cyesLeak : D.m4cyes) : v.pd === \"no\" ? D.m4cno : (L.b.leakKnown ? D.m4cpendLeak : D.m4cpendStand))));\n  o.push(\"   \" + (L.cBlk ? D.m4dBlk : v.pd === \"no\" ? D.m4dNo : v.pd === \"pending\" ? D.m4dPend : D.m4d));", ".replace(\"{c}\", L.cBlk ? D.m3cBlk : v.pd === \"no\" ? D.m3cYes : v.pd === \"pending\" ? D.m3cPend : D.m3cYes));\n  o.push(\"   \" + D.m3c);\n  o.push(\"   \" + (L.aBlk ? D.m3dBlk : L.a1.off ? D.m3dOff : L.aState === \"pending\" ? D.m3dPend : D.m3d));\n  o.push(\"\");\n  o.push(D.m4);\n  o.push(\"   \" + (L.aBlk ? D.m4aBlk : D.m4a.replace(\"{h}\", HOT()) + L.a1.cutoff));\n  o.push(\"   \" + (L.aBlk ? D.m4bBlk : D.m4b + (L.a2.off ? L.a2.text : L.a2.cutoff + \" \" + D.m4bline.replace(\"{n}\", CFG.bizDays).replace(\"{h}\", L.a2.basis))));\n  if (L.a2.manualNote) o.push(\"   \" + L.a2.manualNote);\n  o.push(\"   \" + (L.bBlk ? D.m4cBlk : D.m4c + (v.major || v.pd === \"no\" ? L.b.cutoff : L.b.est) + (v.major ? (L.b.leakKnown ? D.m4cyesLeak : D.m4cyes) : v.pd === \"no\" ? D.m4cno : (L.b.leakKnown ? D.m4cpendLeak : D.m4cpendStand))));\n  o.push(\"   \" + (L.cBlk ? D.m4dBlk : v.pd === \"no\" ? D.m4d : v.pd === \"pending\" ? D.m4dPend : D.m4d));"],
+    ["memo status-line C written as established when there is no compromise", 'v.pd === "no" ? D.m3cNo :', 'v.pd === "no" ? D.m3cYes :'],
     // v2.13: Pie's round-12 escapes (first two classes) and same-family variants, planted and verified killed before publishing
     ["memo status-line C written as no-compromise although established", '.replace("{c}", L.cBlk ? D.m3cBlk : v.pd === "no" ? D.m3cNo : v.pd === "pending" ? D.m3cPend : D.m3cYes)', '.replace("{c}", L.cBlk ? D.m3cBlk : v.pd === "no" ? D.m3cNo : v.pd === "pending" ? D.m3cPend : D.m3cNo)'],
     ["memo item 2 notice-duty text itself inverted", '已查明個資受侵害；如符合個資法第 12 條要件，須即時通知當事人', '已查明個資受侵害；如符合個資法第 12 條要件，不必通知當事人'],
@@ -240,6 +240,22 @@ if (process.argv.includes("--mutate")) {
     ["clearing the drafts does not change the draft version", 'function clearOut(){ DRAFT_VER++;', 'function clearOut(){'],
     ["generating does not change the draft version", '  DRAFT_VER++;\n  OUT.script =', '  OUT.script ='],
     ["copy success confirmation compares with itself instead of the draft version", 'if (ver === DRAFT_VER) toast(T().copied); })', 'if (ver === ver) toast(T().copied); })'],
+    // v2.18: every printed deadline carries the input it was counted from
+    ["script drops the line A written report basis line", '    if (L.a2.base) o.push("   " + L.a2.base);\n    if (L.a2.manualNote) o.push("   " + L.a2.manualNote);\n    o.push("   " + D.basisL', '    if (L.a2.manualNote) o.push("   " + L.a2.manualNote);\n    o.push("   " + D.basisL'],
+    ["script drops the line A call basis line", '  if (L.a1.base) o.push(L.a1.base);', ''],
+    ["memo drops the line A call basis line", '  if (L.a1.base) o.push("   " + L.a1.base);', ''],
+    ["memo drops the line A written report basis line", '  if (L.a2.base) o.push("   " + L.a2.base);\n  if (L.a2.manualNote) o.push("   " + L.a2.manualNote);\n  o.push("   " + (L.bBlk ? D.m4cBlk', '  if (L.a2.manualNote) o.push("   " + L.a2.manualNote);\n  o.push("   " + (L.bBlk ? D.m4cBlk'],
+    ["memo drops the line B basis line", '  if (L.b.base) o.push("   " + L.b.base);\n  o.push("   " + (L.cBlk ? D.m4dBlk', '  o.push("   " + (L.cBlk ? D.m4dBlk'],
+    ["record drops the line B basis line after the due time", '    if (L.b.base) o.push("   " + L.b.base);\n  } else if (v.pd === "no"){', '  } else if (v.pd === "no"){'],
+    ["record drops the line B basis line after the estimate", '    if (L.b.base) o.push("   " + L.b.base);\n  }\n  o.push("");\n  o.push(D.r_note1);', '  }\n  o.push("");\n  o.push(D.r_note1);'],
+    ["bank call time keeps the placeholder although the actual notice time was entered", 'v.sector === "bank" && v.report && !isNaN(v.report.getTime()) ? fmt(v.report) + D.callReported : D.fillNow', 'false ? "" : D.fillNow'],
+    ["call time shows an entered notice time for the insurer too", 'v.sector === "bank" && v.report && !isNaN(v.report.getTime()) ? fmt(v.report) + D.callReported : D.fillNow', 'v.report && !isNaN(v.report.getTime()) ? fmt(v.report) + D.callReported : D.fillNow'],
+    ["line A written report basis names the discovery time instead of the occurrence time", 'return fmt(occurKnown ? baseT : (isBank ? v.confirm : v.found)); }) };', 'return fmt(v.found); }) };'],
+    ["line A written report basis names the confirmation time instead of the actual notice time (bank)", 'return fmt(occurKnown ? baseT : (isBank ? v.confirm : v.found)); }) };', 'return fmt(isBank ? v.confirm : (occurKnown ? baseT : v.found)); }) };'],
+    ["line A written report basis always uses the not-entered wording", '(occurKnown ? L.a2baseKnown : L.a2baseUnk)', 'L.a2baseUnk'],
+    ["line B basis names the discovery time although the leak time was entered", '(leakKnown ? L.bbaseLeak : L.bbaseFound).replace("{t}", function(){ return fmt(bBase); });\n  } else if', '(leakKnown ? L.bbaseLeak : L.bbaseFound).replace("{t}", function(){ return fmt(v.found); });\n  } else if'],
+    ["line A call basis names the discovery time instead of the confirmation time", 'a1.base = L.a1base.replace("{t}", function(){ return fmt(v.confirm); });\n    a1.urgent = true;\n  } else if', 'a1.base = L.a1base.replace("{t}", function(){ return fmt(v.found); });\n    a1.urgent = true;\n  } else if'],
+    ["deadline cards do not show the basis line", "    (l.base ? '<p class=\"lbase\">' + esc(l.base) + '</p>' : '') +", ''],
     ["editing a field voids only the script and record, not the memo, when the phone script is empty", 'if (!OUT.script && !OUT.record && !OUT.memo) return;', 'if (!OUT.script && !OUT.record) return;'],
     ["editing a field does nothing when the phone script is empty", 'if (!OUT.script && !OUT.record && !OUT.memo) return;', 'if (!OUT.script) return;'],
   ];
@@ -584,7 +600,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
     check(`v2.3 (${lang}) ins pending: A1 note is conditional, not 'must'`, /若 A 線成立|If line A applies/.test(p.L.a1.note) && !/^客戶權益受損，須於|^Customer rights harmed/.test(p.L.a1.note), p.L.a1.note);
     check(`v2.3 (${lang}) pending B estimate has the mark once in memo`, (p.OUT.memo.split("\n").filter(l => /72|B 線|line B|\(c\) Line B|（三）B/.test(l) && /2026-12-10/.test(l)).join("").match(/保守試算|conservative estimate/g) || []).length === 1, "");
   }
-  check("v2.17 footer version", /v2\.17/.test(html) && !/v2\.16/.test(html));
+  check("v2.18 footer version", /v2\.18/.test(html) && !/v2\.17/.test(html));
 
   // ===== v2.4 additions =====
   for (const lang of ["zh", "en"]) {
@@ -734,7 +750,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
         hdYes: "仍須儘速電話通報", hdNo: "A 線不成立", hdPend: "若認定為重大偶發事件", hdOld: "選「否」僅須儘速電話通報", hdBankNo: "第 7 款不成立",
         m2bYes: (a, b) => `（二）受影響個資：一般個資 ${a} 筆、特種個資 ${b} 筆；類型 〔請填入〕。`, m2bNo: "（二）受影響個資：不適用（已查明沒有個資受侵害）。",
         // v2.13: C-line conclusion and blocked-marker oracle strings are FIXED CONSTANTS typed into this harness, never read from the page under test
-        memoC: { keys: {"簽　呈（草稿）": [1, 1], "============": [1, 1], "主旨：關於「sys」洩漏": [0, 1], "說明：": [1, 1], "一、事件經過": [1, 1], "X於 2026-12-0": [1, 1], "s": [1, 1], "目前應變狀態：應變中，尚": [1, 1], "二、影響評估": [1, 1], "（一）受影響人數：約 1": [1, 1], "（二）受影響個資：一般個": [0, 1], "（三）客戶權益受損：是": [0, 1], "（四）營運影響：〔請填列": [1, 1], "（五）法遵影響：A 線重": [0, 1], "（六）財務與商譽影響：〔": [1, 1], "三、應變措施": [1, 1], "（一）已採取：〔請填列〕": [1, 1], "（二）通報情形：A 線電": [1, 1], "（三）紀錄保存：通報與通": [1, 1], "（四）立即通知治安或其他": [1, 1], "四、後續時程": [1, 1], "（一）A 線電話通報（保": [0, 1], "（二）A 線函報詳細資料": [0, 1], "事件發生時間未填：7 個": [0, 1], "（三）B 線重大個資事故": [1, 1], "（四）C 線通知當事人：": [1, 1], "（五）根因分析與矯正預防": [1, 1], "（六）通報所屬公會：依保": [0, 1], "（七）檢討報告提報：〔請": [1, 1], "擬辦：陳請　核示。": [1, 1], "※ 本產出為參考範本，須": [1, 1], "※ 法規依據：來源一、二": [0, 1], "（五）法遵影響：A 線未": [0, 1], "（一）A 線電話通報期限": [0, 1], "（二）A 線函報期限：未": [0, 1], "（二）受影響個資：不適用": [0, 1], "（五）法遵影響：A 線不": [0, 1], "（五）法遵影響：A 線適": [0, 1], "（三）客戶權益受損：否": [0, 1], "（三）客戶權益受損：評估": [0, 1], "（三）第 7 款（資通安": [0, 1], "（一）A 線電話通報（銀": [0, 1], "實際通報時間未填：銀行業": [0, 1], "（六）若屬重大偶發事件且": [0, 1], "※ 法規依據：來源二、三": [0, 1], "（五）法遵影響：A 線第": [0, 1], "主旨：關於「sys」駭客": [0, 1]}, eHead: "（五）法遵影響：", eAset: ["A 線重大偶發事件通報成立；", "A 線適用性待評估（保守試算，非已觸發）；", "A 線不成立（須人工確認）；", "A 線第 7 款未成立，其他款另行人工判定；", "A 線未計算（欄位缺漏或矛盾）；"], eBset: ["B 線已勾選重大個資事故，但個資侵害待查明，須先釐清，暫列預警試算，不作已成立之結論；", "B 線不適用（已查明沒有個資侵害）；", "B 線重大個資事故通報成立；", "B 線尚未認定為重大個資事故（含待判定），認定後須補算；", "B 線未計算（欄位缺漏或矛盾）；"], lang: "zh", stPre: "（二）通報情形：", stA: "A 線電話通報", stB: "；B 線", stC: "；C 線",
+        basis: {"key": "起算依據", "a1": "A 線電話通報期限起算依據：確認時間 {t}。", "a2k_ins": "A 線函報期限起算依據：事件發生時間 {t}（自發生次日起算）。", "a2k_bank": "A 線函報期限起算依據：實際向主管機關通報時間 {t}（自通報次日起算）。", "a2u_ins": "A 線函報期限起算依據：事件發生時間未填，暫以發現時間 {t} 代入（屬暫估）。", "a2u_bank": "A 線函報期限起算依據：實際通報時間未填，暫以確認時間 {t} 代入（屬暫估）。", "bl": "B 線 72 小時期限起算依據：發現個資外洩時間 {t}（條文未明訂起算點，須經法遵確認）。", "bf": "B 線 72 小時期限起算依據：發現個資外洩時間未填，暫以事件發現時間 {t} 代入（屬暫估）。", "call": "撥出時間：", "callrep": "（您填入的實際通報時間，請與實際撥出時間核對）", "callfill": "〔撥出時填寫〕"}, memoC: { keys: {"簽　呈（草稿）": [1, 1], "============": [1, 1], "主旨：關於「sys」洩漏": [0, 1], "說明：": [1, 1], "一、事件經過": [1, 1], "X於 2026-12-0": [1, 1], "s": [1, 1], "目前應變狀態：應變中，尚": [1, 1], "二、影響評估": [1, 1], "（一）受影響人數：約 1": [1, 1], "（二）受影響個資：一般個": [0, 1], "（三）客戶權益受損：是": [0, 1], "（四）營運影響：〔請填列": [1, 1], "（五）法遵影響：A 線重": [0, 1], "（六）財務與商譽影響：〔": [1, 1], "三、應變措施": [1, 1], "（一）已採取：〔請填列〕": [1, 1], "（二）通報情形：A 線電": [1, 1], "（三）紀錄保存：通報與通": [1, 1], "（四）立即通知治安或其他": [1, 1], "四、後續時程": [1, 1], "（一）A 線電話通報（保": [0, 1], "A 線電話通報期限起算依": [0, 1], "（二）A 線函報詳細資料": [0, 1], "A 線函報期限起算依據：": [0, 1], "事件發生時間未填：7 個": [0, 1], "（三）B 線重大個資事故": [1, 1], "B 線 72 小時期限起": [0, 1], "（四）C 線通知當事人：": [1, 1], "（五）根因分析與矯正預防": [1, 1], "（六）通報所屬公會：依保": [0, 1], "（七）檢討報告提報：〔請": [1, 1], "擬辦：陳請　核示。": [1, 1], "※ 本產出為參考範本，須": [1, 1], "※ 法規依據：來源一、二": [0, 1], "（五）法遵影響：A 線未": [0, 1], "（一）A 線電話通報期限": [0, 1], "（二）A 線函報期限：未": [0, 1], "（二）受影響個資：不適用": [0, 1], "（五）法遵影響：A 線不": [0, 1], "（五）法遵影響：A 線適": [0, 1], "（三）客戶權益受損：否": [0, 1], "（三）客戶權益受損：評估": [0, 1], "（三）第 7 款（資通安": [0, 1], "（一）A 線電話通報（銀": [0, 1], "實際通報時間未填：銀行業": [0, 1], "（六）若屬重大偶發事件且": [0, 1], "※ 法規依據：來源二、三": [0, 1], "（五）法遵影響：A 線第": [0, 1], "主旨：關於「sys」駭客": [0, 1]}, eHead: "（五）法遵影響：", eAset: ["A 線重大偶發事件通報成立；", "A 線適用性待評估（保守試算，非已觸發）；", "A 線不成立（須人工確認）；", "A 線第 7 款未成立，其他款另行人工判定；", "A 線未計算（欄位缺漏或矛盾）；"], eBset: ["B 線已勾選重大個資事故，但個資侵害待查明，須先釐清，暫列預警試算，不作已成立之結論；", "B 線不適用（已查明沒有個資侵害）；", "B 線重大個資事故通報成立；", "B 線尚未認定為重大個資事故（含待判定），認定後須補算；", "B 線未計算（欄位缺漏或矛盾）；"], lang: "zh", stPre: "（二）通報情形：", stA: "A 線電話通報", stB: "；B 線", stC: "；C 線",
           A_SET: ["已／未於 30 分鐘內完成", "第 7 款未成立，A 線 30 分鐘不計；其他款另行人工判定", "儘速辦理", "儘速辦理（以屬重大偶發事件為前提；適用性待評估）", "待評估；若成立，須於確認後 30 分鐘內完成，目前不列已／未完成", "不適用（A 線不成立）", "未計算"],
           B_SET: ["須於期限內通報金管會", "不適用（已查明沒有個資侵害）", "重大性尚未認定，未列為已通報，不代表免報", "已勾選重大個資事故，但個資侵害待查明，須先釐清；暫列預警，尚不能視為已成立", "未計算"],
           nameRe: { A: /A\s*線/g, B: /B\s*線/g, C: /C\s*線/g }, stName: "C 線", cTalk: /當事人|C\s*線|不必|無須|不需|無需/, stSep: "；", stEnd: "。", stMark: "未計算", dupRe: /([ABC]\s*線)[\s,，、;；:：.。]*\1/,
@@ -769,7 +785,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
         whenSet: (d) => "Time of incident: " + dtW(d, "en"), whenNo: "Time of incident: unknown, manual review needed", foundRef: (d) => "Discovery time (for reference, not the occurrence time): " + dtW(d, "en"),
         hdYes: "still requires prompt telephone", hdNo: "does not arise", hdPend: "only if it is decided to be a major incidental event", hdOld: "No requires prompt telephone notification with no fixed", hdBankNo: "item 7 is not met",
         m2bYes: (a, b) => `(b) Personal data affected: ${a} general records and ${b} sensitive records. Types: 〔to be completed〕.`, m2bNo: "(b) Personal data affected: not applicable (established that no personal data was compromised).",
-        memoC: { keys: {"INTERNAL MEM": [1, 1], "============": [1, 1], "Subject: Han": [1, 1], "Details:": [1, 1], "1. Course of": [1, 1], "X discovered": [1, 1], "s": [1, 1], "Current resp": [1, 1], "2. Impact as": [1, 1], "(a) Individu": [1, 1], "(b) Personal": [1, 1], "(c) Customer": [0, 1], "(d) Operatio": [1, 1], "(e) Complian": [1, 1], "(f) Financia": [1, 1], "3. Response ": [1, 1], "(a) Measures": [1, 1], "(b) Notifica": [1, 1], "(c) Records:": [1, 1], "(d) Immediat": [1, 1], "4. Follow-up": [1, 1], "(a) Line A t": [1, 1], "(b) Line A w": [1, 1], "Occurrence t": [0, 1], "(c) Line B m": [1, 1], "(d) Line C d": [1, 1], "(e) Root cau": [1, 1], "(f) Report t": [0, 1], "(g) Review r": [1, 1], "Recommendati": [1, 1], "* Reference ": [1, 1], "* Legal basi": [1, 1], "(c) Item 7 (": [0, 1], "Actual notic": [0, 1], "(f) If this ": [0, 1]}, eHead: "(e) Compliance impact: ", eAset: ["line A major incident notification applies; ", "line A applicability pending (conservative estimate, not triggered); ", "line A does not arise (manual confirmation needed); ", "line A item 7 not met, other items for a separate manual decision; ", "line A not calculated (a field is missing or inconsistent); "], eBset: ["line B: major personal data incident is ticked but compromise is still to be established, so reconcile first; shown as an early-warning estimate, not as established; ", "line B not applicable (established that no personal data was compromised); ", "line B major personal data incident notification applies; ", "line B not yet assessed as a major personal data incident (including undecided), to be computed once assessed; ", "line B not calculated (a field is missing or inconsistent); "], lang: "en", stPre: "(b) Notification status: ", stA: "Line A telephone notification ", stB: "; line B ", stC: "; line C ",
+        basis: {"key": "Basis for", "a1": "Basis for the line A call deadline: confirmation time {t}.", "a2k_ins": "Basis for the line A written report deadline: occurrence time {t} (counted from the day after occurrence).", "a2k_bank": "Basis for the line A written report deadline: actual time of notice to the authority {t} (counted from the day after the notice).", "a2u_ins": "Basis for the line A written report deadline: occurrence time not entered, discovery time {t} used as a stand-in (provisional).", "a2u_bank": "Basis for the line A written report deadline: actual notice time not entered, confirmation time {t} used as a stand-in (provisional).", "bl": "Basis for the line B 72 hour deadline: personal data leak discovery time {t} (the rule does not state the starting point; confirm with compliance).", "bf": "Basis for the line B 72 hour deadline: personal data leak discovery time not entered, incident discovery time {t} used as a stand-in (provisional).", "call": "Time of call: ", "callrep": " (the actual notice time you entered; check it against the real call time)", "callfill": ""}, memoC: { keys: {"INTERNAL MEM": [1, 1], "============": [1, 1], "Subject: Han": [1, 1], "Details:": [1, 1], "1. Course of": [1, 1], "X discovered": [1, 1], "s": [1, 1], "Current resp": [1, 1], "2. Impact as": [1, 1], "(a) Individu": [1, 1], "(b) Personal": [1, 1], "(c) Customer": [0, 1], "(d) Operatio": [1, 1], "(e) Complian": [1, 1], "(f) Financia": [1, 1], "3. Response ": [1, 1], "(a) Measures": [1, 1], "(b) Notifica": [1, 1], "(c) Records:": [1, 1], "(d) Immediat": [1, 1], "4. Follow-up": [1, 1], "(a) Line A t": [1, 1], "Basis for th": [0, 3], "(b) Line A w": [1, 1], "Occurrence t": [0, 1], "(c) Line B m": [1, 1], "(d) Line C d": [1, 1], "(e) Root cau": [1, 1], "(f) Report t": [0, 1], "(g) Review r": [1, 1], "Recommendati": [1, 1], "* Reference ": [1, 1], "* Legal basi": [1, 1], "(c) Item 7 (": [0, 1], "Actual notic": [0, 1], "(f) If this ": [0, 1]}, eHead: "(e) Compliance impact: ", eAset: ["line A major incident notification applies; ", "line A applicability pending (conservative estimate, not triggered); ", "line A does not arise (manual confirmation needed); ", "line A item 7 not met, other items for a separate manual decision; ", "line A not calculated (a field is missing or inconsistent); "], eBset: ["line B: major personal data incident is ticked but compromise is still to be established, so reconcile first; shown as an early-warning estimate, not as established; ", "line B not applicable (established that no personal data was compromised); ", "line B major personal data incident notification applies; ", "line B not yet assessed as a major personal data incident (including undecided), to be computed once assessed; ", "line B not calculated (a field is missing or inconsistent); "], lang: "en", stPre: "(b) Notification status: ", stA: "Line A telephone notification ", stB: "; line B ", stC: "; line C ",
           A_SET: ["completed / not completed within 30 minutes", "item 7 not met, so the 30 minute call is not timed; other items for a separate manual decision", "handled promptly", "handled promptly (on the premise that it is a major incidental event; applicability pending)", "pending assessment; if it applies, due within 30 minutes of confirmation, so no completed or not completed status is stated yet", "not applicable (line A does not arise)", "not calculated"],
           B_SET: ["must be filed with the FSC within the deadline", "not applicable (established that no personal data was compromised)", "major status not yet assessed; not recorded as notified, which does not mean no report is due", "major personal data incident is ticked but compromise is still to be established; reconcile first; shown as an early warning, not yet to be treated as established", "not calculated"],
           nameRe: { A: /\bline\s*A\b/gi, B: /\bline\s*B\b/gi, C: /\bline\s*C\b/gi }, stName: "line C ", cTalk: /data subject|line\s*C|not required|no need|need not/i, stSep: "; ", stEnd: ".", stMark: "not calculated", dupRe: /\b(line\s*[ABC])[\s,;:.]*\1\b/i,
@@ -852,7 +868,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
       if (bl.B) { if (O.record !== "" || !oh2.includes(BM.docR)) note("I6 record not withheld cleanly when B is blocked", tag); }
       else if (O.record !== OT.record || !pre.includes(O.record)) note("I6b record changed or missing although B is not blocked", tag);
       if (pre.length !== 3 - (bl.A ? 1 : 0) - (bl.B ? 1 : 0) || !pre.includes(O.memo)) note("I7 wrong number of panels or memo not shown", `${tag} n=${pre.length}`);
-      const ml = O.memo.split("\n"), mt = OT.memo.split("\n").filter((l) => !(bl.A && tw.L.a2.manualNote && l.trim() === tw.L.a2.manualNote.trim()));
+      const ml = O.memo.split("\n").filter((l) => !l.includes(X.basis.key)), mt = OT.memo.split("\n").filter((l) => !l.includes(X.basis.key)).filter((l) => !(bl.A && tw.L.a2.manualNote && l.trim() === tw.L.a2.manualNote.trim()));
       if (ml.length !== mt.length) { note("I8 memo has a different number of lines", `${tag} ${ml.length} vs ${mt.length}`); return; }
       const diff = ml.map((l, i) => (l !== mt[i] ? i : -1)).filter((i) => i >= 0);
       const MK = { A: [BM.eA, BM.phone, BM.m3d, BM.m4a, BM.m4b], B: [BM.eB, BM.b, BM.m4c], C: [BM.eC, BM.c, BM.m4d] };
@@ -908,6 +924,41 @@ for (const [n, o, a1, a2, b, manual] of ins) {
           for (const pd of ["yes", "no", "pending"]) for (const major of [true, false]) for (const leak of ["blank", "valid", "early"])
             for (const tm of TIMES) for (const cn of COUNTS) for (const cfm of ["ok", "blank"])
               list.push({ lang, sector, harm, impact, occurSet, repSet, pd, major, leak, tm, cn, cfm });
+    // v2.18: every deadline that is printed in a draft must be followed, in the same draft, by the input value it was counted from, named as such
+    const basisCheck = (r, c, tag, note) => {
+      const { lang, sector, harm, impact, occurSet, repSet, pd, major, leak, tm, cfm } = c, X = LIT[lang], BS = X.basis;
+      const aBlk = cfm === "blank", bBlk = (pd === "no" && major) || (leak === "early" && occurSet && pd !== "no");
+      const aOff = sector === "ins" ? impact === "no" : harm === "no";
+      const T = (tpl, t) => tpl.split("{t}").join(t);
+      const exp = { script: [], record: [], memo: [] };
+      let a1 = null, a2 = null, bb = null;
+      if (!aBlk && !aOff && harm !== "no") a1 = T(BS.a1, dtW(tm.conf, lang));
+      if (!aBlk && !aOff) a2 = sector === "ins" ? (occurSet ? T(BS.a2k_ins, dtW(OCC, lang)) : T(BS.a2u_ins, dtW(tm.found, lang))) : (repSet ? T(BS.a2k_bank, dtW(REP, lang)) : T(BS.a2u_bank, dtW(tm.conf, lang)));
+      if (!bBlk && !(pd === "no" && !major)) bb = LEAKS[leak] ? T(BS.bl, dtW(leak === "valid" ? LEAKV : LEAKE, lang)) : T(BS.bf, dtW(tm.found, lang));
+      if (a1) { exp.script.push(a1); exp.memo.push(a1); }
+      if (a2) { exp.script.push(a2); exp.memo.push(a2); }
+      if (bb) { exp.record.push(bb); exp.memo.push(bb); }
+      for (const k of ["script", "record", "memo"]) {
+        const lines = String(r.OUT[k]).split("\n").map((l) => l.trim());
+        const have = lines.filter((l) => l.includes(BS.key));
+        const want = exp[k];
+        if (r.OUT[k] === "" && want.length) { continue; }
+        if (have.length !== want.length || want.some((w) => lines.filter((l) => l === w).length !== 1)) note("K1 deadline basis lines of the " + k + " are not exactly the expected ones", `${tag} want=${want.join(" | ")} got=${have.join(" | ")}`);
+      }
+      { // the deadline cards on screen carry the same basis lines
+        const lh = r.els.lines.innerHTML, cardBases = [...lh.matchAll(/<p class="lbase">([\s\S]*?)<\/p>/g)].map((m) => un(m[1]));
+        const wantC = [a1, a2, bb].filter(Boolean);
+        if (cardBases.length !== wantC.length || wantC.some((w) => cardBases.filter((x) => x === w).length !== 1)) note("K4 deadline cards do not carry the basis lines", `${tag} want=${wantC.join(" | ")} got=${cardBases.join(" | ")}`);
+      }
+      // the printed deadline sits in the same draft as its basis: script A1/A2, memo A1/A2/B, record B
+      if (sector === "bank" && repSet && !aBlk && !aOff) {
+        const cl = String(r.OUT.script).split("\n").find((l) => l.startsWith(BS.call)) || "";
+        if (cl !== BS.call + dtW(REP, lang) + BS.callrep) note("K2 bank call time line does not carry the entered actual notice time", `${tag} got=${cl}`);
+      } else if (!aBlk && !aOff && r.OUT.script) {
+        const cl = String(r.OUT.script).split("\n").find((l) => l.startsWith(BS.call)) || "";
+        if (cl.includes(BS.callrep.trim())) note("K3 call time line claims an entered notice time that was not entered", `${tag} got=${cl}`);
+      }
+    };
     // every run visits every combination in a fixed order, mutation runs included: no sampling, no early stop
     for (const c of list) {
       combos++;
@@ -921,6 +972,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
       const expBlock = false;
       if (aBlk || bBlk) partialExp++;
       if (expBlock) blockedExp++;
+      if (!r.miss.length || !(r.miss.c || []).length) basisCheck(r, c, tag, note);
       if (!!r.miss.length !== (aBlk || bBlk) || (r.miss.a || []).length > 0 !== aBlk || (r.miss.b || []).length > 0 !== bBlk || (r.miss.c || []).length > 0) { note("B1 block decision wrong", tag + " miss=" + r.miss.join("|") + " a=" + (r.miss.a || []).length + " b=" + (r.miss.b || []).length); continue; }
       const parseCards = parseCardsOf;
       if (aBlk || bBlk) {
@@ -1233,6 +1285,13 @@ for (const [n, o, a1, a2, b, manual] of ins) {
       q.els.output.innerHTML = '<div class="doc"><pre>x</pre></div>';
       qd.l[ev]({ target: { closest: () => null } });
       check(`UI (${lang}): ${lbl}, editing a field (${ev}) voids the record and memo that were produced`, had && qt("OUT.script") === "" && qt("OUT.record") === "" && qt("OUT.memo") === "" && q.els.output.innerHTML.includes(qt("T().stale")), `${had} ${q.els.output.innerHTML.slice(0, 60)}`);
+    }
+    // v2.18: the call time line carries a date only for a bank with an actual notice time entered; never for an insurer, never when nothing was entered
+    for (const [sec, rp] of [["ins", "2026-12-08T12:30"], ["ins", ""], ["bank", ""], ["bank", "2026-12-08T12:30"]]) {
+      const q = run({ ...ok, sector: sec, report: rp, impact: sec === "bank" ? "" : "yes" });
+      const cl = String(q.OUT.script).split("\n").find((l) => l.startsWith(lang === "zh" ? "撥出時間：" : "Time of call: ")) || "";
+      const hasDate = /\d{4}-\d\d-\d\d/.test(cl);
+      check(`UI (${lang}): ${sec} script call time line ${rp ? "with" : "without"} an entered notice time ${sec === "bank" && rp ? "shows it" : "stays a placeholder"}`, cl !== "" && hasDate === (sec === "bank" && rp !== ""), cl);
     }
     // v2.17 (B): a clipboard request that fails later must not copy an earlier draft after the drafts were voided
     for (const scen of ["edit input", "edit change", "language switch", "A only blocked, input", "A only blocked, change", "A only blocked, language switch", "regenerate", "reset"]) {
