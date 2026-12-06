@@ -1,8 +1,9 @@
-Mutation test output, v2.12. node test-harness.js index.html --mutate.
+Mutation test output, v2.13. node test-harness.js index.html --mutate.
 Method: every mutant runs the ENTIRE suite to completion - the full 17,280-combination oracle matrix and every other check. No sampling, no stop at the first failed assertion. Each mutant ends with one verdict line ("KILLED: n assertion(s) failed; first: ..." or "SURVIVED: all n checks passed"); a mutant counts as killed only when at least one assertion failed. A crash or timeout has no verdict line and counts as NOT killed. Baseline (unmutated page): passes the same suite (585 checks, 0 failed, 4 time zones).
-One invocation runs everything: it prints a line per mutant, a summary per chunk of 10, and one final aggregate line. Knobs for slower machines: MUT_TIMEOUT (per-mutant seconds, default 300), MUT_PAR (parallel workers, default 2), MUT_CHUNK (chunk size, default 10), MUT_FROM/MUT_TO (mutant range). On this machine one mutant takes about 9 seconds, so the ranges below were run as separate invocations (per-command time limit) and are aggregated here; each range printed its own final line, shown under SUMMARY.
+One invocation runs everything: it prints a line per mutant, a summary per chunk of 4, and one final aggregate line. Knobs for slower machines: MUT_TIMEOUT (per-mutant seconds, default 300), MUT_PAR (parallel workers, default 1), MUT_CHUNK (chunk size, default 4), MUT_FROM/MUT_TO (mutant range); the README lists copy-paste commands in batches of 12. On this machine one mutant takes about 9 seconds, so the ranges below were run as separate invocations (per-command time limit) and are aggregated here; each range printed its own final line, shown under SUMMARY.
+New this round (129-134): Pie's two v2.12 escapes - the memo status-line C written as no-compromise although established (caught under a partial block) and the notice-duty text itself inverted (planted as its section-2 and section-4 halves, 130 and 131) - plus three same-family additions: premise-line C inverted (132), section-4 C written as not applicable although established (133), status-line C written as established although pending (134).
 
-SUMMARY (aggregate of ranges 1-20, 21-36, 37-52, 53-68, 69-84, 85-100, 101-116, 117-128): mutants run: 128 of 128, killed by an assertion: 128, crashed without assertion: 0, survived or not planted: 0
+SUMMARY (aggregate of ranges 1-20, 21-40, 41-60, 61-80, 81-100, 101-120, 121-134): mutants run: 134 of 134, killed by an assertion: 134, crashed without assertion: 0, survived or not planted: 0
 
 killed     1 record panel not rendered  <- KILLED: 18 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactl
 killed     2 alert text cleared  <- KILLED: 1 assertion(s) failed; first: common defects: 28 cases withhold everything and clear stale output (1 r
@@ -129,6 +130,12 @@ killed   122 blocked A line shows no status placeholder in the memo  <- KILLED: 
 killed   123 blocked B line shows no status placeholder in the memo  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
 killed   124 blocked A premise missing in the memo  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
 killed   125 blocked B premise missing in the memo  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
-killed   126 memo status line C conclusion inverted  <- KILLED: 2 assertion(s) failed; first: memo section 2 does not say C is handled immediately when pending or non
-killed   127 memo section 4 C conclusion inverted  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (1440 found)
-killed   128 memo C conclusion inverted in both places at once  <- KILLED: 2 assertion(s) failed; first: memo section 2 does not say C is handled immediately when pending or non
+killed   126 memo status line C conclusion inverted  <- KILLED: 3 assertion(s) failed; first: memo section 2 does not say C is handled immediately when pending or non
+killed   127 memo section 4 C conclusion inverted  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
+killed   128 memo C conclusion inverted in both places at once  <- KILLED: 3 assertion(s) failed; first: memo section 2 does not say C is handled immediately when pending or non
+killed   129 memo status-line C written as no-compromise although established  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
+killed   130 memo item 2 notice-duty text itself inverted  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
+killed   131 memo item 4 notice-duty text itself inverted  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
+killed   132 memo premise-line C written as no-compromise although established  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
+killed   133 memo section-4 C written as not applicable although established  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
+killed   134 memo status-line C written as established although still pending  <- KILLED: 3 assertion(s) failed; first: memo section 2 does not say C is handled immediately when pending or non
