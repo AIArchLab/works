@@ -478,7 +478,7 @@ zh: {
   disc3: "本工具於瀏覽器本機產生文字，不傳送、不儲存任何輸入資料。請勿於公開或共用裝置輸入真實個人資料。",
   refH: "法規依據（查證日期 2026-12-05）",
   refNote: "註：個人資料保護法第 12 條於 114.11.11 修正，增訂「符合一定通報範圍應通報主管機關」及授權訂定通報辦法，惟該次修正施行日期由行政院定之，截至查證日尚未生效。目前金融業 72 小時通報義務的依據為金管會上開辦法第 6 條，非個資法第 12 條。現行第 12 條規定於「查明」後以適當方式通知當事人；修正條文改為「知悉」後通知，待施行後才適用。",
-  footVer: "版本日期：2026-12-06（v2.15 審查版）",
+  footVer: "版本日期：2026-12-06（v2.16 審查版）",
   footCredit: "AIArchLab · 參考範本",
   copy: "複製", dl: "下載", copied: "已複製全文", copyFail: "複製失敗，請手動選取", downloaded: "已下載 ",
   names: { script:"電話通報腳本.txt", record:"個資侵害事故通報與紀錄表.txt", memo:"內部簽呈.txt" },
@@ -710,7 +710,7 @@ en: {
   disc3: "All text is generated locally in the browser. No input is transmitted or stored. Do not enter real personal data on a shared or public device.",
   refH: "Legal basis (verified 2026-12-05)",
   refNote: "Note: Article 12 of the Personal Data Protection Act was amended on 11 November 2025 to add mandatory notification to the competent authority for defined reporting scopes and to authorise implementing regulations. That amendment's commencement date is set by the Executive Yuan and had not taken effect as of the verification date. The current 72-hour obligation for financial institutions rests on Article 6 of the FSC regulations above, not on Article 12. The current Article 12 requires notifying data subjects after the facts have been ascertained; the amended text, once in force, will run from the time the institution becomes aware.",
-  footVer: "Version date: 2026-12-06 (v2.15 review build)",
+  footVer: "Version date: 2026-12-06 (v2.16 review build)",
   footCredit: "AIArchLab · Reference template",
   copy: "Copy", dl: "Download", copied: "Full text copied", copyFail: "Copy failed, select the text manually", downloaded: "Downloaded ",
   names: { script:"notification-script.txt", record:"personal-data-incident-record.txt", memo:"internal-memo.txt" },
@@ -1692,7 +1692,7 @@ function harmDefText(L){
 }
 document.getElementById("f_impact").addEventListener("change", function(){ document.getElementById("t_harm_def").textContent = harmDefText(T()); });
 function markStale(){
-  if (!OUT.script) return;
+  if (!OUT.script && !OUT.record && !OUT.memo) return;
   OUT = { script:"", record:"", memo:"" };
   document.getElementById("output").innerHTML = '<p class="empty">' + T().stale + '</p>';
   document.getElementById("lines").innerHTML = "";
