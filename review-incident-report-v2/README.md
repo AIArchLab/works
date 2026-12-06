@@ -1,4 +1,4 @@
-# 審查包 v2.16（第十六輪審查後修正）：金融業資安事件通報草稿產生器（看這裡）
+# 審查包 v2.17（第十七輪審查後修正）：金融業資安事件通報草稿產生器（看這裡）
 
 驗收標準（產品負責人訂定，v2.16 起以此為準）：
 A. 合法輸入全組合下，簽呈與電話稿不得錯、不得矛盾、不得漏項。
@@ -15,12 +15,12 @@ C. 測試只需能抓到 A、B 兩類真錯誤，以整段逐字比對（oracle 
 - REVIEW_INSTRUCTIONS_A.md：審查者 A 的指示
 - REVIEW_INSTRUCTIONS_B.md：審查者 B 的指示
 - test-harness.js：node 自動測試，載入頁面自己的程式碼對照手算結果
-- mutation-results.txt：變異測試逐項輸出（162 個變異，每隻完整跑完全部檢查、不抽樣、不在第一個斷言停止，方法見 acceptance-cases.md）
+- mutation-results.txt：變異測試逐項輸出（175 個變異，每隻完整跑完全部檢查、不抽樣、不在第一個斷言停止，方法見 acceptance-cases.md）
 - dom-test-mk.py、dom-test-run.sh：用 headless Chrome 跑真實頁面的測試腳本
 
 可直接複製的指令（變異預設每 4 隻印一次進度，單隻上限 300 秒；下列每批 12 隻，單批可在一般環境跑完）：
 
-    node test-harness.js index.html                              # 全部 593 項檢查
+    node test-harness.js index.html                              # 全部 627 項檢查
     TZ=UTC node test-harness.js index.html                       # 用 UTC 時區重跑
     TZ=America/Los_Angeles node test-harness.js index.html       # 用洛杉磯時區重跑
     TZ=Pacific/Auckland node test-harness.js index.html          # 用奧克蘭時區重跑
@@ -37,9 +37,10 @@ C. 測試只需能抓到 A、B 兩類真錯誤，以整段逐字比對（oracle 
     MUT_FROM=121 MUT_TO=132 node test-harness.js index.html --mutate
     MUT_FROM=133 MUT_TO=144 node test-harness.js index.html --mutate
     MUT_FROM=145 MUT_TO=156 node test-harness.js index.html --mutate
-    MUT_FROM=157 MUT_TO=162 node test-harness.js index.html --mutate
+    MUT_FROM=157 MUT_TO=168 node test-harness.js index.html --mutate
+    MUT_FROM=169 MUT_TO=175 node test-harness.js index.html --mutate
 
-範圍不合法（小於 1、大於 162、起點大於終點、非整數）會印出 INVALID RANGE 並以非 0 結束，不會跑任何變異；總結行分開列出選定、已植入、未植入、實跑、擊殺、crash、倖存的數量；有任何未植入、實跑數不等於已植入數、或擊殺數不等於實跑數，一律以非 0 結束。
+範圍不合法（小於 1、大於 175、起點大於終點、非整數）會印出 INVALID RANGE 並以非 0 結束，不會跑任何變異；總結行分開列出選定、已植入、未植入、實跑、擊殺、crash、倖存的數量；有任何未植入、實跑數不等於已植入數、或擊殺數不等於實跑數，一律以非 0 結束。
 
 跑不動可再調：MUT_TIMEOUT（單隻秒數上限，預設 300）、MUT_PAR（同時跑幾隻，預設 1）、MUT_CHUNK（幾隻印一次進度，預設 4）、MUT_FROM／MUT_TO（起訖編號）。
 
