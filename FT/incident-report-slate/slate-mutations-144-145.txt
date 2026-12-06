@@ -1,6 +1,0 @@
-baseline (unmutated page): not re-run in this batch (run separately)
-batching: PAR=2 CHUNK=4 TIMEOUT=300s; run a subset with MUT_FROM=<first> MUT_TO=<last> (1-based, inclusive); results print after every chunk of 4
-killed   144 C premise inserts contradiction after Chinese C label  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
-killed   145 C premise inserts contradiction after English C label  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
-chunk 144-145: 2 killed, 0 crashed/timed out, 0 survived
-mutants run: 2 of 2 selected (range 144-145 of 145 in total), killed by an assertion: 2, crashed without assertion: 0, survived or not planted: 0

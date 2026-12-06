@@ -1,1 +1,1 @@
-本候選145個變異未全量重跑。本次實跑142–145：4個均由斷言攔下，0崩潰、0存活。見slate-mutations-*.txt。基底歷史紀錄另存mutation-results-v2.14-submitted.txt。
+本輪實跑6/149：134、135、146–149，全部由完整結算斷言攔下，無崩潰/逾時/存活；未全量重跑。見r2-mutations-*.txt。未植入診斷另列r2-not-planted-results.txt，不計為內建變異執行。
