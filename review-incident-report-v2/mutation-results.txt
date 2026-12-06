@@ -1,9 +1,12 @@
-Mutation test output, v2.10. node test-harness.js index.html --mutate, run in batches (mutant ranges 1-30, 31-60, 61-90, 91-112). Oracle matrix sampled 1-in-12 in scrambled order; see acceptance-cases.md round 10.
+Mutation test output, v2.11. node test-harness.js index.html --mutate, run in batches (mutant ranges 1-20, 21-40, 41-60, 61-80, 81-100, 101-120, 121-125).
+Every mutant ran the FULL oracle matrix (17,280 combinations) plus every other check: no sampling, no reduced checks. One run per mutant, 75-second limit each.
+A mutant counts as killed only when an assertion fails (KILLED by ...); a crash is an ERROR and counts as not killed. Baseline (unmutated page): passes the same suite (585 checks, 0 failed, 4 time zones).
 
-baseline (unmutated page): not re-run in this batch (run separately)
+SUMMARY: mutants run: 125 of 125, killed by an assertion: 125, crashed without assertion: 0, survived or not planted: 0
+
 killed    1 record panel not rendered  <- KILLED by matrix rule: J4 rendered panels differ from drafts
-killed    2 alert text cleared  <- KILLED by matrix rule: B3b alert text is not the missing-field list
-killed    3 deadline cards not cleared after block  <- KILLED by matrix rule: B5 deadline cards not cleared after block
+killed    2 alert text cleared  <- KILLED by check: B3b alert text is not the missing-field list
+killed    3 deadline cards not cleared after block  <- KILLED by check: B5 deadline cards not cleared after block
 killed    4 bank A2 stand-in start = discovery instead of confirmation  <- KILLED by matrix rule: A2 screen date
 killed    5 insurer A2 stand-in start = confirmation instead of discovery  <- KILLED by matrix rule: A2 screen date
 killed    6 30 minute rule becomes 31  <- KILLED by check: ins case 1 A1
@@ -18,12 +21,12 @@ killed   14 B clarification mark dropped  <- KILLED by matrix rule: B screen cut
 killed   15 early leak time check inverted  <- KILLED by check: v2.5 (zh) B uses leak time when given (+72h from 14:00)
 killed   16 early leak time blocks pd=no  <- KILLED by check: v2.7 (zh) pd=no with an early leak time: not blocked
 killed   17 pd=no with major no longer blocked  <- KILLED by check: major with pd=no is a conflict
-killed   18 confirmation before discovery no longer blocked  <- KILLED by check: independence (zh): confirmation before discovery blocks only A
-killed   19 count format check removed  <- KILLED by check: validation (zh): general count "abc": blocked with exactly one message
-killed   20 bank report before confirmation no longer blocked  <- KILLED by check: independence (zh): bank report before confirmation blocks only A
-killed   21 discovery time no longer required  <- KILLED by check: page must not throw on input {"lang":"zh","found":"","confirm":"2026-12-07T09:30","occur":"20
+killed   18 confirmation before discovery no longer blocked  <- KILLED by matrix rule: P1 wrong blocked set
+killed   19 count format check removed  <- KILLED by check: F0 common defect not classed as common
+killed   20 bank report before confirmation no longer blocked  <- KILLED by matrix rule: P1 wrong blocked set
+killed   21 discovery time no longer required  <- KILLED by check: page must not throw on input {"lang":"zh","sector":"ins","harm":"yes","impact":"yes","found":
 killed   22 occurrence later than discovery no longer blocked  <- KILLED by check: occur later than discovery rejected (field visible in bank mode)
-killed   23 organisation no longer required  <- KILLED by check: independence (zh): organisation blank blocks only common
+killed   23 organisation no longer required  <- KILLED by check: F0 common defect not classed as common
 killed   24 summary no longer required  <- KILLED by check: validation (zh): summary missing: blocked with exactly one message
 killed   25 system no longer required  <- KILLED by check: validation (zh): system missing: blocked with exactly one message
 killed   26 status no longer required  <- KILLED by check: validation (zh): status missing: blocked with exactly one message
@@ -31,10 +34,7 @@ killed   27 incident type no longer required  <- KILLED by check: validation (zh
 killed   28 personal data status no longer required  <- KILLED by check: pd required
 killed   29 customer harm no longer required  <- KILLED by check: independence (zh): harm not chosen blocks only A
 killed   30 people count format check removed  <- KILLED by check: decimal count rejected
-mutants run: 30 of 112, killed by an assertion: 30, crashed without assertion: 0, survived or not planted: 0
-
-baseline (unmutated page): not re-run in this batch (run separately)
-killed   31 special count format check removed  <- KILLED by check: validation (zh): special count "abc": blocked with exactly one message
+killed   31 special count format check removed  <- KILLED by check: F0 common defect not classed as common
 killed   32 extra holiday errors ignored  <- KILLED by check: same day as holiday and workday rejected
 killed   33 insurer impact no longer required  <- KILLED by check: ins impact required
 killed   34 police sentence for pending state dropped  <- KILLED by matrix rule: P1 police-notice sentence does not follow line A state
@@ -64,9 +64,6 @@ killed   57 special count ticked although not established  <- KILLED by matrix r
 killed   58 entered general count carried while pending  <- KILLED by matrix rule: K1 record total-count line
 killed   59 entered special count carried while pending  <- KILLED by matrix rule: K1 record total-count line
 killed   60 record count line kept when pd=no  <- KILLED by matrix rule: K1 record total-count line
-mutants run: 30 of 112, killed by an assertion: 30, crashed without assertion: 0, survived or not planted: 0
-
-baseline (unmutated page): not re-run in this batch (run separately)
 killed   61 memo counts carried while pending  <- KILLED by matrix rule: S1 phone script personal data count line
 killed   62 memo counts kept when pd=no  <- KILLED by matrix rule: K3 memo counts line
 killed   63 reconcile note missing in record  <- KILLED by matrix rule: R4 record lacks reconcile note
@@ -88,38 +85,47 @@ killed   78 bank item 7 off rule changed  <- KILLED by check: bank 9 A1
 killed   79 form hint always the old wording  <- KILLED by matrix rule: H2 insurer hint does not follow impact state
 killed   80 form hint ignores bank  <- KILLED by matrix rule: H6 bank hint changes with a stale insurer impact value
 killed   81 form hint not refreshed on impact change  <- KILLED by matrix rule: H5b no change handler on impact
-killed   82 a blocked line blocks every line again  <- KILLED by matrix rule: I1 partial block: alert missing or wrong
-killed   83 partial-block alert not shown  <- KILLED by matrix rule: I1 partial block: alert missing or wrong
-killed   84 record still produced when B/C is blocked  <- KILLED by matrix rule: I6 record not withheld cleanly when B/C is blocked
+killed   82 a blocked line blocks every line again  <- KILLED by matrix rule: I1 alert wrong for a partial block
+killed   83 partial-block alert not shown  <- KILLED by matrix rule: I1 alert wrong for a partial block
+killed   84 record still produced when B/C is blocked  <- KILLED by matrix rule: I6 record not withheld cleanly when B is blocked
 killed   85 script still produced when A is blocked  <- KILLED by matrix rule: I5 script not withheld cleanly when A is blocked
-killed   86 missing confirmation classed as a B/C defect  <- KILLED by check: page must not throw on input {"lang":"zh","sector":"bank","harm":"no","impact":"","pd":"no","
-killed   87 missing compromise status classed as an A defect  <- KILLED by check: independence (zh): compromise status not chosen blocks only B
+killed   86 missing confirmation classed as a B/C defect  <- KILLED by check: page must not throw on input {"lang":"zh","sector":"bank","harm":"pending","impact":"","pd":"
+killed   87 missing compromise status classed as an A defect  <- KILLED by matrix rule: P1 wrong blocked set
 killed   88 pd=no with major classed as an A defect  <- KILLED by matrix rule: B1 block decision wrong
 killed   89 early leak classed as an A defect  <- KILLED by matrix rule: B1 block decision wrong
-killed   90 blocked A line shows no placeholder in the memo  <- KILLED by matrix rule: I8c partial block: changed memo line is not a blocked-line note
-mutants run: 30 of 112, killed by an assertion: 30, crashed without assertion: 0, survived or not planted: 0
-
-baseline (unmutated page): not re-run in this batch (run separately)
-killed   91 blocked B line shows no placeholder in the memo  <- KILLED by matrix rule: I8c partial block: changed memo line is not a blocked-line note
-killed   92 blocked A card shows a date  <- KILLED by matrix rule: I3 line A card wrong in a partial block
-killed   93 blocked B/C cards not marked off  <- KILLED by matrix rule: I4 line B/C card wrong in a partial block
-killed   94 memo confirm time shows a date when A is blocked  <- KILLED by check: page must not throw on input {"lang":"en","sector":"ins","harm":"no","impact":"yes","pd":"yes
-killed   95 line B stand-in start not marked provisional  <- KILLED by check: ins case 1 B (no leak time: carries the provisional mark)
-killed   96 script prints entered counts although compromise is not established  <- KILLED by matrix rule: S1 phone script personal data count line
-killed   97 script count line removed  <- KILLED by matrix rule: S1 phone script personal data count line
-killed   98 script count line ignores pd=no  <- KILLED by matrix rule: S1 phone script personal data count line
-killed   99 Generate button not bound  <- KILLED by check: UI (zh): Generate button is bound
-killed   100 Reset button not bound  <- KILLED by check: UI (zh): Reset button is bound
-killed   101 copy and download buttons not bound  <- KILLED by check: UI (zh): output panel click handler is bound
-killed   102 language buttons not bound  <- KILLED by check: UI (zh): both language buttons are bound
-killed   103 sector select not bound  <- KILLED by check: UI (zh): sector select is bound
-killed   104 editing a field no longer voids the output  <- KILLED by check: edit voids earlier output
-killed   105 copy button copies nothing  <- KILLED by check: UI (zh): Copy puts the whole script on the clipboard path and confirms
-killed   106 download uses the wrong file name  <- KILLED by check: UI (zh): Download names the file and clicks it
-killed   107 urgent card style removed  <- KILLED by check: style: an urgent card has its own border and background
-killed   108 urgent date colour removed  <- KILLED by check: style: an urgent card shows its date in the warning colour
-killed   109 urgent class never applied  <- KILLED by matrix rule: U1 A1 card urgent class
-killed   110 A1 card never urgent  <- KILLED by matrix rule: U1 A1 card urgent class
-killed   111 B card never urgent  <- KILLED by matrix rule: U2 B card urgent class
-killed   112 reset leaves the major box ticked  <- KILLED by check: UI (zh): Reset clears the fields, the output and the cards
-mutants run: 22 of 112, killed by an assertion: 22, crashed without assertion: 0, survived or not planted: 0
+killed   90 blocked A line shows no placeholder in the memo  <- KILLED by matrix rule: I8c memo note of line A missing
+killed   91 blocked B line shows no placeholder in the memo  <- KILLED by matrix rule: I8c memo note of line B missing
+killed   92 blocked A card shows a date  <- KILLED by matrix rule: I3A line A card wrong (blocked=true)
+killed   93 blocked B/C cards not marked off  <- KILLED by matrix rule: I3B line B card wrong (blocked=true)
+killed   94 memo confirm time shows a date when A is blocked  <- KILLED by check: page must not throw on input {"lang":"zh","sector":"bank","harm":"pending","impact":"","pd":"
+killed   95 early leak classed as a B and C defect  <- KILLED by matrix rule: B1 block decision wrong
+killed   96 missing compromise status blocks only B  <- KILLED by matrix rule: P1 wrong blocked set
+killed   97 general count validated although compromise not established  <- KILLED by check: independence (zh): bad personal data count while pd=no blocks only none
+killed   98 special count validated although compromise not established  <- KILLED by check: independence (zh): bad personal data count while pd=no blocks only none
+killed   99 C line never blocked  <- KILLED by matrix rule: I3C line C card wrong (blocked=true)
+killed   100 blocked C card never rendered  <- KILLED by matrix rule: I3C line C card wrong (blocked=true)
+killed   101 blocked C line shows no placeholder in the memo status  <- KILLED by matrix rule: I8f status line shows line C as calculated although blocked
+killed   102 blocked C line shows confirmed premise in the memo  <- KILLED by matrix rule: I8c memo note of line C missing
+killed   103 blocked C line shows a date in the memo C section  <- KILLED by matrix rule: I8c memo note of line C missing
+killed   104 line B stand-in start not marked provisional  <- KILLED by check: ins case 1 B (no leak time: carries the provisional mark)
+killed   105 script prints entered counts although compromise is not established  <- KILLED by matrix rule: S1 phone script personal data count line
+killed   106 script count line removed  <- KILLED by matrix rule: S1 phone script personal data count line
+killed   107 script count line ignores pd=no  <- KILLED by matrix rule: S1 phone script personal data count line
+killed   108 Generate button not bound  <- KILLED by check: UI (zh): Generate button is bound
+killed   109 Reset button not bound  <- KILLED by check: UI (zh): Reset button is bound
+killed   110 copy and download buttons not bound  <- KILLED by check: UI (zh): output panel click handler is bound
+killed   111 language buttons not bound  <- KILLED by check: UI (zh): both language buttons are bound
+killed   112 sector select not bound  <- KILLED by check: UI (zh): sector select is bound
+killed   113 editing a field no longer voids the output  <- KILLED by check: edit voids earlier output
+killed   114 copy button copies nothing  <- KILLED by check: UI (zh): Copy puts the whole script on the clipboard path and confirms
+killed   115 download uses the wrong file name  <- KILLED by check: UI (zh): Download names the file and clicks it
+killed   116 urgent card style removed  <- KILLED by check: style: an urgent card has its own border and background
+killed   117 urgent date colour removed  <- KILLED by check: style: an urgent card shows its date in the warning colour
+killed   118 urgent class never applied  <- KILLED by matrix rule: U1 A1 card urgent class
+killed   119 A1 card never urgent  <- KILLED by matrix rule: U1 A1 card urgent class
+killed   120 B card never urgent  <- KILLED by matrix rule: U2 B card urgent class
+killed   121 reset leaves the major box ticked  <- KILLED by check: UI (zh): Reset clears the fields, the output and the cards
+killed   122 blocked A line shows no status placeholder in the memo  <- KILLED by matrix rule: I8f status line shows line A as calculated although blocked
+killed   123 blocked B line shows no status placeholder in the memo  <- KILLED by matrix rule: I8f status line shows line B as calculated although blocked
+killed   124 blocked A premise missing in the memo  <- KILLED by matrix rule: I8c memo note of line A missing
+killed   125 blocked B premise missing in the memo  <- KILLED by matrix rule: I8c memo note of line B missing
