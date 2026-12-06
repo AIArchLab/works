@@ -1,0 +1,2 @@
+TZ=Asia/Taipei; exit=0
+591 passed, 0 failed

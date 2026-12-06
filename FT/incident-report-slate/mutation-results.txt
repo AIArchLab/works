@@ -1,3 +1,1 @@
-v2.12 current verification: see c4-mutation-results.txt.
-Only mutant 1 has been rerun in this revision. The full 126-mutant suite has NOT been rerun.
-Historical v2.11 claims are preserved separately and are not current verification evidence.
+本候選未全量重跑 135 個變異。實跑新增矛盾附加句變異：1 run, 1 assertion-killed, 0 crashes。詳 repair-c-contradiction-results.txt。基底歷史紀錄另存 mutation-results-v2.13-submitted.txt。
