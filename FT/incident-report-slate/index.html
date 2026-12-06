@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f4ef">
+<title>金融業資安事件通報草稿產生器 / Incident Reporting Draft Generator</title>
+<style>
+:root{
+  --bg:#f6f4ef; --paper:#fff; --ink:#16202b; --sub:#5c6673;
+  --line:#dcd8cf; --accent:#1f3a5f; --warn:#8f2f22; --ok:#2f6b4f;
+  --chip:#eeeae1; --soft:#fdfcfa;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:16px; line-height:1.75; -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 18px 60px}
+header.top{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:22px}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.kicker{font-size:11.5px;letter-spacing:.18em;color:var(--sub);text-transform:uppercase;margin:0 0 8px}
+h1{font-size:clamp(21px,3.2vw,30px);line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:-.01em}
+.lede{margin:0;color:var(--sub);font-size:14.5px;max-width:66ch}
+.badge{display:inline-block;margin-top:12px;padding:5px 11px;border-radius:999px;background:var(--chip);color:var(--sub);font-size:12px}
+.lang{display:flex;gap:6px;flex:0 0 auto;padding-top:4px}
+.lang button{
+  font-size:13px;padding:7px 13px;min-height:36px;border-radius:8px;
+  border:1px solid var(--line);background:#fff;color:var(--sub);font-weight:600;cursor:pointer;
+}
+.lang button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+
+.grid{display:grid;grid-template-columns:390px minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}}
+
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px}
+.panel h2{font-size:15px;margin:0 0 4px;letter-spacing:.02em}
+.panel .hint{font-size:12.5px;color:var(--sub);margin:0 0 16px}
+
+.field{margin-bottom:14px}
+label.lbl{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+label.lbl .req{color:var(--warn);font-weight:700;margin-left:2px}
+label.lbl .opt{color:var(--sub);font-weight:400;margin-left:4px;font-size:12px}
+input[type=text],input[type=number],input[type=email],input[type=datetime-local],select,textarea{
+  width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:9px;
+  background:var(--soft);color:var(--ink);font-size:15px;font-family:inherit;line-height:1.5;min-height:44px;
+}
+textarea{min-height:78px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(31,58,95,.26);outline-offset:1px;border-color:var(--accent)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.two>.field,.grid>*{min-width:0}
+input[type=datetime-local]{max-width:100%}
+@media (max-width:520px){.two{grid-template-columns:minmax(0,1fr)}}
+.radios{display:flex;flex-wrap:wrap;gap:14px;padding-top:2px}
+.radios label{display:flex;gap:7px;align-items:center;font-size:14px;cursor:pointer}
+.radios input{width:16px;height:16px;accent-color:var(--accent)}
+.checkline{display:flex;gap:9px;align-items:flex-start;font-size:14px;line-height:1.55;cursor:pointer;padding:4px 0}
+.checkline input{width:17px;height:17px;margin:3px 0 0;flex:0 0 auto;accent-color:var(--accent)}
+.def{font-size:12.5px;color:var(--sub);background:#f4f1ea;border-radius:8px;padding:9px 11px;margin-top:7px;line-height:1.65}
+.group-label{font-size:12px;letter-spacing:.06em;color:var(--sub);margin:22px 0 10px;padding-top:14px;border-top:1px dashed var(--line)}
+.group-label:first-of-type{margin-top:0;padding-top:0;border-top:0}
+
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+button{
+  font-family:inherit;font-size:14px;font-weight:600;padding:11px 17px;border-radius:9px;
+  border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;min-height:44px;
+}
+button.ghost{background:#fff;color:var(--accent)}
+button.sm{font-size:13px;padding:8px 13px;min-height:38px}
+button:active{transform:translateY(1px)}
+
+.alert{border:1px solid #d8b9b2;background:#fbf1ef;color:var(--warn);border-radius:10px;padding:11px 13px;font-size:13.5px;margin-bottom:14px}
+.alert ul{margin:7px 0 0;padding-left:19px}
+.alert li{margin:2px 0}
+
+.lines{display:grid;gap:10px;margin-bottom:18px}
+@media (min-width:1180px){.lines{grid-template-columns:1fr 1fr}}
+.line{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:11px 13px;background:var(--soft)}
+.line.urgent{border-left-color:var(--warn);background:#fdf6f4}
+.line.off{border-left-color:#b9b3a6;opacity:.72}
+.line .ln{font-size:11.5px;letter-spacing:.1em;color:var(--sub);margin:0 0 3px}
+.line .lt{font-size:13.5px;font-weight:600;margin:0 0 4px;line-height:1.45}
+.line .lc{font-size:15px;font-weight:700;margin:0;color:var(--accent);font-variant-numeric:tabular-nums}
+.line.urgent .lc{color:var(--warn)}
+.line .lnote{font-size:12px;color:var(--sub);margin:5px 0 0;line-height:1.6}
+.linenote{font-size:12px;color:var(--sub);margin:0 0 4px;line-height:1.6}
+
+.out .empty{color:var(--sub);font-size:14px;padding:6px 0}
+.doc{border:1px solid var(--line);border-radius:11px;overflow:hidden;margin-bottom:20px;background:var(--soft)}
+.doc-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 13px;background:#f1eee7;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.doc-head strong{font-size:13px;letter-spacing:.02em}
+.doc-head .btns{display:flex;gap:7px}
+.doc pre{
+  margin:0;padding:15px 15px 18px;white-space:pre-wrap;word-break:break-word;
+  font-family:"Noto Sans Mono CJK TC",ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:13px;line-height:1.85;color:#1b2530;
+}
+.ph{background:#fdf1d8;border-radius:3px;padding:0 3px;color:#7a5518}
+.disclaimer{margin-top:30px;border:1px solid var(--line);border-radius:14px;background:#fff;padding:18px 20px}
+.disclaimer h3{margin:0 0 9px;font-size:13.5px;color:var(--warn);letter-spacing:.02em}
+.disclaimer p{margin:0 0 9px;font-size:13px;color:#3c4653;line-height:1.8}
+.disclaimer p:last-child{margin-bottom:0}
+.refs{margin-top:22px;border:1px solid var(--line);border-radius:14px;background:#fff;padding:18px 20px}
+.refs h3{margin:0 0 9px;font-size:13.5px;letter-spacing:.02em}
+.refs ol{margin:0;padding-left:20px;font-size:12.5px;color:#3c4653;line-height:1.85}
+.refs a{color:var(--accent);word-break:break-all}
+.refs .refnote{font-size:12px;color:var(--sub);margin:10px 0 0;line-height:1.7}
+footer{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;font-size:12px;color:var(--sub)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;background:var(--ink);color:#fff;padding:10px 17px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="topbar">
+    <div>
+      <p class="kicker" id="t_kicker">AIArchLab · 參考範本 v1.1</p>
+      <h1 id="t_title">金融業資安事件通報草稿產生器</h1>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="zh" aria-pressed="true">繁體中文</button>
+      <button type="button" data-lang="en" aria-pressed="false">English</button>
+    </div>
+  </div>
+  <p class="lede" id="t_lede"></p>
+  <span class="badge" id="t_badge"></span>
+</header>
+
+<div class="grid">
+
+  <section class="panel">
+    <h2 id="t_panelEvent"></h2>
+    <p class="hint" id="t_hint"></p>
+
+    <div id="alert" class="alert" hidden></div>
+
+    <div class="group-label" id="t_g_basic"></div>
+
+    <div class="field">
+      <label class="lbl" for="f_sector" id="t_sector"></label>
+      <select id="f_sector"><option value="ins"></option><option value="bank"></option><option value="sec" disabled></option></select>
+      <p class="def" id="t_sector_def"></p>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="f_org" id="t_org"></label>
+      <input type="text" id="f_org">
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="f_occur" id="t_occur"></label>
+      <input type="datetime-local" id="f_occur">
+    </div>
+
+    <div class="two">
+      <div class="field">
+        <label class="lbl" for="f_found" id="t_found"></label>
+        <input type="datetime-local" id="f_found">
+      </div>
+      <div class="field">
+        <label class="lbl" for="f_leak" id="t_leak"></label>
+        <input type="datetime-local" id="f_leak">
+      </div>
+      <div class="field">
+        <label class="lbl" for="f_confirm" id="t_confirm"></label>
+        <input type="datetime-local" id="f_confirm">
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="f_report" id="t_report"></label>
+      <input type="datetime-local" id="f_report">
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="f_type" id="t_type"></label>
+      <select id="f_type"></select>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="f_sys" id="t_sys"></label>
+      <input type="text" id="f_sys">
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="f_count" id="t_count"></label>
+      <input type="number" id="f_count" min="0" step="1">
+    </div>
+
+    <div class="group-label" id="t_g_counts"></div>
+
+    <div class="two">
+      <div class="field">
+        <label class="lbl" for="f_n_general" id="t_n_general"></label>
+        <input type="number" id="f_n_general" min="0" step="1">
+      </div>
+      <div class="field">
+        <label class="lbl" for="f_n_special" id="t_n_special"></label>
+        <input type="number" id="f_n_special" min="0" step="1">
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="f_data" id="t_data"></label>
+      <input type="text" id="f_data">
+    </div>
+
+    <div class="group-label" id="t_g_judge"></div>
+
+    <div class="field">
+      <label class="lbl" id="t_harm"></label>
+      <div class="radios" id="f_harm">
+        <label><input type="radio" name="harm" value="yes"><span data-h="yes"></span></label>
+        <label><input type="radio" name="harm" value="no"><span data-h="no"></span></label>
+        <label><input type="radio" name="harm" value="pending"><span data-h="pending"></span></label>
+      </div>
+      <p class="def" id="t_harm_def"></p>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="f_pd" id="t_pd"></label>
+      <select id="f_pd"><option value=""></option><option value="yes"></option><option value="no"></option><option value="pending"></option></select>
+      <p class="def" id="t_pd_def"></p>
+    </div>
+
+    <div class="field" id="w_impact">
+      <label class="lbl" for="f_impact" id="t_impact"></label>
+      <select id="f_impact"><option value=""></option><option value="yes"></option><option value="no"></option><option value="pending"></option></select>
+      <p class="def" id="t_impact_def"></p>
+    </div>
+
+    <div class="field">
+      <label class="checkline"><input type="checkbox" id="f_major">
+        <span id="t_major"></span></label>
+      <p class="def" id="t_major_def"></p>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="f_status" id="t_status"></label>
+      <select id="f_status"></select>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="f_summary" id="t_summary"></label>
+      <textarea id="f_summary"></textarea>
+    </div>
+
+    <div class="group-label" id="t_g_contact"></div>
+
+    <div class="two">
+      <div class="field">
+        <label class="lbl" for="f_person" id="t_person"></label>
+        <input type="text" id="f_person">
+      </div>
+      <div class="field">
+        <label class="lbl" for="f_title" id="t_title2"></label>
+        <input type="text" id="f_title">
+      </div>
+    </div>
+    <div class="two">
+      <div class="field">
+        <label class="lbl" for="f_tel" id="t_tel"></label>
+        <input type="text" id="f_tel">
+      </div>
+      <div class="field">
+        <label class="lbl" for="f_mail" id="t_mail"></label>
+        <input type="email" id="f_mail">
+      </div>
+    </div>
+    <div class="field">
+      <label class="lbl" for="f_addr" id="t_addr"></label>
+      <input type="text" id="f_addr">
+    </div>
+    <div class="field">
+      <label class="lbl" for="f_extra" id="t_extra"></label>
+      <textarea id="f_extra" rows="3" placeholder="2026-12-24&#10;2027-02-06班"></textarea>
+      <p class="hint" id="t_extraHint"></p>
+    </div>
+
+    <div class="actions">
+      <button id="btnGen"></button>
+      <button id="btnReset" class="ghost"></button>
+    </div>
+  </section>
+
+  <section class="panel out">
+    <h2 id="t_panelLines"></h2>
+    <p class="hint" id="t_linesHint"></p>
+    <div id="lines" class="lines"></div>
+    <p class="linenote" id="t_linesNote"></p>
+
+    <h2 style="margin-top:22px" id="t_panelOut"></h2>
+    <p class="hint" id="t_outHint"></p>
+    <div id="output"><p class="empty" id="t_empty"></p></div>
+  </section>
+
+</div>
+
+<section class="disclaimer">
+  <h3 id="t_discH"></h3>
+  <p id="t_disc1"></p>
+  <p id="t_disc2"></p>
+  <p id="t_disc3"></p>
+</section>
+
+<section class="refs">
+  <h3 id="t_refH"></h3>
+  <ol>
+    <li>保險業通報重大偶發事件之範圍申報程序及其他應遵循事項（金管會保險局，115.02.23 修正）／Regulations governing reporting of major incidental events by insurers: <a href="https://law.fsc.gov.tw/LawContent.aspx?id=GL004241">law.fsc.gov.tw/LawContent.aspx?id=GL004241</a></li>
+    <li>金融監督管理委員會指定非公務機關個人資料檔案安全維護辦法第 6 條及附件「個人資料侵害事故通報與紀錄表」／FSC Regulations for the Security Maintenance of Personal Data Files, Article 6 and annex: <a href="https://law.fsc.gov.tw/LawContent.aspx?id=GL000933">law.fsc.gov.tw/LawContent.aspx?id=GL000933</a></li>
+    <li>個人資料保護法第 12 條（現行條文：查明後通知；114.11.11 修正條文尚未生效）、施行細則第 22 條／Personal Data Protection Act, Article 12 (current text: notice after ascertaining; the 11 Nov 2025 amendment is not yet in force); Enforcement Rules, Article 22: <a href="https://www.pdpc.gov.tw/News_Content/100/299/">pdpc.gov.tw（§12 現行）</a>、<a href="https://www.pdpc.gov.tw/News_Content/100/1021/">pdpc.gov.tw（§12 修正條文，尚未生效）</a>、<a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=I0050022&flno=22">law.moj.gov.tw（細則 §22）</a></li>
+    <li>金融機構通報重大偶發事件之範圍申報程序及其他應遵循事項（金管會銀行局，115.02.06 修正；銀行業等「金融機構」適用）／Regulations governing reporting of major incidental events by financial institutions (banks etc.): <a href="https://law.fsc.gov.tw/LawContent.aspx?id=GL002087">law.fsc.gov.tw/LawContent.aspx?id=GL002087</a></li>
+    <li>保險業辦理資訊安全防護自律規範／Self-regulatory rules on information security protection for insurers: <a href="https://law.fsc.gov.tw/Download.ashx?FileID=19456&id=GL002955&type=LAW">law.fsc.gov.tw（GL002955）</a></li>
+  </ol>
+  <p class="refnote" id="t_refNote"></p>
+</section>
+
+<footer>
+  <span id="t_footVer"></span>
+  <span id="t_footCredit"></span>
+</footer>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== 規則設定 / RULES ===================== */
+var SECTOR = "ins";
+var BANKCACHE = {};
+var CFG = {
+  bankHotline: "02-89691294",
+  cbcHotline: "02-23571433",
+  version: "v1.1",
+  verified: "2026-12-05",
+  insuranceHotline: "0963-393-283",
+  minuteRule: 30,
+  bizDays: 7,
+  hourRule: 72
+};
+
+/* 官方假日表（週一至週五的放假日）。資料來源：行政院人事行政總處「中華民國政府行政機關辦公日曆表」，
+   經 data.gov.tw 資料集 14718 公開（115 年、116 年）。表內年度為官方；表外年度一律為推算並標示。 */
+var HOLIDAYS = {
+  2026: ["2026-01-01","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-26","2026-12-25"],
+  2027: ["2027-01-01","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]
+};
+
+/* 推算：固定日期規則＋農曆（瀏覽器內建曆法）＋清明節氣＋補假規則，僅用於官方表以外的年度。2026、2027 與官方表逐日比對一致。 */
+function pad2(n){ return n < 10 ? "0" + n : "" + n; }
+function ymd(y,m,d){ return y + "-" + pad2(m) + "-" + pad2(d); }
+function dowOf(y,m,d){ return new Date(Date.UTC(y,m-1,d,4)).getUTCDay(); }
+function addDaysYMD(y,m,d,n){ var t = new Date(Date.UTC(y,m-1,d,4) + n*86400000); return [t.getUTCFullYear(), t.getUTCMonth()+1, t.getUTCDate()]; }
+function sunLon(jd){
+  var T=(jd-2451545)/36525, r=Math.PI/180;
+  var L0=280.46646+36000.76983*T+0.0003032*T*T, M=357.52911+35999.05029*T-0.0001537*T*T;
+  var C=(1.914602-0.004817*T-0.000014*T*T)*Math.sin(M*r)+(0.019993-0.000101*T)*Math.sin(2*M*r)+0.000289*Math.sin(3*M*r);
+  var om=125.04-1934.136*T, lam=L0+C-0.00569-0.00478*Math.sin(om*r);
+  return ((lam%360)+360)%360;
+}
+function qingmingTaipei(y){
+  var jd=2451545+(Date.UTC(y,2,21,12)-Date.UTC(2000,0,1,12))/86400000+15/0.9856;
+  for (var i=0;i<20;i++){ var d=15-sunLon(jd); d=((d+540)%360)-180; jd+=d/0.9856; }
+  var ms=Date.UTC(2000,0,1,12)+(jd-2451545)*86400000+8*3600000;
+  var t=new Date(ms); return { m:t.getUTCMonth()+1, d:t.getUTCDate(), minsFromMidnight: t.getUTCHours()*60+t.getUTCMinutes() };
+}
+var LUNAR_FMT = null;
+function lunarOf(y,m,d){
+  if (!LUNAR_FMT) LUNAR_FMT = new Intl.DateTimeFormat("en-u-ca-chinese",{timeZone:"Asia/Taipei",month:"numeric",day:"numeric"});
+  var p = LUNAR_FMT.formatToParts(new Date(Date.UTC(y,m-1,d,4))), o = {};
+  p.forEach(function(x){ o[x.type]=x.value; });
+  return { month:o.month, day:Number(o.day) };
+}
+function findLunar(y, month, day, fromM, fromD, toM, toD){
+  var cur=[y,fromM,fromD];
+  for (var i=0;i<400;i++){
+    var l=lunarOf(cur[0],cur[1],cur[2]);
+    if (l.month===String(month) && l.day===day) return cur;
+    if (cur[1]===toM && cur[2]===toD) break;
+    cur=addDaysYMD(cur[0],cur[1],cur[2],1);
+  }
+  return null;
+}
+function shiftObserved(base, kind, cnyEnd){
+  var keys=Object.keys(base).sort(), out={};
+  function isWk(a){ var w=dowOf(a[0],a[1],a[2]); return w===0||w===6; }
+  function openDay(a){ var k=ymd(a[0],a[1],a[2]); return !isWk(a) && !base[k] && !out[k]; }
+  keys.forEach(function(k){ if (!isWk(base[k])) out[k]=1; });
+  keys.forEach(function(k){
+    var a=base[k]; if (!isWk(a)) return;
+    var step, from=a;
+    if (kind[k]==="c" && cnyEnd){ step=1; from=cnyEnd; }
+    else step = dowOf(a[0],a[1],a[2])===6 ? -1 : 1;
+    var cur=addDaysYMD(from[0],from[1],from[2],step), n=0;
+    while(!openDay(cur) && n++<10) cur=addDaysYMD(cur[0],cur[1],cur[2],step);
+    out[ymd(cur[0],cur[1],cur[2])]=1;
+  });
+  return out;
+}
+function deriveHolidays(y){
+  var base={}, kind={};
+  function put(a,k){ var key=ymd(a[0],a[1],a[2]); base[key]=a; kind[key]=k; }
+  [[1,1],[2,28],[5,1],[9,28],[10,10],[10,25],[12,25]].forEach(function(x){ put([y,x[0],x[1]],"n"); });
+  var qm=qingmingTaipei(y), child=[y,4,4];
+  if (qm.d===4){ child = dowOf(y,4,4)===4 ? [y,4,5] : [y,4,3]; }
+  put([y,qm.m,qm.d],"n"); put(child,"n");
+  var cny=findLunar(y,1,1,1,15,3,5);
+  if (cny){ for (var i=-2;i<=2;i++) put(addDaysYMD(cny[0],cny[1],cny[2],i),"c"); }
+  var dw=findLunar(y,5,5,5,20,7,5); if (dw) put(dw,"n");
+  var mf=findLunar(y,8,15,9,1,10,10); if (mf) put(mf,"n");
+  var out = shiftObserved(base, kind, cny ? addDaysYMD(cny[0],cny[1],cny[2],2) : null);
+  // next-year new year on Saturday => previous Friday (Dec 31) belongs to this year
+  if (dowOf(y+1,1,1)===6) out[ymd(y,12,31)]=1;
+  return Object.keys(out).filter(function(k){ return k.slice(0,4)===String(y); }).sort();
+}
+
+var DERIVED_CACHE = {};
+/* ===================== 語言包 / LANGUAGE PACKS ===================== */
+var I18N = {
+zh: {
+  htmlLang: "zh-Hant",
+  kicker: "AIArchLab · 參考範本 v1.1",
+  title: "金融業資安事件通報草稿產生器",
+  lede: "輸入事件資料，一次算出三條通報線的截止時刻，並產出電話通報腳本、個資侵害事故通報與紀錄表、內部簽呈三份草稿。時限依金管會現行規定計算，實際適用仍須由貴單位法遵確認。",
+  badge: "參考範本，非法律意見",
+  panelEvent: "事件資料",
+  hint: "標 <span style=\"color:#8f2f22;font-weight:700\">*</span> 為必填。未填齊會列出缺項，不會產出草稿。",
+  g_basic: "基本", g_counts: "個資筆數（未明可留空，產出時填「不明」）",
+  g_judge: "判斷", g_contact: "通報聯絡資訊（選填，帶入紀錄表）",
+  org: "機關／公司名稱<span class=\"req\">*</span>", org_ph: "例：○○人壽保險股份有限公司",
+  sector: "機構類別<span class=\"req\">*</span>", sector_ins: "保險業", sector_bank: "銀行業等「金融機構」（銀行、金控、信合社、票券、電子支付等）", sector_sec: "證券期貨業（尚未支援：時限分散於多份規則，待逐條查證）",
+  sector_def: "不同行業的通報時限、起算點與對象不同。請先選擇類別再填其他欄位。",
+  report: "實際向主管機關通報時間（僅銀行業；不明可留空）",
+  occur: "事件發生時間（保險業 A 線函報起算用；不明可留空，留空時需人工覆核）",
+  leak: "發現個資外洩時間（對應金管會第 6 條附件「發現個資外洩後 72 小時」所指時點，附件沒有獨立欄位；不明可留空，留空時 B 線暫以事件發現時間代入並標暫估）",
+  found: "事件發現時間<span class=\"req\">*</span>",
+  confirm: "事件確認時間<span class=\"req\">*</span>",
+  type: "事件種類<span class=\"req\">*</span>", type_ph: "請選擇",
+  types: ["竊取","洩漏","竄改","毀損","滅失","駭客入侵","電腦病毒","其他"],
+  sys: "受影響系統<span class=\"req\">*</span>", sys_ph: "例：電子保單下載系統",
+  count: "估計受影響人數<span class=\"req\">*</span>", count_ph: "例：500",
+  n_general: "一般個資筆數", n_general_ph: "例：500",
+  n_special: "特種個資筆數", n_special_ph: "例：0",
+  data: "涉及個資類型說明<span class=\"opt\">選填</span>", data_ph: "例：姓名、身分證字號、保單號碼",
+  harm: "是否造成客戶權益受損<span class=\"req\">*</span>",
+  harmYes: "是", harmNo: "否", harmPending: "評估中",
+
+  pd: "是否已查明有個人資料遭侵害（竊取、洩漏、竄改、毀損、滅失）<span class=\"req\">*</span>",
+  pd_def: "決定 C 線是否適用。個資法第 12 條（現行）限「違反本法規定，致個人資料被竊取、洩漏、竄改或其他侵害」，並於「查明後」以適當方式通知；金融業另依個資安全維護辦法第 6 條第 1 項第 1 款訂定查明後通知方式及內容。不是每件資安事件都要通知。",
+  pd_yes: "是，已查明", pd_no: "否，已查明沒有個資受侵害", pd_pend: "待查明",
+  stale: "欄位已更動，先前產出已作廢。請重新按「產出草稿」。",
+  impact: "是否足以影響保險業信譽、危及正常營運或金融秩序<span class=\"req\">*</span>",
+  impact_def: "依保險業規則第 2 點前言，重大偶發事件須「足以影響保險業信譽、或危及保險業正常營運、或金融秩序」。選「否」時 A 線（電話通報、函報）不成立，須人工判定是否屬其他款事件；B、C 線不受影響。",
+  harm_def: "是否屬重大偶發事件尚待評估（見「是否足以影響信譽…」欄）。此欄決定「確認後 30 分鐘內電話通報」是否適用：選「是」，若認定為重大偶發事件，才適用 30 分鐘；選「否」，若認定為重大偶發事件，才須儘速電話通報（未訂分鐘數）。若認定不屬重大偶發事件，A 線不成立。",
+  harm_def_y: "該事件已評估為重大偶發事件。此欄決定「確認後 30 分鐘內電話通報」是否適用：選「是」即適用；選「否」仍須儘速電話通報（未訂分鐘數；保險局指定事項第 3 點第（一）款）。",
+  harm_def_n: "該事件已評估為不足以影響信譽、正常營運或金融秩序，A 線不成立，本欄不影響 A 線時限。若人工認定屬其他款事件，須重新判定。",
+  major: "本事件構成「重大個人資料事故」<span class=\"req\" style=\"color:#8f2f22\">*</span>",
+  major_def: "法定定義：個人資料遭竊取、竄改、毀損、滅失或洩漏，將危及非公務機關正常營運或大量當事人權益者。勾選後 B 線成立，須於 72 小時內通報金管會（例假日計入）。條文未明訂起算點，本工具以「發現個資外洩時間」欄位試算；該欄留空時暫以事件發現時間代入並標暫估（兩者不一定相同），起點須經法遵確認。未勾選代表尚未認定（含待判定）：若個資侵害未排除，畫面與草稿另列保守試算，標明非已觸發。",
+  status: "目前應變狀態<span class=\"req\">*</span>", status_ph: "請選擇",
+  statuses: ["應變中，尚未控制","應變中，已初步控制","已控制，進行損害清查","已結案，進行檢討"],
+  summary: "事件摘要<span class=\"req\">*</span>",
+  summary_ph: "例：境外 IP 以撞庫方式取得保戶帳密登入電子保單下載系統，OTP 驗證遭繞過，逾 500 名保戶保單遭異常下載。",
+  extra: "補充假日（每行 YYYY-MM-DD；行尾加「班」表示補班）", extraHint: "選填。內建官方表以外的年度為推算；如遇調整放假或補班，可在此補充。僅用於本次畫面計算，不儲存。", person: "通報人", title2: "職稱", tel: "電話", mail: "Email", addr: "地址",
+  btnGen: "產出草稿", btnReset: "清除",
+  panelLines: "三條通報線與截止時刻", linesHint: "各自獨立計算，互不代表已履行其他線。",
+  linesNote: "另：保險業自律規範要求資安事件應儘速回報所屬公會，時限依公會「資訊安全事件通報應變作業實施原則」（未公開），本工具未計入該線。另：依第 3 點首段，發生重大偶發事件應立即通知治安或其他有關機關採取緊急補救措施，此為獨立義務，無分鐘數，不在上列三條通報線內，本工具未計時。案件類別僅對照附件（七）資通安全事件各項；若事件屬（二）（三）等其他類別，須人工更改案件類別。",
+  panelOut: "產出結果", outHint: "三份草稿可分別複製或下載為純文字。",
+  empty: "尚未產出。填寫左側欄位後按「產出草稿」。",
+  emptyMissing: "尚未產出。請補齊左側必填欄位。",
+  missHead: "下列欄位缺漏或前後矛盾，未產出草稿：",
+  missHeadPart: "下列欄位缺漏或前後矛盾；受影響的那一線未產出，其餘各線已照常計算：",
+  discH: "免責聲明",
+  disc1: "本工具產出為參考範本草稿，非正式送審文件，須由貴單位法遵人員補齊並檢核後方可使用，不保證通過審查，不構成法律意見，亦不取代律師、法遵或資安專業人員之判斷。",
+  disc2: "通報時限、通報窗口、格式與必要記載事項，應以主管機關最新公告及貴公司內部規定為準。使用者送出前須自行核對時限與內容正確性。 所有日期時間一律以臺北時間（Asia/Taipei，UTC+8）解讀與顯示，與裝置時區無關；請以臺北時間填寫。",
+  disc3: "本工具於瀏覽器本機產生文字，不傳送、不儲存任何輸入資料。請勿於公開或共用裝置輸入真實個人資料。",
+  refH: "法規依據（查證日期 2026-12-05）",
+  refNote: "註：個人資料保護法第 12 條於 114.11.11 修正，增訂「符合一定通報範圍應通報主管機關」及授權訂定通報辦法，惟該次修正施行日期由行政院定之，截至查證日尚未生效。目前金融業 72 小時通報義務的依據為金管會上開辦法第 6 條，非個資法第 12 條。現行第 12 條規定於「查明」後以適當方式通知當事人；修正條文改為「知悉」後通知，待施行後才適用。",
+  footVer: "版本日期：2026-12-05（v2.12 審查版）",
+  footCredit: "AIArchLab · 參考範本",
+  copy: "複製", dl: "下載", copied: "已複製全文", copyFail: "複製失敗，請手動選取", downloaded: "已下載 ",
+  names: { script:"電話通報腳本.txt", record:"個資侵害事故通報與紀錄表.txt", memo:"內部簽呈.txt" },
+  docHeads: ["1. 電話通報腳本","2. 個資侵害事故通報與紀錄表","3. 內部簽呈"],
+  lines: {
+    a1: "A 線 · 重大偶發事件電話通報（保險局）",
+    a1target: "通報對象：金管會保險局，電話 ",
+    a1urgent: "客戶權益受損，須於確認後 {m} 分鐘內電話通報（自確認時間 {t} 起算）。",
+    a1pending: "權益受損尚在評估。以確認後 {m} 分鐘作為保守截止；若後續確認為「是」，須依實際確認時點重算。",
+    a1no: "未造成客戶權益受損，法規要求「儘速」電話通報，未訂分鐘數。",
+    a1noCond: "未造成客戶權益受損。是否屬重大偶發事件尚待評估；若認定為重大偶發事件，才適用「儘速」電話通報（未訂分鐘數）；若認定不屬重大偶發事件，則 A 線不成立。",
+    a1fastCond: "若認定為重大偶發事件：儘速（無明訂分鐘數）",
+    cpend: "個資侵害是否成立尚待查明；若符合第 12 條要件，查明後即時以適當方式通知當事人",
+    cpendCut: "待查明（查明後即時，現無截止時刻）",
+    cna: "不適用（已查明沒有個資侵害）",
+    pendMark: "（適用性待評估，保守試算，非已觸發）",
+    blk: "本線未計算（欄位缺漏或矛盾，見上方提示）；不影響其他線",
+    bStandMark: "（暫估：以事件發現時間代替個資外洩時間）",
+    a2deliv: "「當日截止」不代表可於當天任一時間送達；送達方式與收件時間請向受理單位確認。",
+    a1off: "依第 2 點前言，未足以影響保險業信譽、危及正常營運或金融秩序者，不屬重大偶發事件，A 線不成立。若人工認定屬其他款事件，須重新判定。",
+    a2off: "A 線電話通報與函報均不成立。若人工改判為重大偶發事件，函報期限自事件發生次日起 7 個營業日。",
+    a1cond: "若 A 線成立，須於確認後 {m} 分鐘內電話通報（自確認時間 {t} 起算）。",
+    impactPend: "（是否足以影響信譽、正常營運或金融秩序尚待評估，本線時限為保守顯示值。）",
+    a1fast: "儘速（無明訂分鐘數）",
+    a2: "A 線 · 函報詳細資料",
+    a2text: "自事件發生次日起 {n} 個營業日內函報",
+    b: "B 線 · 重大個資事故通報（金管會）",
+    btextClar: "已勾選重大個資事故，但個資侵害狀態仍為「待查明」。依第 6 條定義，重大個資事故以個資已遭侵害為前提，兩項判斷須先釐清；若確認屬重大個資事故，須於 {h} 小時內通報金管會（預警試算，尚不是可直接採用的結論）",
+    bClarMark: "（預警試算：個資侵害待查明，須先釐清與已勾選之重大個資事故是否一致）",
+    btext: "重大個資事故（另一條線，與 A1 的 30 分鐘不同）：依第 6 條附件格式，於 {h} 小時內通報金管會",
+    bnote: "條文未明訂起算點，本工具暫以事件發現時間 {t} 試算（不一定等於官方紀錄表所稱「發現個資外洩」的時間，請與法遵確認）；例假日均納入計算。",
+    boff: "尚未認定為重大個資事故（含待判定）；若認定為重大個資事故，須於 72 小時內通報金管會",
+    bna: "不適用（已查明沒有個資受侵害，不構成重大個資事故）",
+    bstand: "（發現個資外洩時間未填，暫以事件發現時間代入，屬暫估）",
+    bnoteLeak: "條文未明訂起算點，本工具以您填的發現個資外洩時間 {t} 試算（請與法遵確認）；例假日均納入計算。",
+    bconsMark: "（重大性尚未認定，保守試算，非已觸發；起點須經法遵確認）",
+    boffnote: "重大性尚未認定，不代表免報；72 小時之起點條文未明訂，認定後由法遵確認起點並重算。",
+    bstartLeak: "此處以您填的發現個資外洩時間 {t} 保守試算。",
+    bstartFound: "此處以事件發現時間 {t} 保守試算（發現個資外洩時間未填，屬暫估）。",
+    na: "不適用",
+    c: "C 線 · 個資法第 12 條通知當事人",
+    ctext: "已查明有個資侵害；如屬違反個資法所致（第 12 條要件，由法遵確認），即時以言詞、書面、電話、簡訊、電子郵件等適當方式通知",
+    cnote: "細則第 22 條明定「即時」，內容須含侵害事實與已採取之因應措施；金融業另須含諮詢服務專線（辦法第 6 條）。無分鐘數，屬即時。",
+    instant: "即時",
+    instantCond: "符合第 12 條要件時，查明後即時",
+    holnote: "條文未定義，依金融實務：營業日排除週六、週日及政府行政機關放假日。內建官方假日表（人事行政總處辦公日曆表）涵蓋 {y} 年，其他年度為推算，並於結果中標示。",
+    holNone: "本次計算期間未遇放假日。",
+    holSome: "本次計算另排除放假日：{list}。",
+    holExtra: "另已套用使用者補充假日（僅本次畫面）。",
+    a2manual: "（暫以發現時間推算，需人工覆核）",
+    a2manualNote: "事件發生時間未填：7 個營業日自「事件發生次日」起算，本日期暫以發現時間代入，可能晚於實際期限，請人工確認發生時間後重算。",
+    holWarn: "此年度假日為推算，非官方公告，請依人事行政總處公告覆核（推算年度：{y}）。"
+  },
+  doc: {
+    scriptTitle: "重大偶發事件電話通報腳本（草稿）",
+    scriptBasis: "依「保險業通報重大偶發事件之範圍申報程序及其他應遵循事項」第 3 點",
+    judgeHead: "【A 線判定】",
+    category: "案件類別：", harm: "客戶權益受損：", deadline: "通報時限：",
+    target: "通報對象：金融監督管理委員會保險局", hotline: "通報專線：", targetOff: "（A 線不成立，若人工改判成立才適用）",
+    reporter: "通報人（條文為保險業負責人；如由他人代為通報，建議先取得負責人授權並於通報中敘明，此為內部作業建議）：", titleL: "職稱：", callTime: "撥出時間：", receiver: "受理人姓名／分機：",
+    contentHead: "【通報內容：人、事、時、地、物及估計影響及金額】",
+    s1: "一、人", s2: "二、事", s3: "三、時", s4: "四、地", s5: "五、物",
+    s6: "六、估計影響及金額", s7: "七、已採取措施", s8: "八、後續作為",
+    repLine: "通報人：{p}，職稱：{t}，代表 {o}。",
+    telLine: "聯繫電話：{tel}　Email：{mail}",
+    eventLine: "{o}於 {f} 發現「{s}」發生{t}事件。",
+    summaryL: "事件摘要：", statusL: "目前應變狀態：",
+    foundL: "發現時間：", confirmL: "確認時間：", nowL: "本次通報時間：",
+    sysLine: "受影響系統：{s}（{o}）。", locLine: "系統所在位置／機房：",
+    pdLine: "涉及個人資料：一般個資 {a} 筆、特種個資 {b} 筆。",
+    pdLineNo: "涉及個人資料：不適用（已查明沒有個資受侵害）。",
+    blkDocScript: "電話稿未產出：A 線欄位缺漏或矛盾（見上方提示）；B、C 線不受影響。",
+    blkDocRecord: "通報紀錄表未產出：B 線欄位缺漏或矛盾（見上方提示）；A、C 線不受影響。",
+    eA_blk: "A 線未計算（欄位缺漏或矛盾）；", eB_blk: "B 線未計算（欄位缺漏或矛盾）；", eC_blk: "C 線未計算（欄位缺漏或矛盾）；",
+    m3phoneBlk: "A 線未計算", m3bBlk: "B 線未計算", m3cBlk: "C 線未計算",
+    m3dBlk: "（四）立即通知治安或其他有關機關：A 線未計算（欄位缺漏或矛盾），待補齊後重新產出。",
+    m4aBlk: "（一）A 線電話通報期限：未計算（欄位缺漏或矛盾）。",
+    m4bBlk: "（二）A 線函報期限：未計算（欄位缺漏或矛盾）。",
+    m4cBlk: "（三）B 線重大個資事故通報期限：未計算（欄位缺漏或矛盾）。",
+    m4dBlk: "（四）C 線通知當事人：未計算（欄位缺漏或矛盾）。",
+    dataL: "資料類型：", countL: "受影響人數：約 {n} 人。",
+    opL: "營運影響：", harmL: "客戶權益影響：", moneyL: "估計損失金額：",
+    measures: "〔請條列，例：阻擋異常來源 IP、強制重設受影響帳號密碼、暫停受影響功能、日誌保全〕",
+    followL: "將於事件發生次日起 {n} 個營業日內函報詳細資料，截止日 {d}。",
+    basisL: "（營業日認定：{n}）",
+    ph: "請填入", phTitle: "請填入", fillNow: "〔撥出時填寫〕", fillCall: "〔通話時填寫〕",
+    disc: "※ 本產出為參考範本，須依貴公司情況與主管機關最新要求調整，不保證通過審查，不構成法律意見。",
+    refs1: "※ 法規依據：來源一（GL004241）；查證日期 {v}。",
+    recTitle: "個人資料侵害事故通報與紀錄表（草稿）",
+    recBasis: "依「金融監督管理委員會指定非公務機關個人資料檔案安全維護辦法」第 6 條附件格式",
+    r_org: "非公務機關名稱：", r_time: "通報時間：　　年　　月　　日　　時　　分",
+    r_person: "通報人：", r_sign: "　　簽名（蓋章）：＿＿＿＿＿＿", r_title: "職稱：",
+    r_to: "通報機關：金融監督管理委員會", r_tel: "電話：", r_mail: "Email：", r_addr: "地址：",
+    r_when: "事件發生時間：", r_whenNote: "（事件發生時間未填，暫填發現時間）", r_kind: "事件發生種類：",
+    kinds: ["竊取","洩漏","竄改","毀損","滅失","其他侵害事故"],
+    kindHold: "※ 個資侵害狀態為「{s}」，事件發生種類與個資筆數尚未確認為個資侵害事實，本工具暫不勾選，也不帶入您輸入的筆數；您輸入的事件類型為「{t}」，查明確有個資受侵害後再勾選。",
+    pdNoName: "已查明沒有個資受侵害", pdPendName: "待查明",
+    kindNote: "（工具對照：輸入「{t}」對應官方欄位「其他侵害事故」，請於摘要敘明）",
+    r_totalNo: "不適用（已查明沒有個資受侵害）",
+    r_total: "個資侵害之總筆數（大約）：", r_general: "一般個資", r_special: "特種個資", r_unknown: "不明", r_unit: " 筆",
+    r_reason: "發生原因及事件摘要：", r_sysline: "受影響系統：{s}；估計受影響人數約 {n} 人。",
+    r_dataline: "涉及個資類型：",
+    r_damage: "損害狀況：", r_result: "個資外洩可能結果：", r_measure: "擬採取之因應措施：",
+    r_m1: "一、控制當事人損害之方式：", r_m2: "二、查明事故後通知當事人之方式：",
+    r_m3: "三、通知內容：事故事實、所為因應措施、諮詢服務專線。", r_m4: "四、目前應變狀態：",
+    r_unknownHint: "〔請填列；未明得先填「不明」〕",
+    r_notify: "擬採通知當事人之時間及方式：",
+    r_notifyTime: "時間：已查明個資受侵害；如符合個資法第 12 條要件，查明後即時通知（施行細則第 22 條）。實際通知時間：〔請填列〕",
+    r_notifyTimePend: "時間：待查明個資是否受侵害；若符合個資法第 12 條要件，查明後即時通知（施行細則第 22 條）。實際通知時間：〔請填列〕",
+    r_notifyNo: "不適用（已查明沒有個資受侵害）。",
+    r_notifyWay: "方式：〔請填列，例：簡訊、電子郵件、書面、電話〕。網際網路、新聞媒體等公開方式，僅限通知需費過鉅，並斟酌技術可行性及當事人隱私保護時採用（施行細則第 22 條）。",
+    r_72: "是否於發現個資外洩後 72 小時通報本會：",
+    r_yes: "是", r_no: "否", r_reasonL: "，理由：",
+    r_72clar: "〔須先釐清：已勾選重大個資事故，但個資侵害狀態為「待查明」；重大個資事故之定義含個資已遭侵害，請先確認後再勾選是／否〕",
+    eB_onClar: "B 線已勾選重大個資事故，但個資侵害待查明，須先釐清，暫列預警試算，不作已成立之結論；",
+    m3bClar: "已勾選重大個資事故，但個資侵害待查明，須先釐清；暫列預警，尚不能視為已成立",
+    r_72due: "暫估通報截止：{d}（工具以事件發現時間暫代；官方欄位為「發現個資外洩後」，兩者不一定相同，條文未明訂起算點，須經法遵確認；例假日計入）",
+    r_72no: "〔重大性尚未認定，尚未勾選「是」或「否」，不代表免報；請敘明認定結果與理由〕",
+    r_72na: "不適用（已查明沒有個資受侵害）",
+    r_leakL: "發現個資外洩時間：",
+    r_72dueLeak: "暫估通報截止：{d}（以填列之發現個資外洩時間起算；條文未明訂起算點，須經法遵確認；例假日計入）",
+    r_72estLeak: "保守試算：{d}（重大性尚未認定，非已觸發；以填列之發現個資外洩時間起算，條文未明訂起算點，須經法遵確認）",
+    r_72est: "保守試算：{d}（重大性尚未認定，非已觸發；72 小時起點條文未明訂，暫以事件發現時間試算（不一定等於發現個資外洩的時間），須經法遵確認）",
+    r_note1: "註 1：各欄位資訊若尚未明確，得先填寫「不明」，並俟明確後再通報更新補充。",
+    r_note2: "註 2：上開 72 小時通報本會，例假日均納入時效計算。",
+    refs2: "※ 法規依據：來源二（GL000933 第 6 條及附件）；查證日期 {v}。",
+    memoTitle: "簽　呈（草稿）",
+    memoSubject: "主旨：關於「{s}」{t}事件之處理與通報情形，簽請核示。",
+    memoHead: "說明：",
+    m1: "一、事件經過", m2: "二、影響評估", m3: "三、應變措施", m4: "四、後續時程",
+    m1line1: "{o}於 {f} 發現「{s}」發生{t}事件，於 {c} 確認。",
+    m1status: "目前應變狀態：",
+    m2a: "（一）受影響人數：約 {n} 人。",
+    m2bNo: "（二）受影響個資：不適用（已查明沒有個資受侵害）。",
+    m2b: "（二）受影響個資：一般個資 {a} 筆、特種個資 {b} 筆；類型 {d}。",
+    m2c: "（三）客戶權益受損：", m2d: "（四）營運影響：",
+    m2e: "（五）法遵影響：本事件同時觸發重大偶發事件通報、重大個資事故通報與個資法當事人通知三條通報／通知線，須分別完成；另有立即通知治安或其他有關機關之獨立義務。",
+    m2eNoB: "（五）法遵影響：本事件觸發重大偶發事件通報與個資法當事人通知兩條通報／通知線，須分別完成；B 線重大個資事故通報目前未成立，若後續認定為重大事故須補辦。另有立即通知治安或其他有關機關之獨立義務。",
+    m2f: "（六）財務與商譽影響：",
+    m3a: "（一）已採取：", m3b: "（二）通報情形：",
+    m3bline: "A 線電話通報{phone}；B 線{b}；C 線{c}。",
+    m3cYes: "已查明個資受侵害；如符合個資法第 12 條要件，須即時通知當事人（通知狀態：〔請填列〕）", m3cPend: "個資侵害待查明；若符合個資法第 12 條要件，查明後即時通知當事人（通知狀態：〔請填列〕）", m3cNo: "已查明沒有個資侵害，不適用",
+    m3phoneYes: "已／未於 30 分鐘內完成", m3phoneNo: "儘速辦理", m3phoneNoPend: "儘速辦理（以屬重大偶發事件為前提；適用性待評估）", m3phonePend: "待評估；若成立，須於確認後 30 分鐘內完成，目前不列已／未完成", m3phoneOff: "不適用（A 線不成立）",
+    impactL: "足以影響信譽、正常營運或金融秩序：",
+    m2eOff: "（五）法遵影響：A 線（重大偶發事件通報）經判斷不成立，須人工確認。個資 B 線（如已勾選）與通知當事人 C 線另行辦理。",
+    m3bYes: "須於期限內通報金管會", m3bNo: "不適用（已查明沒有個資侵害）", m3bPend: "重大性尚未認定，未列為已通報，不代表免報",
+    m3c: "（三）紀錄保存：通報與通知紀錄應留存，個資相關軌跡資料至少保存五年。",
+    m3d: "（四）立即通知治安或其他有關機關採取緊急補救措施：〔請填列機關、時間〕",
+    m3dPend: "（四）立即通知治安或其他有關機關採取緊急補救措施：若屬重大偶發事件即須辦理，建議先行聯繫：〔請填列機關、時間〕",
+    followPend: "若 A 線成立，將於事件發生次日起 {n} 個營業日內函報詳細資料，保守試算截止日 {d}。",
+    ePolicePend: "若屬重大偶發事件，另有立即通知治安或其他有關機關之獨立義務，緊急補救不待評估結果。",
+    m3dOff: "（四）立即通知治安或其他有關機關：僅於屬重大偶發事件時適用。A 線不成立，須人工確認。",
+    offHint: "【人工分類】A 線不成立，本稿不提供可照讀的電話通報內容。請由法遵人工判定是否屬其他款重大偶發事件；若屬之，更正欄位後重新產出。",
+    pendNote: "※ A 線適用性待評估：以下時限為保守試算，不代表已觸發重大偶發事件通報。",
+    e_head: "（五）法遵影響：", eA_on: "A 線重大偶發事件通報成立；", eA_pend: "A 線適用性待評估（保守試算，非已觸發）；", eA_off: "A 線不成立（須人工確認）；",
+    eB_na: "B 線不適用（已查明沒有個資侵害）；", eB_on: "B 線重大個資事故通報成立；", eB_off: "B 線尚未認定為重大個資事故（含待判定），認定後須補算；",
+    eC_yes: "C 線已查明個資受侵害，如符合個資法第 12 條要件須通知當事人；", eC_pend: "C 線待查明；若符合第 12 條要件，查明後即時通知當事人；", eC_no: "C 線不適用（已查明沒有個資侵害）。",
+    ePolice: "另有立即通知治安或其他有關機關之獨立義務。",
+    m4dPend: "（四）C 線通知當事人：待查明；若符合個資法第 12 條要件，查明後即時辦理，並保存通知紀錄。", m4dNo: "（四）C 線通知當事人：不適用（已查明沒有個資侵害）。",
+    r_whenUnknown: "不明，需人工覆核", r_foundRef: "發現時間（供參考，非發生時間）：",
+    r_pdNo: "※ 已選「已查明沒有個資受侵害」，本表僅供預備；是否通報須人工判定。",
+    m4a: "（一）A 線電話通報（保險局 {h}）：", m4b: "（二）A 線函報詳細資料：",
+    m4bline: "（次日起 {n} 個營業日；{h}）",
+    m4c: "（三）B 線重大個資事故通報（金管會）：", m4cpendLeak: "（重大性尚未認定，保守試算，非已觸發；自填列之發現個資外洩時間起算；起點須經法遵確認，認定後重算）", m4cpendStand: "（重大性尚未認定，保守試算，非已觸發；發現個資外洩時間未填，暫以事件發現時間代入；起點須經法遵確認，認定後重算）", m4cyesLeak: "（以發現個資外洩時間起算 72 小時試算，起算點須經法遵確認，例假日計入）", m4cyes: "（暫以事件發現後 72 小時試算，不一定等於發現個資外洩的時間，起算點須經法遵確認，例假日計入）", m4cno: "（已查明沒有個資侵害）", m4cpend: "（重大性尚未認定，保守試算，非已觸發；起點須經法遵確認，認定後重算）",
+    m4d: "（四）C 線通知當事人：如符合個資法第 12 條要件，須即時辦理並保存通知紀錄；實際通知時間：〔請填列〕。",
+    m4e: "（五）根因分析與矯正預防措施：〔請填列日期〕，重大個資事故之矯正預防措施須經公正獨立且具公認認證資格之專家整體診斷及檢視。",
+    m4f: "（六）通報所屬公會：依保險業資安自律規範應儘速回報，時限依公會「資訊安全事件通報應變作業實施原則」，該原則未公開，須向公會確認。",
+    m4g: "（七）檢討報告提報：〔請填列日期〕",
+    propose: "擬辦：陳請　核示。",
+    refs3: "※ 法規依據：來源一、二、三、五；查證日期 {v}。",
+    fill: "〔請填列〕"
+  }
+},
+en: {
+  htmlLang: "en",
+  kicker: "AIArchLab · Reference template v1.1",
+  title: "Financial Cyber-Incident Reporting Draft Generator",
+  lede: "Enter the incident facts once. The tool computes the deadline for each of three separate reporting obligations and produces three editable drafts: a telephone notification script, the personal data incident notification and record form, and an internal memorandum. Deadlines follow current FSC rules. Applicability must still be confirmed by your compliance function.",
+  badge: "Reference template. Not legal advice.",
+  panelEvent: "Incident data",
+  hint: "Fields marked <span style=\"color:#8f2f22;font-weight:700\">*</span> are required. If any are missing, the tool lists them and produces nothing.",
+  g_basic: "Basics", g_counts: "Record counts (leave blank if unknown; the draft will say Unknown)",
+  g_judge: "Assessment", g_contact: "Notification contacts (optional, carried into the record form)",
+  org: "Institution / company name<span class=\"req\">*</span>", org_ph: "e.g. ABC Life Insurance Co., Ltd.",
+  sector: "Institution category<span class=\"req\">*</span>", sector_ins: "Insurer", sector_bank: "Bank / other \"financial institution\" (banks, holding companies, credit cooperatives, bills finance, e-payment, etc.)", sector_sec: "Securities and futures (not supported yet: deadlines sit in several rules, still being verified)",
+  sector_def: "Deadlines, starting points and recipients differ by sector. Choose the category before filling the other fields.",
+  report: "Actual time of notice to the regulator (banks only; leave blank if unknown)",
+  occur: "Incident occurred at (used for the insurer Line A written report; leave blank if unknown, which needs manual review)",
+  leak: "Personal data leak discovered at (the point in time meant by \"after discovering the personal data leak\" in the annex to Article 6 of the FSC regulations; the annex has no separate field. Leave blank if unknown, in which case line B uses the incident discovery time as a stand-in and marks it provisional)",
+  found: "Incident discovered at<span class=\"req\">*</span>",
+  confirm: "Incident confirmed at<span class=\"req\">*</span>",
+  type: "Incident type<span class=\"req\">*</span>", type_ph: "Select",
+  types: ["Theft","Leak","Alteration","Destruction","Loss","Hacking","Computer virus","Other"],
+  sys: "Affected system<span class=\"req\">*</span>", sys_ph: "e.g. Electronic policy download system",
+  count: "Estimated number of individuals affected<span class=\"req\">*</span>", count_ph: "e.g. 500",
+  n_general: "General personal data records", n_general_ph: "e.g. 500",
+  n_special: "Sensitive personal data records", n_special_ph: "e.g. 0",
+  data: "Data types involved<span class=\"opt\">optional</span>", data_ph: "e.g. name, national ID number, policy number",
+  harm: "Did this harm customer rights?<span class=\"req\">*</span>",
+  harmYes: "Yes", harmNo: "No", harmPending: "Under assessment",
+
+  pd: "Has it been established that personal data was compromised (stolen, leaked, altered, destroyed, lost)?<span class=\"req\">*</span>",
+  pd_def: "Decides whether line C applies. The current Article 12 covers a breach of the Act that results in personal data being stolen, leaked, altered or otherwise compromised, with notice by suitable means once the facts are established. Financial institutions must also set notice methods and content under Article 6(1)(1) of the FSC security regulations. Not every security incident requires notice.",
+  pd_yes: "Yes, established", pd_no: "No, established that none was compromised", pd_pend: "Still being established",
+  stale: "A field changed, so the earlier output is void. Press Generate drafts again.",
+  impact: "Is it likely to affect the insurer's reputation, endanger normal operation or financial order?<span class=\"req\">*</span>",
+  impact_def: "The opening words of point 2 of the insurer rules require a major incidental event to be one likely to affect the insurer's reputation, endanger its normal operation or financial order. If No, line A (telephone notice and written report) does not arise and a person must decide whether another item applies. Lines B and C are not affected.",
+  harm_def: "Whether this is a major incidental event is still being assessed (see the reputation / operation / financial order field). This field decides whether the 30 minute call applies: Yes means 30 minutes applies only if it is decided to be a major incidental event; No means prompt telephone notification (no fixed number of minutes) is required only if it is decided to be a major incidental event. If it is decided not to be one, line A does not arise.",
+  harm_def_y: "This has been assessed as a major incidental event. This field decides whether the 30 minute call applies: Yes applies it; No still requires prompt telephone notification (no fixed number of minutes; insurer notice requirements, point 3(1)).",
+  harm_def_n: "This has been assessed as not likely to affect reputation, normal operation or financial order, so line A does not arise and this field does not change the line A deadline. If a person decides another item applies, reassess.",
+  major: "This incident constitutes a major personal data incident<span class=\"req\" style=\"color:#8f2f22\">*</span>",
+  major_def: "Statutory test: personal data stolen, altered, destroyed, lost or leaked in a way that endangers normal operations or the rights of a large number of data subjects. Ticking this activates line B: notification to the FSC within 72 hours, weekends and holidays included. The rule does not state the starting point of the 72 hours; this tool counts from the personal data leak discovery time field; if it is blank, it uses the incident discovery time as a provisional stand-in (the two may differ), and compliance must confirm. Unticked means not yet assessed (including undecided); a conservative estimate is shown instead, marked as not triggered.",
+  status: "Current response status<span class=\"req\">*</span>", status_ph: "Select",
+  statuses: ["Responding, not contained","Responding, initially contained","Contained, assessing damage","Closed, under review"],
+  summary: "Incident summary<span class=\"req\">*</span>",
+  summary_ph: "e.g. Overseas IPs used credential stuffing to log into the electronic policy download system, bypassed OTP verification, and downloaded the policies of more than 500 customers.",
+  extra: "Extra holidays (one YYYY-MM-DD per line; add 班 for a make-up working day)", extraHint: "Optional. Years outside the built-in official table are derived. Use this for adjusted holidays or make-up working days. Used only for this on-screen calculation and never stored.", person: "Notifying officer", title2: "Job title", tel: "Telephone", mail: "Email", addr: "Address",
+  btnGen: "Generate drafts", btnReset: "Clear",
+  panelLines: "Three reporting lines and their deadlines", linesHint: "Each is computed separately. Meeting one does not satisfy another.",
+  linesNote: "Also: the insurance self-regulatory rules require prompt reporting to the relevant trade association. That deadline sits in the association's unpublished implementation principles, so this tool does not compute it. Also, under point 3 (opening paragraph) of the same rules, a major incident must be reported immediately to the police or other relevant authorities so that emergency remedial measures can be taken. This is a separate duty with no minute limit; it is not one of the three lines above and the tool does not time it. The case category only maps to the sub-items of annex item (7) (information security incidents); for incidents under other annex items, such as (2) or (3), change the category manually.",
+  panelOut: "Output", outHint: "Each draft can be copied or downloaded as plain text.",
+  empty: "Nothing generated yet. Fill in the fields and press Generate drafts.",
+  emptyMissing: "Nothing generated. Complete the required fields on the left.",
+  missHead: "These fields are missing or inconsistent, no drafts produced:",
+  missHeadPart: "These fields are missing or inconsistent; the affected line was not produced and the other lines were calculated as usual:",
+  discH: "Disclaimer",
+  disc1: "The output is a reference draft, not a formal submission document. Your compliance function must complete and review it before use. It is not guaranteed to pass review, is not legal advice, and does not replace the judgement of counsel, compliance or security professionals.",
+  disc2: "Reporting deadlines, reporting channels, formats and required particulars are governed by the latest official notices and your institution's internal rules. Verify both the deadlines and the content before submission. All dates and times are read and shown in Taipei time (Asia/Taipei, UTC+8), regardless of the device time zone; enter Taipei time.",
+  disc3: "All text is generated locally in the browser. No input is transmitted or stored. Do not enter real personal data on a shared or public device.",
+  refH: "Legal basis (verified 2026-12-05)",
+  refNote: "Note: Article 12 of the Personal Data Protection Act was amended on 11 November 2025 to add mandatory notification to the competent authority for defined reporting scopes and to authorise implementing regulations. That amendment's commencement date is set by the Executive Yuan and had not taken effect as of the verification date. The current 72-hour obligation for financial institutions rests on Article 6 of the FSC regulations above, not on Article 12. The current Article 12 requires notifying data subjects after the facts have been ascertained; the amended text, once in force, will run from the time the institution becomes aware.",
+  footVer: "Version date: 2026-12-05 (v2.12 review build)",
+  footCredit: "AIArchLab · Reference template",
+  copy: "Copy", dl: "Download", copied: "Full text copied", copyFail: "Copy failed, select the text manually", downloaded: "Downloaded ",
+  names: { script:"notification-script.txt", record:"personal-data-incident-record.txt", memo:"internal-memo.txt" },
+  docHeads: ["1. Telephone notification script","2. Personal data incident notification and record form","3. Internal memorandum"],
+  lines: {
+    a1: "Line A · Major incident telephone notification (Insurance Bureau)",
+    a1target: "Call: FSC Insurance Bureau, tel. ",
+    a1urgent: "Customer rights harmed. Call within {m} minutes of confirmation, counted from {t}.",
+    a1pending: "Harm still under assessment. The {m} minute cutoff is shown as a conservative value. If harm is later confirmed, recompute from the actual confirmation time.",
+    a1no: "No customer rights harmed. The rules require prompt telephone notification with no fixed number of minutes.",
+    a1noCond: "No customer rights harmed. Whether this is a major incidental event is still being assessed. Prompt telephone notification (no fixed number of minutes) applies only if it is decided to be a major incidental event; if it is decided not to be one, line A does not arise.",
+    a1fastCond: "If decided to be a major incidental event: prompt (no fixed minutes)",
+    cpend: "Whether personal data was compromised is still being established; if the Article 12 conditions are met, notify data subjects promptly by suitable means once established",
+    cpendCut: "To be established (immediate once established; no deadline yet)",
+    cna: "Not applicable (established that no personal data was compromised)",
+    pendMark: " (applicability pending; conservative estimate, not triggered)",
+    blk: "Not calculated for this line (a field is missing or inconsistent, see the notice above); the other lines are not affected",
+    bStandMark: " (provisional: the incident discovery time stands in for the personal data leak time)",
+    a2deliv: "\"End of day\" does not mean it may be delivered at any time that day; confirm the delivery method and receiving hours with the recipient.",
+    a1off: "Under the opening words of point 2, an event not likely to affect reputation, normal operation or financial order is not a major incidental event, so line A does not arise. If a person decides another item applies, reassess.",
+    a2off: "Neither the line A telephone notice nor the written report arises. If a person reclassifies it as a major incidental event, the written report is due within 7 business days from the day after the incident occurred.",
+    a1cond: "If line A applies, call within {m} minutes of confirmation, counted from {t}.",
+    impactPend: " (Whether it is likely to affect reputation, normal operation or financial order is still being assessed; this line is shown conservatively.)",
+    a1fast: "Prompt (no fixed minutes)",
+    a2: "Line A · Written follow-up report",
+    a2text: "Written report within {n} business days from the day after the incident",
+    b: "Line B · Major personal data incident (FSC)",
+    btextClar: "Major personal data incident is ticked, but the personal data compromise status is still \"to be established\". Under the Article 6 definition a major personal data incident presupposes that personal data was compromised, so the two judgments must be reconciled first. If it is confirmed as a major personal data incident, notify the FSC within {h} hours (early-warning estimate, not yet a conclusion to rely on)",
+    bClarMark: " (early-warning estimate: compromise still to be established; reconcile with the ticked major personal data incident first)",
+    btext: "Major personal data incident (a separate track from the 30-minute A1 call): notify the FSC within {h} hours, in the Article 6 annex format",
+    bnote: "The rule does not state the starting point; this tool provisionally counts from the incident discovery time {t}, which may differ from the time the personal data leak was discovered (confirm with compliance). Weekends and holidays are included.",
+    boff: "Not yet assessed as a major personal data incident (including undecided); if it is assessed as major, notify the FSC within 72 hours",
+    bna: "Not applicable (established that no personal data was compromised, so not a major personal data incident)",
+    bstand: " (leak discovery time not entered; incident discovery time used as a stand-in, provisional)",
+    bnoteLeak: "The rule does not state the starting point; this tool counts from the personal data leak discovery time you entered, {t} (confirm with compliance). Weekends and holidays are included.",
+    bconsMark: " (major status not yet assessed; conservative estimate, not triggered; starting point to be confirmed with compliance)",
+    boffnote: "Major status is not yet assessed, which does not mean no report is due. The rule does not state the starting point of the 72 hours. Compliance confirms the starting point and recomputes once it is assessed.",
+    bstartLeak: " This estimate counts from the personal data leak discovery time you entered, {t}.",
+    bstartFound: " This estimate counts from the incident discovery time {t} (leak discovery time not entered; provisional).",
+    na: "Not applicable",
+    c: "Line C · Data subject notice under Article 12",
+    ctext: "Compromise established; if it results from a breach of the Act (Article 12 condition, confirmed by compliance), notify immediately by speech, writing, telephone, SMS, email or other suitable means",
+    cnote: "Article 22 of the Enforcement Rules specifies immediate notice. Content must state the facts of the infringement and the measures taken. Financial institutions must also provide a consultation line (Article 6 of the FSC regulations). No fixed number of minutes applies.",
+    instant: "Immediate",
+    instantCond: "Immediate once established, if the Article 12 conditions are met",
+    holnote: "The statutes do not define business days. Per financial practice, business days exclude Saturdays, Sundays and government agency holidays. The built-in official holiday table (DGPA government office calendar) covers {y}; other years are derived and flagged.",
+    holNone: " No holiday fell inside this computation window.",
+    holSome: " Holidays excluded in this computation: {list}.",
+    holExtra: " User-supplied extra holidays were applied (this session only).",
+    a2manual: " (provisional, from discovery time; manual review needed)",
+    a2manualNote: "Occurrence time not entered: the 7 business days count from the day after occurrence. This date uses the discovery time as a stand-in and may be later than the real deadline. Confirm the occurrence time and recompute.",
+    holWarn: "Holidays for this year are derived, not officially announced. Verify against the DGPA announcement (derived year: {y})."
+  },
+  doc: {
+    scriptTitle: "Major Incident Telephone Notification Script (Draft)",
+    scriptBasis: "Per point 3 of the FSC rules on the scope, procedure and other requirements for insurers reporting major incidental events",
+    judgeHead: "[Line A assessment]",
+    category: "Case category: ", harm: "Customer rights harmed: ", deadline: "Notification deadline: ",
+    target: "Call: Financial Supervisory Commission, Insurance Bureau", hotline: "Hotline: ", targetOff: "(Line A does not arise; applies only if a person reclassifies the event)",
+    reporter: "Notifying officer (the rule names the insurer's responsible person; if someone else reports for them, getting the responsible person's authorisation first is an internal practice suggestion): ", titleL: "Title: ",
+    callTime: "Time of call: ", receiver: "Officer taking the call / extension: ",
+    contentHead: "[Call content: who, what, when, where, what was affected, estimated impact and amount]",
+    s1: "1. Who", s2: "2. What happened", s3: "3. When", s4: "4. Where", s5: "5. What was affected",
+    s6: "6. Estimated impact and amount", s7: "7. Measures already taken", s8: "8. Follow-up",
+    repLine: "Officer: {p}, title {t}, representing {o}.",
+    telLine: "Telephone: {tel}   Email: {mail}",
+    eventLine: "{o} discovered a {t} incident affecting {s} at {f}.",
+    summaryL: "Summary: ", statusL: "Current response status: ",
+    foundL: "Discovered: ", confirmL: "Confirmed: ", nowL: "Time of this call: ",
+    sysLine: "Affected system: {s} ({o}).", locLine: "System location / data centre: ",
+    pdLine: "Personal data involved: {a} general records, {b} sensitive records.",
+    pdLineNo: "Personal data involved: not applicable (established that no personal data was compromised).",
+    blkDocScript: "Call script not produced: a line A field is missing or inconsistent (see the notice above); lines B and C are not affected.",
+    blkDocRecord: "Notification record not produced: a line B field is missing or inconsistent (see the notice above); lines A and C are not affected.",
+    eA_blk: "line A not calculated (a field is missing or inconsistent); ", eB_blk: "line B not calculated (a field is missing or inconsistent); ", eC_blk: "line C not calculated (a field is missing or inconsistent); ",
+    m3phoneBlk: "line A not calculated", m3bBlk: "line B not calculated", m3cBlk: "line C not calculated",
+    m3dBlk: "(d) Immediate notice to the police or other relevant authorities: line A not calculated (a field is missing or inconsistent); generate again once completed.",
+    m4aBlk: "(a) Line A telephone notice deadline: not calculated (a field is missing or inconsistent).",
+    m4bBlk: "(b) Line A written report deadline: not calculated (a field is missing or inconsistent).",
+    m4cBlk: "(c) Line B major personal data incident notification deadline: not calculated (a field is missing or inconsistent).",
+    m4dBlk: "(d) Line C data subject notice: not calculated (a field is missing or inconsistent).",
+    dataL: "Data types: ", countL: "Individuals affected: approximately {n}.",
+    opL: "Operational impact: ", harmL: "Customer impact: ", moneyL: "Estimated loss amount: ",
+    measures: "[List them, for example: blocked the source IPs, forced password resets on affected accounts, suspended the affected function, preserved logs]",
+    followL: "A detailed written report will follow within {n} business days from the day after the incident, due {d}.",
+    basisL: "(Business day basis: {n})",
+    ph: "to be completed", phTitle: "to be completed", fillNow: "[complete at time of call]", fillCall: "[complete during the call]",
+    disc: "* Reference template. Adapt it to your institution and to the latest official requirements. Not guaranteed to pass review. Not legal advice.",
+    refs1: "* Legal basis: source 1 (GL004241). Verified {v}.",
+    recTitle: "Personal Data Infringement Incident Notification and Record Form (Draft)",
+    recBasis: "Per Article 6 and the annex of the FSC Regulations for the Security Maintenance of Personal Data Files by Designated Non-Government Agencies. Unofficial English translation. The official submission must use the Chinese-language form published by the FSC.",
+    r_org: "Non-government agency name: ", r_time: "Notification time:     YYYY / MM / DD   HH:MM",
+    r_person: "Notifying officer: ", r_sign: "   Signature (seal): __________", r_title: "Job title: ",
+    r_to: "Notified authority: Financial Supervisory Commission", r_tel: "Telephone: ", r_mail: "Email: ", r_addr: "Address: ",
+    r_when: "Time of incident: ", r_whenNote: " (occurrence time not entered; discovery time shown)", r_kind: "Type of incident: ",
+    kinds: ["Theft","Leak","Alteration","Destruction","Loss","Other infringement"],
+    kindHold: "* Personal data compromise status is \"{s}\", so the incident type and record counts are not yet established as personal data compromise facts. This tool leaves them unticked and does not carry over the counts you entered. The incident type you entered is \"{t}\"; tick after it is established that personal data was compromised.",
+    pdNoName: "established that no personal data was compromised", pdPendName: "still to be established",
+    kindNote: "(Mapping: your input {t} is filed under the official category Other infringement. State this in the summary.)",
+    r_totalNo: "Not applicable (established that no personal data was compromised)",
+    r_total: "Approximate number of personal data records infringed: ", r_general: "general records", r_special: "sensitive records", r_unknown: "Unknown", r_unit: "",
+    r_reason: "Cause and summary of the incident:", r_sysline: "Affected system: {s}. Individuals affected: approximately {n}.",
+    r_dataline: "Data types involved: ",
+    r_damage: "Damage sustained:", r_result: "Possible consequences of the leak:", r_measure: "Measures to be taken:",
+    r_m1: "1. How harm to data subjects will be contained: ", r_m2: "2. How data subjects will be notified once the incident is clarified: ",
+    r_m3: "3. Content of the notice: the facts, the measures taken, a consultation line.", r_m4: "4. Current response status: ",
+    r_unknownHint: "[Complete. If not yet known, write Unknown.]",
+    r_notify: "Timing and method of notifying data subjects:",
+    r_notifyTime: "Timing: compromise established; if the Article 12 conditions are met, notify immediately once ascertained (Article 22 of the Enforcement Rules). Actual notice time: [complete]",
+    r_notifyTimePend: "Timing: still being established whether personal data was compromised; if the Article 12 conditions are met, notify immediately once established (Article 22 of the Enforcement Rules). Actual notice time: [complete]",
+    r_notifyNo: "Not applicable (established that no personal data was compromised).",
+    r_notifyWay: "Method: [Complete, for example SMS, email, letter, telephone]. Public means such as the internet or news media may be used only where individual notice would cost too much, after weighing technical feasibility and the data subjects' privacy (Article 22 of the Enforcement Rules).",
+    r_72: "Notified to the FSC within 72 hours of discovering the personal data leak (official form wording): ",
+    r_yes: "Yes", r_no: "No", r_reasonL: ", reason: ",
+    r_72clar: "[Reconcile first: major personal data incident is ticked, but the compromise status is \"to be established\". The definition of a major personal data incident presupposes that personal data was compromised; confirm that before ticking Yes or No.]",
+    eB_onClar: "line B: major personal data incident is ticked but compromise is still to be established, so reconcile first; shown as an early-warning estimate, not as established; ",
+    m3bClar: "major personal data incident is ticked but compromise is still to be established; reconcile first; shown as an early warning, not yet to be treated as established",
+    r_72due: "Provisional due time: {d}. The tool uses the incident discovery time as a stand-in; the official field says \"after discovering the personal data leak\" and the two may differ. The rule does not state the starting point; confirm with compliance. Holidays included.",
+    r_72no: "[Major status not yet assessed; neither Yes nor No is ticked, which does not mean no report is due. State the outcome and basis once assessed.]",
+    r_72na: "Not applicable (established that no personal data was compromised)",
+    r_leakL: "Personal data leak discovered at: ",
+    r_72dueLeak: "Provisional due time: {d}, counted from the personal data leak discovery time entered; the rule does not state the starting point, so confirm with compliance. Holidays included.",
+    r_72estLeak: "Conservative estimate: {d} (major status not yet assessed, not triggered; counted from the personal data leak discovery time entered; the rule does not state the starting point, so confirm with compliance).",
+    r_72est: "Conservative estimate: {d} (major status not yet assessed, not triggered; the rule does not state the starting point of the 72 hours, so the incident discovery time (which may differ from discovery of the personal data leak) is used provisionally and compliance must confirm).",
+    r_note1: "Note 1: Where a field is not yet clear, write Unknown and update the notification once it is.",
+    r_note2: "Note 2: The 72 hour period includes weekends and holidays.",
+    refs2: "* Legal basis: source 2 (GL000933, Article 6 and annex). Verified {v}.",
+    memoTitle: "INTERNAL MEMORANDUM (Draft)",
+    memoSubject: "Subject: Handling and notification status of the {t} incident affecting {s}, submitted for approval.",
+    memoHead: "Details:",
+    m1: "1. Course of events", m2: "2. Impact assessment", m3: "3. Response measures", m4: "4. Follow-up timeline",
+    m1line1: "{o} discovered a {t} incident affecting {s} at {f} and confirmed it at {c}.",
+    m1status: "Current response status: ",
+    m2a: "(a) Individuals affected: approximately {n}.",
+    m2bNo: "(b) Personal data affected: not applicable (established that no personal data was compromised).",
+    m2b: "(b) Personal data affected: {a} general records and {b} sensitive records. Types: {d}.",
+    m2c: "(c) Customer rights harmed: ", m2d: "(d) Operational impact: ",
+    m2e: "(e) Compliance impact: this incident triggers three separate obligations at once, the major incident notification, the major personal data incident notification, and the Article 12 notice to data subjects. Each must be completed. There is also a separate duty to notify the police or other relevant authorities immediately.",
+    m2eNoB: "(e) Compliance impact: this incident triggers two separate obligations, the major incident notification and the Article 12 notice to data subjects. Each must be completed. Line B, the major personal data incident notification, is not currently activated; if the incident is later classed as major, it must be filed then. There is also a separate duty to notify the police or other relevant authorities immediately.",
+    m2f: "(f) Financial and reputational impact: ",
+    m3a: "(a) Measures taken: ", m3b: "(b) Notification status: ",
+    m3bline: "Line A telephone notification {phone}; line B {b}; line C {c}.",
+    m3cYes: "compromise established; if the Article 12 conditions are met, data subjects must be notified immediately (notice status: [complete])", m3cPend: "compromise still being established; if the Article 12 conditions are met, notify data subjects promptly once established (notice status: [complete])", m3cNo: "no compromise found, not applicable",
+    m3phoneYes: "completed / not completed within 30 minutes", m3phoneNo: "handled promptly", m3phoneNoPend: "handled promptly (on the premise that it is a major incidental event; applicability pending)", m3phonePend: "pending assessment; if it applies, due within 30 minutes of confirmation, so no completed or not completed status is stated yet", m3phoneOff: "not applicable (line A does not arise)",
+    impactL: "Likely to affect reputation, normal operation or financial order: ",
+    m2eOff: "(e) Compliance impact: line A (major incident notification) was assessed as not arising; a person must confirm. Line B (personal data, if ticked) and line C (data subject notice) are handled separately.",
+    m3bYes: "must be filed with the FSC within the deadline", m3bNo: "not applicable (established that no personal data was compromised)", m3bPend: "major status not yet assessed; not recorded as notified, which does not mean no report is due",
+    m3c: "(c) Records: notification and notice records must be retained. Personal data trail records are kept for at least five years.",
+    m3d: "(d) Immediate notice to the police or other relevant authorities for emergency remedial measures: [state authority and time]",
+    m3dPend: "(d) Immediate notice to the police or other relevant authorities for emergency remedial measures: due if this is a major incidental event, so contact them now: [state authority and time]",
+    followPend: "If line A applies, a detailed written report will follow within {n} business days from the day after the incident; conservative due date {d}.",
+    ePolicePend: " If this is a major incidental event, there is also a separate duty to notify the police or other relevant authorities immediately; emergency remedial action does not wait for the assessment.",
+    m3dOff: "(d) Immediate notice to the police or other relevant authorities: applies only to a major incidental event. Line A does not arise; a person must confirm.",
+    offHint: "[Manual classification] Line A does not arise, so this draft gives no call script. Compliance must decide whether another item of major incidental event applies; if so, correct the fields and generate again.",
+    pendNote: "* Line A applicability is pending: the deadlines below are a conservative estimate, not a sign that major incident notification has been triggered.",
+    e_head: "(e) Compliance impact: ", eA_on: "line A major incident notification applies; ", eA_pend: "line A applicability pending (conservative estimate, not triggered); ", eA_off: "line A does not arise (manual confirmation needed); ",
+    eB_na: "line B not applicable (established that no personal data was compromised); ", eB_on: "line B major personal data incident notification applies; ", eB_off: "line B not yet assessed as a major personal data incident (including undecided), to be computed once assessed; ",
+    eC_yes: "line C: personal data compromise established; if the Article 12 conditions are met, data subjects must be notified.", eC_pend: "line C: still being established; if the Article 12 conditions are met, notify data subjects promptly once established.", eC_no: "line C: not applicable (established that no personal data was compromised).",
+    ePolice: " There is also a separate duty to notify the police or other relevant authorities immediately.",
+    m4dPend: "(d) Line C data subject notice: still being established; if the Article 12 conditions are met, handle promptly once established, with records retained.", m4dNo: "(d) Line C data subject notice: not applicable (established that no personal data was compromised).",
+    r_whenUnknown: "unknown, manual review needed", r_foundRef: "Discovery time (for reference, not the occurrence time): ",
+    r_pdNo: "* \"No personal data compromised\" was selected; this form is preparatory only and a person must decide whether to notify.",
+    m4a: "(a) Line A telephone notification (Insurance Bureau {h}): ", m4b: "(b) Line A written report: ",
+    m4bline: "({n} business days from the day after the incident; {h})",
+    m4c: "(c) Line B major personal data incident notification (FSC): ", m4cpendLeak: " (major status not yet assessed; conservative estimate, not triggered; counted from the personal data leak discovery time entered; starting point to be confirmed with compliance, recompute once assessed)", m4cpendStand: " (major status not yet assessed; conservative estimate, not triggered; leak discovery time not entered, so the incident discovery time is used as a stand-in; starting point to be confirmed with compliance, recompute once assessed)", m4cyesLeak: " (provisional: 72 hours from the personal data leak discovery time entered; starting point to be confirmed with compliance, holidays included)", m4cyes: " (provisional: 72 hours from the incident discovery time, which may differ from discovery of the personal data leak; starting point to be confirmed with compliance, holidays included)", m4cno: " (established that no personal data was compromised)", m4cpend: " (major status not yet assessed; conservative estimate, not triggered; starting point to be confirmed with compliance, recompute once assessed)",
+    m4d: "(d) Line C data subject notice: if the Article 12 conditions are met, immediately, with records retained; actual notice time: [complete].",
+    m4e: "(e) Root cause analysis and corrective measures: [date]. For a major personal data incident the corrective measures must be reviewed by an independent, properly accredited expert.",
+    m4f: "(f) Report to the trade association: the insurance self-regulatory rules require prompt reporting. The deadline sits in the association's unpublished implementation principles and must be confirmed with the association.",
+    m4g: "(g) Review report submitted: [date]",
+    propose: "Recommendation: submitted for approval.",
+    refs3: "* Legal basis: sources 1, 2, 3 and 5. Verified {v}.",
+    fill: "[complete]"
+  }
+}
+};
+
+/* ===================== 狀態 ===================== */
+var LANG = "zh";
+
+var BANK = {
+  zh: {
+    harmYes: "是（第 7 款成立）", harmNo: "否（第 7 款不成立，其他款待人工判定）",
+    occur: "事件發生時間（僅用於個資侵害事故紀錄表；不明可留空，留空時表上暫填發現時間）",
+    harm: "是否為資通安全事件，且已造成客戶權益受損或影響機構健全營運（第 2 點第 1 項第 7 款）<span class=\"req\">*</span>",
+    harm_def: "此欄決定 A 線是否適用「確認後 30 分鐘內先電話通報銀行局」。請判定整個第 7 款：須同時是「資通安全事件」，且造成客戶權益受損或影響機構健全營運，才選「是」（事件類型選「其他」時，也須確認是資通安全事件）。選「否」只代表第 7 款不成立，不代表免通報；其他款重大偶發事件（例如第 11 款）須人工判定並依一般程序儘速通報。",
+    lines: {
+      a1: "A 線 · 重大偶發事件電話通報（銀行局）",
+      a1target: "通報對象（金融機構；資通安全事件）：金管會銀行局，電話 ",
+      a1urgent: "客戶權益受損或影響機構健全營運，須於確認後 {m} 分鐘內先以電話通報銀行局（自確認時間 {t} 起算），再儘速續以網際網路申報系統通報。",
+      a1pending: "是否為資通安全事件，以及客戶權益或機構健全營運是否受影響，尚待評估（第 7 款整體要件未確認）；{m} 分鐘截止時刻為保守顯示值。確認後請以實際確認時間重算。",
+      a2pend: "第 7 款（是否為資通安全事件，且客戶權益或健全營運是否受影響）尚待判定；若第 7 款成立，才適用 A 線電話與函報規則，本日期為保守顯示值。",
+      a1no: "第 7 款未成立。",
+      a1off: "第 2 點第 1 項第 7 款未成立（須為資通安全事件，且造成客戶權益受損或影響機構健全營運），本工具不計 A 線 30 分鐘。這不代表免通報：其他款重大偶發事件（例如第 11 款）須人工判定，並依第（一）款儘速通報。",
+      a2off: "第 7 款未成立，本工具不計 A 線 30 分鐘及函報時限；其他款重大偶發事件仍須依第 3 點儘速通報，並於通報次日起 7 個營業日內函報，須人工判定。",
+      a2text: "自通報重大偶發事件之次日起 {n} 個營業日內函報",
+      a2manual: "（實際通報時間未填，暫以確認時間代入，需人工覆核）",
+      a2manualNote: "實際通報時間未填：銀行業 7 個營業日自「通報重大偶發事件之次日」起算。本日期暫以確認時間代入，實際通報若較晚則期限順延，請填入實際通報時間後重算。"
+    },
+    linesNote: "另：依第 3 點第（三）款，除第 2 點第 1 項第 9 款（金控或本國銀行總行獲知其海外及大陸地區子銀行或分支機構，受當地主管機關處以等值新臺幣 100 萬元以上罰鍰或其他重大處分；或當地主管機關檢查結果內容有提及「不排除採取進一步措施」、「將保留行政裁罰之權利」或「調降評等」等，致有受重大處分之虞者）外，應儘速通報中央銀行（電話 02-23571433，金融資料網路申報系統）及中央存款保險公司（mcr@cdic.gov.tw，限金控、本國銀行、外國銀行及大陸地區銀行在臺分行、信用合作社、中華郵政），條文無分鐘數，本工具未計時。信用合作社另須知會地方主管機關。外籍移工匯兌公司所通報事件，經銀行局評估並通知無須函報者，不須函報（本工具未模型化）。金融控股公司或本國銀行之海外及大陸地區子行或分支機構事件，由總行辦理通報（第 2 點第 3 項，本工具未模型化）。依第 3 點首段，應立即通知治安或其他有關機關採取緊急補救措施，亦為獨立義務。案件類別以銀行局當年度「案件類別」附件為準，本工具不自動判定。",
+    doc: {
+      scriptBasis: "依「金融機構通報重大偶發事件之範圍申報程序及其他應遵循事項」第 3 點",
+      target: "通報對象：金融監督管理委員會銀行局",
+      reporter: "通報人（金融機構指定之通報人員）：",
+      harm: "資通安全事件且客戶權益受損或影響機構健全營運（第 7 款）：", harmL: "第 7 款（資安事件且影響客戶權益或健全營運）：",
+      refs1: "※ 法規依據：來源四（GL002087）；查證日期 {v}。",
+      refs3: "※ 法規依據：來源二、三、四；查證日期 {v}。",
+      m2c: "（三）第 7 款（資通安全事件且客戶權益受損或影響機構健全營運）：",
+      m4a: "（一）A 線電話通報（銀行局 {h}）：",
+      m4bline: "（通報次日起 {n} 個營業日；{h}）",
+      followPend: "若 A 線成立，將於通報重大偶發事件之次日起 {n} 個營業日內函報詳細資料，保守試算截止日 {d}。",
+      followL: "將於通報重大偶發事件之次日起 {n} 個營業日內函報詳細資料，截止日 {d}。",
+      m3phoneOff: "第 7 款未成立，A 線 30 分鐘不計；其他款另行人工判定",
+      eA_off: "A 線第 7 款未成立，其他款另行人工判定；",
+      targetOff: "（第 7 款未成立，本稿不提供 A 線 30 分鐘電話稿；其他款重大偶發事件仍須儘速通報，須人工判定）",
+      offHint: "【人工分類】第 7 款未成立，本稿不提供可照讀的 A 線 30 分鐘電話通報內容。這不代表免通報：請由法遵人工判定是否屬其他款重大偶發事件（仍須儘速通報及函報）；若屬之，更正欄位後重新產出。",
+      m3dOff: "（四）立即通知治安或其他有關機關：屬重大偶發事件時適用。第 7 款未成立，是否屬其他款須人工確認。",
+      m4f: "（六）若屬重大偶發事件且非第 9 款（金控或本國銀行總行獲知其海外及大陸地區子銀行或分支機構，受當地主管機關處以等值新臺幣 100 萬元以上罰鍰或其他重大處分；或當地主管機關檢查結果內容有提及「不排除採取進一步措施」、「將保留行政裁罰之權利」或「調降評等」等，致有受重大處分之虞者），應儘速通報中央銀行；存款保險公司另限第 3 點第（三）款所列機構，未確定請人工判定：條文要求儘速，無分鐘數；信用合作社另須知會地方主管機關。"
+    }
+  },
+  en: {
+    harmYes: "Yes (item 7 met)", harmNo: "No (item 7 not met; other items for manual decision)",
+    occur: "Incident occurred at (used only for the personal data incident record; leave blank if unknown, in which case the record shows the discovery time)",
+    harm: "Is this an information security incident that has harmed customer rights or affected the institution's sound operation (point 2(1) item 7)?<span class=\"req\">*</span>",
+    harm_def: "This field decides whether line A requires a telephone call to the Banking Bureau within 30 minutes of confirmation. Answer for the whole of item 7: choose Yes only if this is an information security incident AND it harmed customer rights or affected sound operation (if the event type is \"Other\", also confirm it is an information security incident). No only means item 7 is not met; it does not mean no report is needed. Other items (for example item 11) need a manual decision and prompt reporting under the general procedure.",
+    lines: {
+      a1: "Line A · Major incident telephone notification (Banking Bureau)",
+      a1target: "Call (financial institutions; information security incidents): FSC Banking Bureau ",
+      a1urgent: "Customer rights harmed or sound operation affected. Call the Banking Bureau first within {m} minutes of confirmation, counted from {t}, then file through the online system as soon as possible.",
+      a1pending: "Whether this is an information security incident, and whether customer rights or sound operation are affected, is still being assessed (the overall conditions of item 7 are not confirmed). The {m} minute cutoff is shown as a conservative value. Recompute from the actual confirmation time.",
+      a2pend: "Item 7 (whether this is an information security incident that affects customer rights or sound operation) is still to be decided; the line A call and written report rules apply only if item 7 is met, so this date is a conservative value.",
+      a1no: "Item 7 is not met.",
+      a1off: "Item 7 of point 2(1) is not met (it must be an information security incident that harmed customer rights or affected sound operation), so this tool does not time the 30 minute call. This does not mean no report is needed: other items (for example item 11) need a manual decision and prompt reporting under sub-paragraph (1).",
+      a2off: "Item 7 is not met, so this tool does not time the 30 minute call or the written report; for other items of major incidental event, report as soon as possible under point 3 and file the written report within 7 business days from the day after the notice. A person must decide.",
+      a2text: "Written report within {n} business days from the day after the major incident was reported",
+      a2manual: " (actual notice time not entered; confirmation time used as a stand-in; manual review needed)",
+      a2manualNote: "Actual notice time not entered: for banks the 7 business days count from the day after the major incident was reported. This date uses the confirmation time as a stand-in and moves later if the actual notice was later. Enter the actual notice time and recompute."
+    },
+    linesNote: "Also: under point 3(3), except for item 9 of point 2(1) (where the head office of a financial holding company or domestic bank learns that its overseas or mainland China subsidiary or branch was fined the NT$1 million equivalent or more or otherwise materially sanctioned by the local authority; or that the local authority's inspection results mention \"does not rule out further measures\", \"reserves the right to impose administrative fines\" or a \"rating downgrade\" and the like, so that it is at risk of material sanction), report as soon as possible to the Central Bank (tel. 02-23571433, financial data reporting system) and the Central Deposit Insurance Corporation (mcr@cdic.gov.tw, limited to financial holding companies, domestic banks, branches in Taiwan of foreign and mainland China banks, credit cooperatives and Chunghwa Post). No minute limit is stated, so this tool does not time it. Credit cooperatives must also inform the local authority. For incidents reported by foreign migrant worker remittance companies, no written report is needed if the Banking Bureau assesses and notifies so (not modelled by this tool). Incidents at overseas and mainland China subsidiaries or branches of financial holding companies or domestic banks are reported by the head office (point 2, third paragraph; not modelled). Under the opening paragraph of point 3, notify the police or other relevant authorities immediately to take emergency remedial measures; this is a separate duty. The case category follows the Banking Bureau's current-year case category annex; this tool does not decide it.",
+    doc: {
+      scriptBasis: "Per point 3 of the FSC rules on the scope, procedure and other requirements for financial institutions reporting major incidental events",
+      target: "Call: Financial Supervisory Commission, Banking Bureau",
+      reporter: "Notifying person (designated by the financial institution): ",
+      harm: "Information security incident harming customer rights or sound operation (item 7): ", harmL: "Item 7 (security incident harming customers or sound operation): ",
+      refs1: "* Legal basis: source 4 (GL002087). Verified {v}.",
+      refs3: "* Legal basis: sources 2, 3 and 4. Verified {v}.",
+      m2c: "(c) Item 7 (information security incident harming customer rights or sound operation): ",
+      m4a: "(a) Line A telephone notification (Banking Bureau {h}): ",
+      m4bline: "({n} business days from the day after the incident was reported; {h})",
+      followPend: "If line A applies, a detailed written report will follow within {n} business days from the day after the major incident was reported; conservative due date {d}.",
+      followL: "A detailed written report will follow within {n} business days from the day after the major incident was reported, due {d}.",
+      m3phoneOff: "item 7 not met, so the 30 minute call is not timed; other items for a separate manual decision",
+      eA_off: "line A item 7 not met, other items for a separate manual decision; ",
+      targetOff: "(Item 7 is not met, so this draft gives no 30 minute call script; other items of major incidental event still require prompt reporting, and a person must decide)",
+      offHint: "[Manual classification] Item 7 is not met, so this draft gives no readable 30 minute call script for line A. This does not mean no report is needed: compliance must decide whether another item of major incidental event applies (prompt reporting and the written report still apply); if so, correct the fields and generate again.",
+      m3dOff: "(d) Immediate notice to the police or other relevant authorities: applies to a major incidental event. Item 7 is not met; a person must confirm whether another item applies.",
+      m4f: "(f) If this is a major incidental event other than item 9 (where the head office of a financial holding company or domestic bank learns that its overseas or mainland China subsidiary or branch was fined the NT$1 million equivalent or more or otherwise materially sanctioned by the local authority; or that the local authority's inspection results mention \"does not rule out further measures\", \"reserves the right to impose administrative fines\" or a \"rating downgrade\" and the like, so that it is at risk of material sanction), notify the Central Bank as soon as possible; the Central Deposit Insurance Corporation is further limited to the institutions listed in point 3(3), so decide manually if unsure. The rule says as soon as possible, no minute limit. Credit cooperatives must also inform the local authority."
+    }
+  }
+};
+function T(){
+  var b = I18N[LANG];
+  if (SECTOR !== "bank") return b;
+  if (BANKCACHE[LANG]) return BANKCACHE[LANG];
+  var o = {}, k, p = BANK[LANG];
+  for (k in b) o[k] = b[k];
+  for (k in p){ if (typeof p[k] === "object"){ var m = {}, j; for (j in b[k]) m[j] = b[k][j]; for (j in p[k]) m[j] = p[k][j]; o[k] = m; } else o[k] = p[k]; }
+  return (BANKCACHE[LANG] = o);
+}
+function HOT(){ return SECTOR === "bank" ? CFG.bankHotline : CFG.insuranceHotline; }
+
+function t(k){ return T()[k]; }
+
+/* ===================== 時間工具 ===================== */
+function pad(n){ return n < 10 ? "0" + n : "" + n; }
+var WK_ZH = ["日","一","二","三","四","五","六"];
+var WK_EN = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+/* All times are Taipei wall-clock time (Asia/Taipei, UTC+8, no DST). A Date here holds the Taipei
+   wall clock in its UTC fields, so results do not depend on the device time zone. */
+function parseWall(str){
+  var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(str || "");
+  if (!m) return new Date(NaN);
+  var y = +m[1], mo = +m[2], d = +m[3], h = +m[4], mi = +m[5];
+  var t = new Date(Date.UTC(y, mo-1, d, h, mi));
+  if (t.getUTCFullYear() !== y || t.getUTCMonth() !== mo-1 || t.getUTCDate() !== d || h > 23 || mi > 59) return new Date(NaN);
+  return t;
+}
+function fmt(d){
+  var base = d.getUTCFullYear() + "-" + pad(d.getUTCMonth()+1) + "-" + pad(d.getUTCDate()) +
+    " " + pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes());
+  return LANG === "zh" ? base + "（週" + WK_ZH[d.getUTCDay()] + "）" : base + " (" + WK_EN[d.getUTCDay()] + ")";
+}
+function fmtDay(d){
+  var base = d.getUTCFullYear() + "-" + pad(d.getUTCMonth()+1) + "-" + pad(d.getUTCDate());
+  return LANG === "zh" ? base + "（週" + WK_ZH[d.getUTCDay()] + "，當日截止，條文未訂時刻）" : base + " (" + WK_EN[d.getUTCDay()] + ", end of day; the rule sets no time of day)";
+}
+function fmtShort(d){
+  return d.getUTCFullYear() + "-" + pad(d.getUTCMonth()+1) + "-" + pad(d.getUTCDate());
+}
+function addMin(d, m){ return new Date(d.getTime() + m*60000); }
+function addHour(d, h){ return new Date(d.getTime() + h*3600000); }
+function holSetFor(y){
+  if (HOLIDAYS[y]) return { official:true, set:HOLIDAYS[y] };
+  if (!DERIVED_CACHE[y]) DERIVED_CACHE[y] = deriveHolidays(y);
+  return { official:false, set:DERIVED_CACHE[y] };
+}
+function parseExtra(text){
+  var r = { hol:{}, work:{}, bad:[] };
+  String(text || "").split(/\r?\n/).forEach(function(line){
+    var t = line.replace(/^\s+|\s+$/g,"");
+    if (!t) return;
+    var m = /^(\d{4})-(\d{2})-(\d{2})\s*(班)?$/.exec(t);
+    var ok = false;
+    if (m){
+      var y = +m[1], mo = +m[2], dd = +m[3], c = new Date(Date.UTC(y, mo-1, dd, 4));
+      ok = c.getUTCFullYear() === y && c.getUTCMonth() === mo-1 && c.getUTCDate() === dd;
+      if (ok){
+        var k = m[1] + "-" + m[2] + "-" + m[3];
+        if ((m[4] && r.hol[k]) || (!m[4] && r.work[k])) ok = false;
+        else if (m[4]) r.work[k] = 1; else r.hol[k] = 1;
+      }
+    }
+    if (!ok) r.bad.push(t);
+  });
+  return r;
+}
+/* 回傳此日是否為非營業日（週末、官方／推算放假日，並套用使用者補充）；weekendOnly 之外的放假日另記錄 */
+function dayInfo(d, extra, derivedYears){
+  var y = d.getUTCFullYear(), k = y + "-" + pad(d.getUTCMonth()+1) + "-" + pad(d.getUTCDate());
+  var w = d.getUTCDay(), weekend = (w === 0 || w === 6);
+  var hs = holSetFor(y);
+  if (!hs.official) derivedYears[y] = 1;
+  var hol = hs.set.indexOf(k) >= 0;
+  if (extra){
+    if (extra.hol[k]) hol = true;
+    if (extra.work[k]){ return { hol:false, weekend:false, biz:true }; }
+  }
+  return { hol: hol, weekend: weekend, biz: !weekend && !hol };
+}
+function addBizDays(from, n, extra){
+  var d = new Date(from.getTime());
+  d.setUTCHours(23,59,0,0);
+  d.setUTCDate(d.getUTCDate() + 1);
+  var c = 0, skipped = [], dy = {};
+  while (true){
+    var i = dayInfo(d, extra, dy);
+    if (i.hol && !i.weekend) skipped.push(fmtShort(d));
+    if (i.biz){ c++; if (c === n) break; }
+    d.setUTCDate(d.getUTCDate() + 1);
+  }
+  var yrs = Object.keys(dy).sort();
+  return { date: d, skipped: skipped, derivedYears: yrs };
+}
+function officialYears(){ return Object.keys(HOLIDAYS).sort(); }
+function nf(n){ return Number(n).toLocaleString("en-US"); }
+
+/* ===================== 讀值與驗證 ===================== */
+function val(id){ var e = document.getElementById(id); return e ? e.value.trim() : ""; }
+function normNum(x){ return String(x || "").replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[,，\s]/g, ""); }
+function collect(){
+  SECTOR = val("f_sector") || "ins";
+  var h = document.querySelector("#f_harm input:checked");
+  return {
+    org: val("f_org"),
+    sector: val("f_sector") || "ins",
+    report: val("f_report") ? parseWall(val("f_report")) : null,
+    occur: val("f_occur") ? parseWall(val("f_occur")) : null,
+    found: val("f_found") ? parseWall(val("f_found")) : null,
+    leak: val("f_leak") ? parseWall(val("f_leak")) : null,
+    confirm: val("f_confirm") ? parseWall(val("f_confirm")) : null,
+    type: val("f_type"),
+    sys: val("f_sys"),
+    count: normNum(val("f_count")),
+    nGeneral: normNum(val("f_n_general")),
+    nSpecial: normNum(val("f_n_special")),
+    data: val("f_data"),
+    harm: h ? h.value : "",
+    impact: val("f_impact"),
+    pd: val("f_pd"),
+    major: document.getElementById("f_major").checked,
+    status: val("f_status"),
+    summary: val("f_summary"),
+    person: val("f_person"),
+    title: val("f_title"),
+    tel: val("f_tel"),
+    mail: val("f_mail"),
+    addr: val("f_addr"),
+    extra: parseExtra(val("f_extra"))
+  };
+}
+function validate(v){
+  var miss = [], aL = [], bL = [], cL = [];
+  var pa = function(m){ miss.push(m); aL.push(m); };
+  var pb = function(m){ miss.push(m); bL.push(m); };
+  var pc = function(m){ miss.push(m); bL.push(m); cL.push(m); };
+  var L = T();
+  var strip = function(s){ return s.replace(/<[^>]+>/g,"").replace(/\s*\*$/,""); };
+  if (!v.org) miss.push(strip(L.org));
+  if (!v.found || isNaN(v.found.getTime())) miss.push(strip(L.found));
+  if (!v.confirm || isNaN(v.confirm.getTime())) pa(strip(L.confirm));
+  if (v.pd !== "no" && v.leak && isNaN(v.leak.getTime())) pb(strip(L.leak).replace(/（.*）|\(.*\)/,""));
+  if (v.pd !== "no" && v.leak && !isNaN(v.leak.getTime()) && v.occur && !isNaN(v.occur.getTime()) && v.leak < v.occur)
+    pb(strip(L.leak).replace(/（.*）|\(.*\)/,"") + (LANG === "zh" ? "（早於事件發生時間）" : " (earlier than the incident occurred)"));
+  if (v.found && v.confirm && !isNaN(v.found.getTime()) && !isNaN(v.confirm.getTime()) && v.confirm < v.found)
+    pa(strip(L.confirm) + (LANG === "zh" ? "（早於發現時間）" : " (earlier than discovery)"));
+  if (v.occur && !isNaN(v.occur.getTime()) && v.found && !isNaN(v.found.getTime()) && v.occur > v.found)
+    miss.push(strip(L.occur).replace(/（.*）|\(.*\)/,"") + (LANG === "zh" ? "（晚於發現時間）" : " (later than discovery)"));
+  if (v.sector === "bank" && v.report && !isNaN(v.report.getTime()) && v.confirm && !isNaN(v.confirm.getTime()) && v.report < v.confirm)
+    pa(strip(L.report).replace(/（.*）|\(.*\)/,"") + (LANG === "zh" ? "（早於確認時間）" : " (earlier than confirmation)"));
+  if (!v.type) miss.push(strip(L.type));
+  if (!v.sys) miss.push(strip(L.sys));
+  if (!v.count) miss.push(strip(L.count));
+  else if (!/^\d{1,12}$/.test(v.count)) miss.push(strip(L.count) + (LANG === "zh" ? "（須為非負整數）" : " (must be a non-negative whole number)"));
+  if (v.pd === "yes" && v.nGeneral && !/^\d{1,12}$/.test(v.nGeneral)) miss.push(strip(L.n_general) + (LANG === "zh" ? "（須為非負整數）" : " (must be a non-negative whole number)"));
+  if (v.pd === "yes" && v.nSpecial && !/^\d{1,12}$/.test(v.nSpecial)) miss.push(strip(L.n_special) + (LANG === "zh" ? "（須為非負整數）" : " (must be a non-negative whole number)"));
+  if (!v.pd) pc(strip(L.pd));
+  if (v.pd === "no" && v.major) pb(strip(L.major) + (LANG === "zh" ? "（與「已查明沒有個資侵害」矛盾）" : " (contradicts \"established that none was compromised\")"));
+  if (!v.harm) pa(strip(L.harm));
+  if (v.sector !== "bank" && !v.impact) pa(strip(L.impact));
+  if (!v.status) miss.push(strip(L.status));
+  if (!v.summary) miss.push(strip(L.summary));
+  if (v.extra && v.extra.bad.length) miss.push(strip(L.extra) + (LANG === "zh" ? "（格式錯誤：" : " (invalid format: ") + v.extra.bad.join(" | ") + (LANG === "zh" ? "）" : ")"));
+  miss.a = aL; miss.b = bL; miss.c = cL;
+  return miss;
+}
+
+/* ===================== 三線計算 ===================== */
+function computeLines(v, blkA, blkB, blkC){
+  var L = T().lines;
+  var SEP = LANG === "zh" ? "、" : ", ";
+  var out = {};
+  out.aBlk = !!blkA; out.bBlk = !!blkB; out.cBlk = !!blkC;
+  var isBank = v.sector === "bank";
+  if (blkA){
+    out.a1 = { name: L.a1, text: L.blk, cutoff: "—", note: "", off: true, blocked: true };
+    out.a2 = { name: L.a2, text: L.blk, cutoff: "—", note: "", basis: "", warn: "", off: true, manual: false, blocked: true };
+    out.aState = "blocked"; out.a1pend = false;
+  } else {
+
+  var a1 = { name: L.a1, urgent:false, off:false };
+  a1.text = L.a1target + HOT() + (SECTOR === "bank" ? (LANG === "zh" ? "；再儘速續以網際網路申報系統通報（ebank.banking.gov.tw，程式代號 WB020W）；若屬重大偶發事件且非第 9 款，另應儘速通報中央銀行（02-23571433）；存款保險公司（mcr@cdic.gov.tw）另限第 3 點第（三）款所列機構，未確定請人工判定（見下方說明）" : "; then file through the online system as soon as possible (ebank.banking.gov.tw, program WB020W); if this is a major incidental event other than item 9, also notify the Central Bank (02-23571433) as soon as possible; the Central Deposit Insurance Corporation (mcr@cdic.gov.tw) is further limited to the institutions listed in point 3(3), so decide manually if unsure (see the note below)") : "");
+  if (v.harm === "yes"){
+    a1.cutoff = fmt(addMin(v.confirm, CFG.minuteRule));
+    a1.note = L.a1urgent.replace("{m}", CFG.minuteRule).replace("{t}", fmt(v.confirm));
+    a1.urgent = true;
+  } else if (v.harm === "pending"){
+    a1.cutoff = fmt(addMin(v.confirm, CFG.minuteRule));
+    a1.note = L.a1pending.replace("{m}", CFG.minuteRule);
+    a1.urgent = true;
+  } else {
+    a1.cutoff = (SECTOR !== "bank" && v.impact === "pending") ? L.a1fastCond : L.a1fast;
+    a1.note = (SECTOR !== "bank" && v.impact === "pending") ? L.a1noCond : L.a1no;
+  }
+  out.a1 = a1;
+
+  var isBank = v.sector === "bank";
+  var aOff = isBank ? v.harm === "no" : v.impact === "no";
+  var aState = aOff ? "off" : (isBank ? v.harm === "pending" : v.impact === "pending") ? "pending" : "on";
+  out.aState = aState;
+  out.a1pend = aState !== "off" && (aState === "pending" || v.harm === "pending");
+  if (!isBank && v.impact === "pending"){ a1.note = v.harm === "no" ? a1.note : (v.harm === "yes" ? L.a1cond.replace("{m}", CFG.minuteRule).replace("{t}", fmt(v.confirm)) : a1.note) + L.impactPend; }
+  if (isBank && v.harm === "pending"){ a1.note += ""; }
+  var baseT = isBank ? v.report : v.occur;
+  var occurKnown = !!(baseT && !isNaN(baseT.getTime()));
+  var bd = addBizDays(occurKnown ? baseT : (isBank ? v.confirm : v.found), CFG.bizDays, v.extra);
+  out.a2 = { name: L.a2, text: L.a2text.replace("{n}", CFG.bizDays), cutoff: fmtDay(bd.date) + (occurKnown ? "" : L.a2manual),
+    note: "", manual: !occurKnown };
+  var basis = L.holnote.replace("{y}", officialYears().join(SEP)) + (v.extra && (Object.keys(v.extra.hol).length || Object.keys(v.extra.work).length) ? L.holExtra : "");
+  var warn = bd.derivedYears.length ? L.holWarn.replace("{y}", bd.derivedYears.join(SEP)) : "";
+  out.a2.basis = basis + (warn ? " " + warn : "");
+  out.a2.warn = warn;
+  out.a2.manualNote = occurKnown ? "" : L.a2manualNote;
+  out.a2.note = (occurKnown ? "" : L.a2manualNote + " ") + L.a2deliv + " " + basis + (bd.skipped.length ? L.holSome.replace("{list}", bd.skipped.join(SEP)) : L.holNone) + (warn ? " " + warn : "");
+  out.bd = bd;
+  if (!isBank && v.impact === "pending"){ out.a2.note = L.impactPend + " " + out.a2.note; }
+  if (isBank && v.harm === "pending"){ out.a2.note = L.a2pend + " " + out.a2.note; }
+  if (aOff){
+    out.a1 = { name: L.a1, text: L.a1off, cutoff: L.na, note: "", off: true };
+    out.a2 = { name: L.a2, text: L.a2off, cutoff: L.na, note: "", basis: "", warn: "", off: true, manual: false };
+  }
+
+  }
+  if (blkB){
+    out.b = { name: L.b, text: L.blk, cutoff: "—", note: "", off: true, blocked: true };
+  } else {
+  var b = { name: L.b };
+  var leakKnown = !!(v.leak && !isNaN(v.leak.getTime()));
+  var bBase = leakKnown ? v.leak : v.found;
+  b.leakKnown = leakKnown;
+  var bEst = fmt(addHour(bBase, CFG.hourRule));
+  if (v.major){
+    b.text = (v.pd === "pending" ? L.btextClar : L.btext).replace("{h}", CFG.hourRule);
+    b.cutoff = bEst + (v.pd === "pending" ? L.bClarMark : "") + (leakKnown ? "" : L.bStandMark);
+    b.note = (leakKnown ? L.bnoteLeak : L.bnote).replace("{t}", fmt(bBase)) + (leakKnown ? "" : L.bstand);
+    b.urgent = true;
+  } else if (v.pd === "no"){
+    b.text = L.bna;
+    b.cutoff = L.na;
+    b.note = "";
+    b.off = true;
+  } else {
+    b.text = L.boff;
+    b.est = bEst;
+    b.cutoff = b.est + L.bconsMark;
+    b.note = L.boffnote + (leakKnown ? L.bstartLeak : L.bstartFound).replace("{t}", fmt(bBase));
+    b.off = true;
+  }
+  out.b = b;
+
+  }
+  if (blkC) out.c = { name: L.c, text: L.blk, cutoff: "—", note: "", off: true, blocked: true };
+  else if (v.pd === "no") out.c = { name: L.c, text: L.cna, cutoff: L.na, note: "", off: true };
+  else if (v.pd === "pending") out.c = { name: L.c, text: L.cpend, cutoff: L.cpendCut, note: L.cnote };
+  else out.c = { name: L.c, text: L.ctext, cutoff: L.instantCond, note: L.cnote };
+  if (!out.a1.off && out.a1pend && v.harm !== "no") out.a1.cutoff += L.pendMark;
+  if (!out.a2.off && aState === "pending") out.a2.cutoff += L.pendMark;
+  return out;
+}
+
+/* ===================== 對照官方欄位 ===================== */
+function officialKindIndex(typeVal){
+  var zhIdx = ["竊取","洩漏","竄改","毀損","滅失"].indexOf(typeVal);
+  if (zhIdx >= 0) return zhIdx;
+  var enIdx = ["Theft","Leak","Alteration","Destruction","Loss"].indexOf(typeVal);
+  if (enIdx >= 0) return enIdx;
+  return 5;
+}
+function incidentCategory(v){
+  var r = incidentCategory0(v);
+  if (v.sector !== "bank" && v.harm === "yes" && v.impact !== "no" && (T().types.indexOf(v.type) === 5 || T().types.indexOf(v.type) === 6))
+    r += LANG === "zh" ? "；客戶權益受損者可能同時符合（七）3.，附件未明定互斥，請人工確認" : "; where customer rights were harmed, (7)3. may also apply; the annex does not say the items are exclusive, so confirm manually";
+  return r;
+}
+function incidentCategory0(v){
+  if (v.sector !== "bank" && v.impact === "no")
+    return LANG === "zh" ? "（七）發生資通安全事件，但經判斷未足以影響信譽、正常營運或金融秩序，不成立重大偶發事件，須人工判定" : "(7) Information security incident, but assessed as not likely to affect reputation, normal operation or financial order, so not a major incidental event; a person must decide";
+  if (v.sector === "bank"){
+    if (v.harm === "no") return LANG === "zh" ? "第 2 點第 1 項第 7 款未成立（整體要件未確認）；其他款重大偶發事件（例如第 11 款）另行人工判定" : "Item 7 of point 2(1) is not met (the overall conditions are not confirmed); other items (for example item 11) are for a separate manual decision";
+    if (LANG === "zh") return (v.harm === "yes" ? "（七）發生資通安全事件，且造成客戶權益受損或影響機構健全營運，於確認後30分鐘內應先電話通報" : "（七）資通安全事件且影響客戶權益或健全營運，整體要件尚待確認") + "；案件類別請依銀行局當年度「案件類別」附件勾選";
+    return (v.harm === "yes" ? "(7) Information security incident, harming customer rights or affecting sound operation; call within 30 minutes of confirmation" : "(7) Information security incident harming customer rights or sound operation: overall conditions still to be confirmed") + "; select the case category from the Banking Bureau's current-year annex";
+  }
+  var typeIdx = T().types.indexOf(v.type);
+  if (LANG === "zh"){
+    if (v.type === "駭客入侵") return "（七）1. 發生電腦駭客事件";
+    if (v.type === "電腦病毒") return "（七）2. 發生電腦病毒事件";
+    if (v.harm === "yes") return "（七）3. 發生資通安全事件且造成客戶權益受損，於確認後30分鐘內應辦理通報者";
+    if (v.harm === "pending") return "（七）4. 其他（客戶權益是否受損尚待確認；確認受損後改為（七）3.）";
+    return "（七）4. 其他";
+  }
+  if (typeIdx === 5) return "(7)1. Computer hacking incident";
+  if (typeIdx === 6) return "(7)2. Computer virus incident";
+  if (v.harm === "yes") return "(7)3. Information security incident causing harm to customer rights, to be reported within 30 minutes of confirmation";
+  if (v.harm === "pending") return "(7)4. Other (whether customer rights were harmed is still being assessed; change to (7)3. once harm is confirmed)";
+  return "(7)4. Other";
+}
+function box(on){ return on ? "■" : "□"; }
+function orPh(s, ph){ return s ? s : "〔" + ph + "〕"; }
+
+/* ===================== 三份草稿 ===================== */
+function draftScript(v, L){
+  var D = T().doc, o = [];
+  var harmLabel = v.harm === "yes" ? T().harmYes : v.harm === "no" ? T().harmNo : T().harmPending;
+  o.push(D.scriptTitle);
+  o.push(D.scriptBasis);
+  o.push("==================================================");
+  o.push("");
+  o.push(D.judgeHead);
+  o.push(D.category + incidentCategory(v));
+  if (L.a1pend) o.push(D.pendNote);
+  o.push(D.harm + harmLabel);
+  if (v.sector !== "bank") o.push(D.impactL + (v.impact === "yes" ? T().harmYes : v.impact === "no" ? T().harmNo : T().harmPending));
+  o.push(D.deadline + L.a1.cutoff);
+  o.push(L.a1.off ? L.a1.text : L.a1.note);
+  if (L.a1.off){
+    o.push("");
+    o.push(D.targetOff);
+    o.push("");
+    o.push(D.offHint);
+    o.push("");
+    o.push(D.disc);
+    o.push(D.refs1.replace("{v}", CFG.verified));
+    return o.join("\n");
+  }
+  o.push("");
+  o.push(D.target); o.push(D.hotline + HOT());
+  o.push(D.reporter + orPh(v.person, D.ph) + "   " + D.titleL + orPh(v.title, D.phTitle));
+  o.push(D.callTime + D.fillNow);
+  o.push(D.receiver + D.fillCall);
+  o.push("");
+  o.push(D.contentHead);
+  o.push("");
+  o.push(D.s1);
+  o.push("   " + D.repLine.replace("{p}", orPh(v.person, D.ph)).replace("{t}", orPh(v.title, D.phTitle)).replace("{o}", v.org));
+  o.push("   " + D.telLine.replace("{tel}", orPh(v.tel, D.ph)).replace("{mail}", orPh(v.mail, D.ph)));
+  o.push("");
+  o.push(D.s2);
+  o.push("   " + D.eventLine.replace("{o}", v.org).replace("{f}", fmt(v.found)).replace("{s}", v.sys).replace("{t}", v.type));
+  o.push("   " + D.summaryL + v.summary);
+  o.push("   " + D.statusL + v.status);
+  o.push("");
+  o.push(D.s3);
+  o.push("   " + D.foundL + fmt(v.found));
+  o.push("   " + D.confirmL + fmt(v.confirm));
+  o.push("   " + D.nowL + D.fillNow);
+  o.push("");
+  o.push(D.s4);
+  o.push("   " + D.sysLine.replace("{s}", v.sys).replace("{o}", v.org));
+  o.push("   " + D.locLine + D.fill);
+  o.push("");
+  o.push(D.s5);
+  o.push("   " + (v.pd === "no" ? D.pdLineNo : D.pdLine.replace("{a}", (v.pd === "yes" && v.nGeneral) || D.r_unknown).replace("{b}", (v.pd === "yes" && v.nSpecial) || D.r_unknown)));
+  o.push("   " + D.dataL + orPh(v.data, D.ph));
+  o.push("   " + D.countL.replace("{n}", nf(v.count)));
+  o.push("");
+  o.push(D.s6);
+  o.push("   " + D.opL + D.fill);
+  o.push("   " + D.harmL + harmLabel + (LANG === "zh" ? "（說明：" + D.fill + "）" : " (" + D.fill + ")"));
+  o.push("   " + D.moneyL + D.fill);
+  o.push("");
+  o.push(D.s7);
+  o.push("   " + D.measures);
+  o.push("");
+  o.push(D.s8);
+  if (L.a2.off){
+    o.push("   " + L.a2.text);
+  } else {
+    o.push("   " + (L.aState === "pending" ? D.followPend : D.followL).replace("{n}", CFG.bizDays).replace("{d}", L.a2.cutoff));
+    if (L.a2.manualNote) o.push("   " + L.a2.manualNote);
+    o.push("   " + D.basisL.replace("{n}", L.a2.basis));
+  }
+  o.push("");
+  o.push(D.disc);
+  o.push(D.refs1.replace("{v}", CFG.verified));
+  return o.join("\n");
+}
+
+function draftRecord(v, L){
+  var D = T().doc, o = [];
+  var ki = officialKindIndex(v.type);
+  var kindName = D.kinds[ki];
+  o.push(D.recTitle);
+  o.push(D.recBasis);
+  o.push("==================================================");
+  o.push("");
+  o.push(D.r_org + v.org);
+  o.push(D.r_time);
+  o.push(D.r_person + orPh(v.person, D.ph) + D.r_sign);
+  o.push(D.r_title + orPh(v.title, D.phTitle));
+  o.push(D.r_to);
+  o.push(D.r_tel + orPh(v.tel, D.ph));
+  o.push(D.r_mail + orPh(v.mail, D.ph));
+  o.push(D.r_addr + orPh(v.addr, D.ph));
+  o.push("");
+  if (v.occur && !isNaN(v.occur.getTime())) o.push(D.r_when + fmt(v.occur));
+  else { o.push(D.r_when + D.r_whenUnknown); o.push(D.r_foundRef + fmt(v.found)); }
+  if (v.pd === "no") o.push(D.r_pdNo);
+  o.push("");
+  var pdSure = v.pd === "yes";
+  o.push(D.r_kind + D.kinds.map(function(k,i){ return box(pdSure && i===ki) + k; }).join(LANG==="zh"?"　":"   "));
+  if (!pdSure) o.push(D.kindHold.replace("{s}", v.pd === "no" ? D.pdNoName : D.pdPendName).replace("{t}", v.type));
+  else if (ki === 5 && D.kinds.indexOf(v.type) < 0) o.push(D.kindNote.replace("{t}", v.type));
+  o.push("");
+  if (v.pd === "no") o.push(D.r_total + D.r_totalNo);
+  else o.push(D.r_total + box(pdSure && Number(v.nGeneral) > 0) + D.r_general + " " + (pdSure ? (v.nGeneral || D.r_unknown) : D.r_unknown) + D.r_unit +
+    (LANG==="zh"?"　":"   ") + box(pdSure && Number(v.nSpecial) > 0) + D.r_special + " " + (pdSure ? (v.nSpecial || D.r_unknown) : D.r_unknown) + D.r_unit);
+  o.push("");
+  o.push(D.r_reason);
+  o.push("   " + v.summary);
+  o.push("   " + D.r_sysline.replace("{s}", v.sys).replace("{n}", nf(v.count)));
+  o.push("   " + D.r_dataline + orPh(v.data, D.ph));
+  o.push("");
+  o.push(D.r_damage);
+  o.push("   " + D.r_unknownHint);
+  o.push("");
+  o.push(D.r_result);
+  o.push("   " + D.r_unknownHint);
+  o.push("");
+  o.push(D.r_measure);
+  o.push("   " + D.r_m1 + D.fill);
+  o.push("   " + D.r_m2 + D.fill);
+  o.push("   " + D.r_m3);
+  o.push("   " + D.r_m4 + v.status);
+  o.push("");
+  o.push(D.r_notify);
+  if (v.pd === "no"){ o.push("   " + D.r_notifyNo); }
+  else {
+    o.push("   " + (v.pd === "pending" ? D.r_notifyTimePend : D.r_notifyTime));
+    o.push("   " + D.r_notifyWay);
+  }
+  o.push("");
+  if (v.pd !== "no" && v.leak && !isNaN(v.leak.getTime())) o.push(D.r_leakL + fmt(v.leak));
+  if (v.major){
+    if (v.pd === "pending") o.push(D.r_72clar);
+    o.push(D.r_72 + box(false) + D.r_yes + (LANG==="zh"?"　":"   ") + box(false) + D.r_no + D.r_reasonL + "____");
+    o.push("   " + (L.b.leakKnown ? D.r_72dueLeak : D.r_72due).replace("{d}", L.b.cutoff));
+  } else if (v.pd === "no"){
+    o.push(D.r_72 + D.r_72na);
+  } else {
+    o.push(D.r_72 + box(false) + D.r_yes + (LANG==="zh"?"　":"   ") + box(false) + D.r_no + D.r_reasonL + "____");
+    o.push("   " + D.r_72no);
+    o.push("   " + (L.b.leakKnown ? D.r_72estLeak : D.r_72est).replace("{d}", L.b.est));
+  }
+  o.push("");
+  o.push(D.r_note1);
+  o.push(D.r_note2);
+  o.push("");
+  o.push(D.disc);
+  o.push(D.refs2.replace("{v}", CFG.verified));
+  return o.join("\n");
+}
+
+function draftMemo(v, L){
+  var D = T().doc, o = [];
+  var harmLabel = v.harm === "yes" ? T().harmYes : v.harm === "no" ? T().harmNo : v.harm === "pending" ? T().harmPending : orPh("", D.ph);
+  o.push(D.memoTitle);
+  o.push("==================================================");
+  o.push("");
+  o.push(D.memoSubject.replace("{s}", v.sys).replace("{t}", v.type));
+  o.push("");
+  o.push(D.memoHead);
+  o.push("");
+  o.push(D.m1);
+  o.push("   " + D.m1line1.replace("{o}", v.org).replace("{f}", fmt(v.found)).replace("{s}", v.sys).replace("{t}", v.type).replace("{c}", L.aBlk ? orPh("", D.ph) : fmt(v.confirm)));
+  o.push("   " + v.summary);
+  o.push("   " + D.m1status + v.status);
+  o.push("");
+  o.push(D.m2);
+  o.push("   " + D.m2a.replace("{n}", nf(v.count)));
+  o.push("   " + (v.pd === "no" ? D.m2bNo : D.m2b.replace("{a}", (v.pd === "yes" && v.nGeneral) || D.r_unknown).replace("{b}", (v.pd === "yes" && v.nSpecial) || D.r_unknown).replace("{d}", orPh(v.data, D.ph))));
+  o.push("   " + D.m2c + harmLabel);
+  o.push("   " + D.m2d + D.fill);
+  o.push("   " + D.e_head +
+    (L.aBlk ? D.eA_blk : L.aState === "off" ? D.eA_off : L.aState === "pending" ? D.eA_pend : D.eA_on) +
+    (L.bBlk ? D.eB_blk : (v.major ? (v.pd === "pending" ? D.eB_onClar : D.eB_on) : v.pd === "no" ? D.eB_na : D.eB_off)) +
+    (L.cBlk ? D.eC_blk : (v.pd === "no" ? D.eC_no : v.pd === "pending" ? D.eC_pend : D.eC_yes)) +
+    (L.aState === "on" ? D.ePolice : L.aState === "pending" ? D.ePolicePend : ""));
+  o.push("   " + D.m2f + D.fill);
+  o.push("");
+  o.push(D.m3);
+  o.push("   " + D.m3a + D.fill);
+  o.push("   " + D.m3b + D.m3bline
+      .replace("{phone}", L.aBlk ? D.m3phoneBlk : L.a1.off ? D.m3phoneOff : v.harm === "no" ? (L.aState === "pending" ? D.m3phoneNoPend : D.m3phoneNo) : L.a1pend ? D.m3phonePend : D.m3phoneYes)
+      .replace("{b}", L.bBlk ? D.m3bBlk : v.major ? (v.pd === "pending" ? D.m3bClar : D.m3bYes) : v.pd === "no" ? D.m3bNo : D.m3bPend)
+      .replace("{c}", L.cBlk ? D.m3cBlk : v.pd === "no" ? D.m3cNo : v.pd === "pending" ? D.m3cPend : D.m3cYes));
+  o.push("   " + D.m3c);
+  o.push("   " + (L.aBlk ? D.m3dBlk : L.a1.off ? D.m3dOff : L.aState === "pending" ? D.m3dPend : D.m3d));
+  o.push("");
+  o.push(D.m4);
+  o.push("   " + (L.aBlk ? D.m4aBlk : D.m4a.replace("{h}", HOT()) + L.a1.cutoff));
+  o.push("   " + (L.aBlk ? D.m4bBlk : D.m4b + (L.a2.off ? L.a2.text : L.a2.cutoff + " " + D.m4bline.replace("{n}", CFG.bizDays).replace("{h}", L.a2.basis))));
+  if (L.a2.manualNote) o.push("   " + L.a2.manualNote);
+  o.push("   " + (L.bBlk ? D.m4cBlk : D.m4c + (v.major || v.pd === "no" ? L.b.cutoff : L.b.est) + (v.major ? (L.b.leakKnown ? D.m4cyesLeak : D.m4cyes) : v.pd === "no" ? D.m4cno : (L.b.leakKnown ? D.m4cpendLeak : D.m4cpendStand))));
+  o.push("   " + (L.cBlk ? D.m4dBlk : v.pd === "no" ? D.m4dNo : v.pd === "pending" ? D.m4dPend : D.m4d));
+  o.push("   " + D.m4e);
+  o.push("   " + D.m4f);
+  o.push("   " + D.m4g);
+  o.push("");
+  o.push(D.propose);
+  o.push("");
+  o.push(D.disc);
+  o.push(D.refs3.replace("{v}", CFG.verified));
+  return o.join("\n");
+}
+
+/* ===================== 畫面 ===================== */
+var OUT = { script:"", record:"", memo:"" };
+
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function markPh(txt){ return esc(txt).replace(/〔[^〕]*〕|\[[^\]]*\]/g, function(m){ return '<span class="ph">' + m + '</span>'; }); }
+function renderLine(l){
+  var cls = "line" + (l.urgent ? " urgent" : "") + (l.off ? " off" : "");
+  return '<div class="' + cls + '">' +
+    '<p class="ln">' + esc(l.name) + '</p>' +
+    '<p class="lt">' + esc(l.text || "") + '</p>' +
+    '<p class="lc">' + esc(l.cutoff) + '</p>' +
+    (l.note ? '<p class="lnote">' + esc(l.note) + '</p>' : '') +
+    '</div>';
+}
+function renderDoc(key, title, body){
+  return '<div class="doc"><div class="doc-head"><strong>' + title + '</strong>' +
+    '<span class="btns">' +
+      '<button class="ghost sm" data-act="copy" data-t="' + key + '">' + T().copy + '</button>' +
+      '<button class="ghost sm" data-act="dl" data-t="' + key + '">' + T().dl + '</button>' +
+    '</span></div><pre>' + markPh(body) + '</pre></div>';
+}
+function emptyLines(){
+  var L = T().lines;
+  document.getElementById("lines").innerHTML =
+    '<div class="line off"><p class="ln">' + esc(L.a1) + '</p><p class="lt">' + esc(L.na) + '</p><p class="lc">—</p></div>' +
+    '<div class="line off"><p class="ln">' + esc(L.a2) + '</p><p class="lt">' + esc(L.na) + '</p><p class="lc">—</p></div>' +
+    '<div class="line off"><p class="ln">' + esc(L.b) + '</p><p class="lt">' + esc(L.na) + '</p><p class="lc">—</p></div>' +
+    '<div class="line off"><p class="ln">' + esc(L.c) + '</p><p class="lt">' + esc(L.na) + '</p><p class="lc">—</p></div>';
+}
+function generate(){
+  var v = collect();
+  var miss = validate(v);
+  var aM = miss.a || [], bM = miss.b || [];
+  var cM = miss.c || [];
+  var common = miss.length - aM.length - bM.length;
+  var alertBox = document.getElementById("alert");
+  var outBox = document.getElementById("output");
+
+  if (common > 0){
+    alertBox.hidden = false;
+    alertBox.innerHTML = T().missHead + "<ul>" + miss.map(function(m){ return "<li>" + esc(m) + "</li>"; }).join("") + "</ul>";
+    outBox.innerHTML = '<p class="empty">' + T().emptyMissing + '</p>';
+    emptyLines();
+    OUT = { script:"", record:"", memo:"" };
+    return;
+  }
+  if (miss.length){
+    alertBox.hidden = false;
+    alertBox.innerHTML = T().missHeadPart + "<ul>" + miss.map(function(m){ return "<li>" + esc(m) + "</li>"; }).join("") + "</ul>";
+  } else alertBox.hidden = true;
+
+  var L = computeLines(v, aM.length > 0, bM.length > 0, cM.length > 0);
+  document.getElementById("lines").innerHTML = renderLine(L.a1) + renderLine(L.a2) + renderLine(L.b) + renderLine(L.c);
+
+  OUT.script = aM.length ? "" : draftScript(v, L);
+  OUT.record = bM.length ? "" : draftRecord(v, L);
+  OUT.memo = draftMemo(v, L);
+
+  var H = T().docHeads;
+  outBox.innerHTML =
+    (aM.length ? '<p class="empty">' + esc(T().doc.blkDocScript) + '</p>' : renderDoc("script", H[0], OUT.script)) +
+    (bM.length ? '<p class="empty">' + esc(T().doc.blkDocRecord) + '</p>' : renderDoc("record", H[1], OUT.record)) +
+    renderDoc("memo", H[2], OUT.memo);
+}
+
+function toast(m){
+  var el = document.getElementById("toast");
+  el.textContent = m; el.classList.add("on");
+  setTimeout(function(){ el.classList.remove("on"); }, 1700);
+}
+function copyText(text){
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ toast(T().copied); })
+      .catch(function(){ fallbackCopy(text); });
+  } else fallbackCopy(text);
+}
+function fallbackCopy(text){
+  var ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.top = "-1000px";
+  document.body.appendChild(ta); ta.select();
+  var ok = false;
+  try { ok = document.execCommand("copy"); } catch(e){ ok = false; }
+  toast(ok ? T().copied : T().copyFail);
+  document.body.removeChild(ta);
+}
+function download(text, name){
+  var blob = new Blob([text], {type:"text/plain;charset=utf-8"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); document.body.removeChild(a); }, 400);
+  toast(T().downloaded + name);
+}
+
+/* ===================== 套用語言 ===================== */
+function fillSelect(sel, options, ph, prevOptions){
+  var cur = sel.value;
+  sel.innerHTML = "";
+  var o0 = document.createElement("option"); o0.value = ""; o0.textContent = ph; sel.appendChild(o0);
+  options.forEach(function(op){
+    var e = document.createElement("option"); e.value = op; e.textContent = op; sel.appendChild(e);
+  });
+  var pi = prevOptions ? prevOptions.indexOf(cur) : -1;
+  sel.value = pi >= 0 ? options[pi] : (options.indexOf(cur) >= 0 ? cur : "");
+}
+function applyLang(lang){
+  var prevLang = LANG;
+  LANG = lang;
+  var L = T();
+  document.documentElement.lang = L.htmlLang;
+  document.querySelectorAll(".lang button").forEach(function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-lang") === lang ? "true" : "false");
+  });
+
+  var setHTML = function(id, html){ var e = document.getElementById(id); if (e) e.innerHTML = html; };
+  var setText = function(id, txt){ var e = document.getElementById(id); if (e) e.textContent = txt; };
+
+  setText("t_kicker", L.kicker);
+  setText("t_title", L.title);
+  setText("t_lede", L.lede);
+  setText("t_badge", L.badge);
+  setText("t_panelEvent", L.panelEvent);
+  setHTML("t_hint", L.hint);
+  setText("t_g_basic", L.g_basic);
+  setHTML("t_org", L.org);
+  setHTML("t_sector", L.sector);
+  setText("t_sector_def", L.sector_def);
+  var so = document.getElementById("f_sector").options;
+  so[0].textContent = L.sector_ins; so[1].textContent = L.sector_bank; so[2].textContent = L.sector_sec;
+  setHTML("t_report", L.report);
+  document.getElementById("f_report").parentNode.style.display = SECTOR === "bank" ? "" : "none";
+  document.getElementById("w_impact").style.display = SECTOR === "bank" ? "none" : "";
+  setHTML("t_pd", L.pd);
+  setText("t_pd_def", L.pd_def);
+  var po = document.getElementById("f_pd").options;
+  po[0].textContent = "—"; po[1].textContent = L.pd_yes; po[2].textContent = L.pd_no; po[3].textContent = L.pd_pend;
+  setHTML("t_impact", L.impact);
+  setText("t_impact_def", L.impact_def);
+  var io = document.getElementById("f_impact").options;
+  io[0].textContent = "—"; io[1].textContent = L.harmYes; io[2].textContent = L.harmNo; io[3].textContent = L.harmPending;
+  setHTML("t_occur", L.occur);
+  setHTML("t_found", L.found);
+  setHTML("t_leak", L.leak);
+  setHTML("t_confirm", L.confirm);
+  setHTML("t_type", L.type);
+  setHTML("t_sys", L.sys);
+  setHTML("t_count", L.count);
+  setText("t_g_counts", L.g_counts);
+  setText("t_n_general", L.n_general);
+  setText("t_n_special", L.n_special);
+  setHTML("t_data", L.data);
+  setText("t_g_judge", L.g_judge);
+  setHTML("t_harm", L.harm);
+  document.querySelectorAll("#f_harm span[data-h]").forEach(function(s){
+    var k = s.getAttribute("data-h");
+    s.textContent = k === "yes" ? L.harmYes : k === "no" ? L.harmNo : L.harmPending;
+  });
+  setText("t_harm_def", harmDefText(L));
+  setHTML("t_major", L.major);
+  setText("t_major_def", L.major_def);
+  setHTML("t_status", L.status);
+  setHTML("t_summary", L.summary);
+  setText("t_g_contact", L.g_contact);
+  setText("t_person", L.person);
+  setText("t_title2", L.title2);
+  setText("t_tel", L.tel);
+  setText("t_mail", L.mail);
+  setText("t_addr", L.addr);
+  setText("t_extra", L.extra);
+  setText("t_extraHint", L.extraHint);
+  setText("btnGen", L.btnGen);
+  setText("btnReset", L.btnReset);
+  setText("t_panelLines", L.panelLines);
+  setText("t_linesHint", L.linesHint);
+  setText("t_linesNote", L.linesNote);
+  setText("t_panelOut", L.panelOut);
+  setText("t_outHint", L.outHint);
+  setText("t_empty", L.empty);
+  setText("t_discH", L.discH);
+  setText("t_disc1", L.disc1);
+  setText("t_disc2", L.disc2);
+  setText("t_disc3", L.disc3);
+  setText("t_refH", L.refH);
+  setText("t_refNote", L.refNote);
+  setText("t_footVer", L.footVer);
+  setText("t_footCredit", L.footCredit);
+
+  document.getElementById("f_org").placeholder = L.org_ph;
+  document.getElementById("f_sys").placeholder = L.sys_ph;
+  document.getElementById("f_count").placeholder = L.count_ph;
+  document.getElementById("f_n_general").placeholder = L.n_general_ph;
+  document.getElementById("f_n_special").placeholder = L.n_special_ph;
+  document.getElementById("f_data").placeholder = L.data_ph;
+  document.getElementById("f_summary").placeholder = L.summary_ph;
+
+  fillSelect(document.getElementById("f_type"), L.types, L.type_ph, I18N[prevLang].types);
+  fillSelect(document.getElementById("f_status"), L.statuses, L.status_ph, I18N[prevLang].statuses);
+
+  document.getElementById("output").innerHTML = '<p class="empty">' + L.empty + '</p>';
+  emptyLines();
+  document.getElementById("alert").hidden = true;
+  OUT = { script:"", record:"", memo:"" };
+  try { localStorage.setItem("ir_lang", lang); } catch(e){}
+}
+
+/* ===================== 事件 ===================== */
+document.getElementById("f_sector").addEventListener("change", function(){
+  SECTOR = this.value || "ins";
+  applyLang(LANG);
+  emptyLines();
+});
+function harmDefText(L){
+  if (SECTOR === "bank") return L.harm_def;
+  var imp = document.getElementById("f_impact").value;
+  return imp === "yes" ? L.harm_def_y : imp === "no" ? L.harm_def_n : L.harm_def;
+}
+document.getElementById("f_impact").addEventListener("change", function(){ document.getElementById("t_harm_def").textContent = harmDefText(T()); });
+function markStale(){
+  if (!OUT.script && !OUT.record && !OUT.memo) return;
+  OUT = { script:"", record:"", memo:"" };
+  document.getElementById("output").innerHTML = '<p class="empty">' + T().stale + '</p>';
+  document.getElementById("lines").innerHTML = "";
+  emptyLines();
+}
+["input","change"].forEach(function(ev){
+  document.addEventListener(ev, function(e){
+    var t = e && e.target;
+    if (t && t.closest && t.closest(".lang")) return;
+    markStale();
+  });
+});
+document.getElementById("btnGen").addEventListener("click", generate);
+document.getElementById("btnReset").addEventListener("click", function(){
+  ["f_org","f_pd","f_impact","f_occur","f_report","f_found","f_leak","f_confirm","f_type","f_sys","f_count","f_n_general","f_n_special",
+   "f_data","f_status","f_summary","f_person","f_title","f_tel","f_mail","f_addr","f_extra"].forEach(function(id){
+    var e = document.getElementById(id); if (e) e.value = "";
+  });
+  document.getElementById("f_major").checked = false;
+  document.querySelectorAll("#f_harm input").forEach(function(r){ r.checked = false; });
+  document.getElementById("alert").hidden = true;
+  document.getElementById("output").innerHTML = '<p class="empty">' + T().empty + '</p>';
+  emptyLines();
+  OUT = { script:"", record:"", memo:"" };
+});
+document.getElementById("output").addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest("button[data-act]") : null;
+  if (!b) return;
+  var key = b.getAttribute("data-t");
+  var text = OUT[key];
+  if (!text) return;
+  if (b.getAttribute("data-act") === "copy") copyText(text);
+  else download(text, T().names[key]);
+});
+document.querySelectorAll(".lang button").forEach(function(b){
+  b.addEventListener("click", function(){ applyLang(b.getAttribute("data-lang")); });
+});
+
+/* 初始語言：URL 參數 > 儲存值 > 系統語言 > 繁中 */
+(function(){
+  var q = null;
+  try { q = new URLSearchParams(location.search).get("lang"); } catch(e){}
+  var s = null;
+  try { s = localStorage.getItem("ir_lang"); } catch(e){}
+  var nav = (navigator.language || "").toLowerCase();
+  var lang = q || s || (nav.indexOf("zh") === 0 ? "zh" : (nav ? "en" : "zh"));
+  if (lang !== "zh" && lang !== "en") lang = "zh";
+  applyLang(lang);
+})();
+</script>
+</body>
+</html>

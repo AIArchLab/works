@@ -1,0 +1,3 @@
+v2.12 current verification: see c4-mutation-results.txt.
+Only mutant 1 has been rerun in this revision. The full 126-mutant suite has NOT been rerun.
+Historical v2.11 claims are preserved separately and are not current verification evidence.
