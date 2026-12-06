@@ -1,15 +1,15 @@
-Mutation test output, v2.17. node test-harness.js index.html --mutate.
-Method, as run this round: the whole 175-mutant list was run in full against v2.17 in 3 parallel ranges (MUT_FROM/MUT_TO = 1-58, 59-117, 118-175), throttled so no run hit the 300 s limit. Every mutant runs the ENTIRE suite to completion (the full 17,280-combination oracle matrix and every other check), no sampling, and prints one verdict line. A mutant counts as run only if its process started; none failed to start. No mutant crashed or timed out.
-Honest account: the FIRST v2.17 full pass was not clean. (a) 12 mutants were not planted because the page now passes every template replacement as a function and their search text no longer matched; (b) 3 new version-check mutants survived because the copy path has two layers of version checks that cover each other (removing one is equivalent); (c) 3 mutants ("Reset button not bound", "copy and download buttons not bound", "language buttons not bound") crashed the new clipboard tests with a TypeError, which counts as not killed. Fixes: mutant text is normalised the same way as the page, the equivalent mutants were rewritten to remove both layers or to change the version handed to the fallback, and the new tests tolerate unbound buttons. All 175 were then planted-checked and the whole list was run again from scratch; the lines below are from that second full run.
-New this round (161-173): raw replacement parameters (memo subject, event line, system lines, organisation), braces not encoded, not decoded, and the version-check mutants. 174 and 175 are the former 161 and 162.
+Mutation test output, v2.18. node test-harness.js index.html --mutate.
+Method, as run this round: the whole 190-mutant list was run in full against v2.18 in 3 parallel ranges (MUT_FROM/MUT_TO = 1-63, 64-126, 127-190), throttled so no run hit the 300 s limit. Every mutant runs the ENTIRE suite to completion (the full 17,280-combination oracle matrix and every other check), no sampling, and prints one verdict line. A mutant counts as run only if its process started; none failed to start. No mutant crashed or timed out.
+Honest account: in that full run mutant 182 ("call time shows an entered notice time for the insurer too") SURVIVED, because the oracle matrix only enters an actual notice time for banks. A targeted test was added (4 call-time cases per language: insurer and bank, with and without an entered notice time), after which mutant 182 was re-run alone and killed. The line for 182 below is from that re-run. The other 189 lines are from the full run, which used the test file as it was before this added test; the added test only adds checks (627 checks became 635), so it cannot turn a killed mutant into a survivor, but those 189 were not re-run on the final test file.
+New this round (174-188): each basis line dropped in each draft, wrong time named (discovery instead of occurrence or confirmation, confirmation instead of actual notice, discovery instead of leak time), wrong wording when the value is known, call time placeholder kept, call time claimed for the insurer, card basis dropped. 189 and 190 are the former 161 and 162. Mutants 119 and 128 were re-written because the code around them changed.
 
-SUMMARY: mutants 175 of 175 killed by an assertion, 0 survived, 0 not planted, 0 not started, 0 crashed or timed out.
+SUMMARY: mutants 190 of 190 killed by an assertion, 0 survived, 0 not planted, 0 not started, 0 crashed or timed out (189 in the full run, 182 in its re-run).
 
 killed     1 record panel not rendered  <- KILLED: 18 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactl
 killed     2 alert text cleared  <- KILLED: 1 assertion(s) failed; first: common defects: 28 cases withhold everything and clear stale output (1 r
 killed     3 deadline cards not cleared after block  <- KILLED: 1 assertion(s) failed; first: common defects: 28 cases withhold everything and clear stale output (2 r
-killed     4 bank A2 stand-in start = discovery instead of confirmation  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (832 found)
-killed     5 insurer A2 stand-in start = confirmation instead of discovery  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (1440 found)
+killed     4 bank A2 stand-in start = discovery instead of confirmation  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (4288 found)
+killed     5 insurer A2 stand-in start = confirmation instead of discovery  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (6624 found)
 killed     6 30 minute rule becomes 31  <- KILLED: 12 assertion(s) failed; first: ins case 1 A1
 killed     7 72 hour rule becomes 71  <- KILLED: 20 assertion(s) failed; first: ins case 1 B (no leak time: carries the provisional mark)
 killed     8 7 business days becomes 6  <- KILLED: 15 assertion(s) failed; first: ins case 1 A2
@@ -46,7 +46,7 @@ killed    38 deposit insurer mailbox changed  <- KILLED: 2 assertion(s) failed; 
 killed    39 bank online system code changed  <- KILLED: 2 assertion(s) failed; first: contacts (zh): bank text has WB020W
 killed    40 HTML escaping of & removed  <- KILLED: 4 assertion(s) failed; first: escaping (zh/bank): markup typed into a field is shown as text
 killed    41 HTML escaping of < removed  <- KILLED: 4 assertion(s) failed; first: escaping (zh/bank): markup typed into a field is shown as text
-killed    42 English weekday names shifted  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (20912 found)
+killed    42 English weekday names shifted  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (41328 found)
 killed    43 official holiday 2026-09-28 changed  <- KILLED: 1 assertion(s) failed; first: case 2 holidays
 killed    44 download file names changed  <- KILLED: 1 assertion(s) failed; first: file names (zh)
 killed    45 verification date changed  <- KILLED: 6 assertion(s) failed; first: verified date
@@ -132,7 +132,7 @@ killed   124 blocked A premise missing in the memo  <- KILLED: 2 assertion(s) fa
 killed   125 blocked B premise missing in the memo  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
 killed   126 memo status line C conclusion inverted  <- KILLED: 3 assertion(s) failed; first: memo section 2 does not say C is handled immediately when pending or non
 killed   127 memo section 4 C conclusion inverted  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
-killed   128 memo C conclusion inverted in both places at once  <- KILLED: 3 assertion(s) failed; first: memo section 2 does not say C is handled immediately when pending or non
+killed   128 memo status-line C written as established when there is no compromise  <- KILLED: 3 assertion(s) failed; first: memo section 2 does not say C is handled immediately when pending or non
 killed   129 memo status-line C written as no-compromise although established  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
 killed   130 memo item 2 notice-duty text itself inverted  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
 killed   131 memo item 4 notice-duty text itself inverted  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
@@ -178,5 +178,20 @@ killed   170 clipboard failure path hands the current version to the fallback co
 killed   171 clearing the drafts does not change the draft version  <- KILLED: 28 assertion(s) failed; first: UI (zh): delayed clipboard failure after "edit input" does not copy the
 killed   172 generating does not change the draft version  <- KILLED: 4 assertion(s) failed; first: UI (zh): delayed clipboard failure after "regenerate" does not copy the 
 killed   173 copy success confirmation compares with itself instead of the draft version  <- KILLED: 16 assertion(s) failed; first: UI (zh): delayed clipboard success after "edit input" shows no confirma
-killed   174 editing a field voids only the script and record, not the memo, when the phone script is empty  <- KILLED: 4 assertion(s) failed; first: UI (zh): A and B blocked, editing a field (input) voids the record and m
-killed   175 editing a field does nothing when the phone script is empty  <- KILLED: 16 assertion(s) failed; first: UI (zh): A only blocked, editing a field (input) voids the record and m
+killed   174 script drops the line A written report basis line  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (5760 found)
+killed   175 script drops the line A call basis line  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (4608 found)
+killed   176 memo drops the line A call basis line  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (4608 found)
+killed   177 memo drops the line A written report basis line  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (5760 found)
+killed   178 memo drops the line B basis line  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (9600 found)
+killed   179 record drops the line B basis line after the due time  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (4800 found)
+killed   180 record drops the line B basis line after the estimate  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (4800 found)
+killed   181 bank call time keeps the placeholder although the actual notice time was entered  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (1152 found)
+killed   182 call time shows an entered notice time for the insurer too  <- KILLED: 2 assertion(s) failed; first: UI (zh): ins script call time line with an entered notice time stays a p
+killed   183 line A written report basis names the discovery time instead of the occurrence time  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (12096 found)
+killed   184 line A written report basis names the confirmation time instead of the actual notice time (bank)  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (3456 found)
+killed   185 line A written report basis always uses the not-entered wording  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (8640 found)
+killed   186 line B basis names the discovery time although the leak time was entered  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (8640 found)
+killed   187 line A call basis names the discovery time instead of the confirmation time  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (6912 found)
+killed   188 deadline cards do not show the basis line  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (12160 found)
+killed   189 editing a field voids only the script and record, not the memo, when the phone script is empty  <- KILLED: 4 assertion(s) failed; first: UI (zh): A and B blocked, editing a field (input) voids the record and m
+killed   190 editing a field does nothing when the phone script is empty  <- KILLED: 16 assertion(s) failed; first: UI (zh): A only blocked, editing a field (input) voids the record and m
