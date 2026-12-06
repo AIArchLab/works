@@ -41,7 +41,7 @@ function makeCtx() {
   return { ctx, els, el };
 }
 
-let pass = 0, fail = 0;
+let pass = 0, fail = 0, mutFirst = "";
 // ===== Mutation self-test: node test-harness.js index.html --mutate =====
 // Plants one deliberate defect at a time into a copy of the page. Every mutant must make this suite fail.
 if (process.argv.includes("--mutate")) {
@@ -186,49 +186,67 @@ if (process.argv.includes("--mutate")) {
     ["blocked B line shows no status placeholder in the memo", "L.bBlk ? D.m3bBlk", "false ? D.m3bBlk"],
     ["blocked A premise missing in the memo", "L.aBlk ? D.eA_blk", "false ? D.eA_blk"],
     ["blocked B premise missing in the memo", "L.bBlk ? D.eB_blk", "false ? D.eB_blk"],
+    // v2.12: the memo C conclusion must follow the compromise status in both places it appears
+    ["memo status line C conclusion inverted", "L.cBlk ? D.m3cBlk : v.pd === \"no\" ? D.m3cNo :", "L.cBlk ? D.m3cBlk : v.pd === \"no\" ? D.m3cYes :"],
+    ["memo section 4 C conclusion inverted", "L.cBlk ? D.m4dBlk : v.pd === \"no\" ? D.m4dNo :", "L.cBlk ? D.m4dBlk : v.pd === \"no\" ? D.m4d :"],
+    ["memo C conclusion inverted in both places at once", ".replace(\"{c}\", L.cBlk ? D.m3cBlk : v.pd === \"no\" ? D.m3cNo : v.pd === \"pending\" ? D.m3cPend : D.m3cYes));\n  o.push(\"   \" + D.m3c);\n  o.push(\"   \" + (L.aBlk ? D.m3dBlk : L.a1.off ? D.m3dOff : L.aState === \"pending\" ? D.m3dPend : D.m3d));\n  o.push(\"\");\n  o.push(D.m4);\n  o.push(\"   \" + (L.aBlk ? D.m4aBlk : D.m4a.replace(\"{h}\", HOT()) + L.a1.cutoff));\n  o.push(\"   \" + (L.aBlk ? D.m4bBlk : D.m4b + (L.a2.off ? L.a2.text : L.a2.cutoff + \" \" + D.m4bline.replace(\"{n}\", CFG.bizDays).replace(\"{h}\", L.a2.basis))));\n  if (L.a2.manualNote) o.push(\"   \" + L.a2.manualNote);\n  o.push(\"   \" + (L.bBlk ? D.m4cBlk : D.m4c + (v.major || v.pd === \"no\" ? L.b.cutoff : L.b.est) + (v.major ? (L.b.leakKnown ? D.m4cyesLeak : D.m4cyes) : v.pd === \"no\" ? D.m4cno : (L.b.leakKnown ? D.m4cpendLeak : D.m4cpendStand))));\n  o.push(\"   \" + (L.cBlk ? D.m4dBlk : v.pd === \"no\" ? D.m4dNo : v.pd === \"pending\" ? D.m4dPend : D.m4d));", ".replace(\"{c}\", L.cBlk ? D.m3cBlk : v.pd === \"no\" ? D.m3cYes : v.pd === \"pending\" ? D.m3cPend : D.m3cYes));\n  o.push(\"   \" + D.m3c);\n  o.push(\"   \" + (L.aBlk ? D.m3dBlk : L.a1.off ? D.m3dOff : L.aState === \"pending\" ? D.m3dPend : D.m3d));\n  o.push(\"\");\n  o.push(D.m4);\n  o.push(\"   \" + (L.aBlk ? D.m4aBlk : D.m4a.replace(\"{h}\", HOT()) + L.a1.cutoff));\n  o.push(\"   \" + (L.aBlk ? D.m4bBlk : D.m4b + (L.a2.off ? L.a2.text : L.a2.cutoff + \" \" + D.m4bline.replace(\"{n}\", CFG.bizDays).replace(\"{h}\", L.a2.basis))));\n  if (L.a2.manualNote) o.push(\"   \" + L.a2.manualNote);\n  o.push(\"   \" + (L.bBlk ? D.m4cBlk : D.m4c + (v.major || v.pd === \"no\" ? L.b.cutoff : L.b.est) + (v.major ? (L.b.leakKnown ? D.m4cyesLeak : D.m4cyes) : v.pd === \"no\" ? D.m4cno : (L.b.leakKnown ? D.m4cpendLeak : D.m4cpendStand))));\n  o.push(\"   \" + (L.cBlk ? D.m4dBlk : v.pd === \"no\" ? D.m4d : v.pd === \"pending\" ? D.m4dPend : D.m4d));"],
   ];
   const fs = require("fs");
   const src = fs.readFileSync(file, "utf8");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mut-"));
   const lo = Number(process.env.MUT_FROM || 1) - 1, hi = Number(process.env.MUT_TO || MUT.length);
-  const cmds = [];
   const planted = {};
   MUT.forEach(([name, find, to], i) => {
     if (i < lo || i >= hi) return;
     if (src.split(find).length - 1 < 1) return;
     fs.writeFileSync(path.join(dir, "m" + i + ".html"), src.split(find).join(to));
     planted[i] = true;
-    cmds.push(`MUTANT=1 timeout 75 ${process.execPath} ${__filename} ${dir}/m${i}.html > ${dir}/m${i}.out 2> ${dir}/m${i}.err; echo $? > ${dir}/m${i}.code`);
   });
-  if (!process.env.MUT_NOBASE) cmds.push(`MUTANT=1 ${process.execPath} ${__filename} ${file} > ${dir}/base.out 2> ${dir}/base.err; echo $? > ${dir}/base.code`);
-  fs.writeFileSync(path.join(dir, "cmds.txt"), cmds.join("\n") + "\n");
-  cp.spawnSync("sh", ["-c", `tr '\\n' '\\0' < ${dir}/cmds.txt | xargs -0 -P 2 -I{} sh -c '{}'`], { stdio: "inherit" });
+  // every mutant runs the ENTIRE suite to completion: the full 17,280-combination oracle matrix and every other check, no sampling, no stop at the first failed assertion.
+  // A mutant prints one verdict line at the end: "KILLED: n assertion(s) failed; first: ..." or "SURVIVED: all n checks passed". A crash (no verdict line) is NOT a kill.
+  const TIMEOUT = Number(process.env.MUT_TIMEOUT || 300), PAR = Number(process.env.MUT_PAR || 2), CHUNK = Number(process.env.MUT_CHUNK || 10);
   const rd = (f) => { try { return fs.readFileSync(path.join(dir, f), "utf8"); } catch (e) { return ""; } };
+  if (!process.env.MUT_NOBASE) cp.spawnSync("sh", ["-c", `MUTANT=1 ${process.execPath} ${__filename} ${file} > ${dir}/base.out 2> ${dir}/base.err; echo $? > ${dir}/base.code`], { stdio: "inherit" });
   console.log("baseline (unmutated page): " + (process.env.MUT_NOBASE ? "not re-run in this batch (run separately)" : rd("base.code").trim() === "0" ? "passes" : "FAILS, mutation test void"));
   let killed = 0, ran = 0, errors = 0; const surv = [];
   MUT.forEach(([name], i) => {
-    if (i < lo || i >= hi) return;
+    if (i < lo || i >= hi || planted[i]) return;
+    ran++; console.log(`NOT PLANTED ${String(i + 1).padStart(3)} ${name}`); surv.push(name);
+  });
+  const classify = (i) => {
+    const name = MUT[i][0];
     ran++;
-    if (!planted[i]) { console.log(`NOT PLANTED ${String(i + 1).padStart(2)} ${name}`); surv.push(name); return; }
     const code = rd("m" + i + ".code").trim();
-    const hit = rd("m" + i + ".out").split("\n").find((l) => /^KILLED by /.test(l));
+    const hit = rd("m" + i + ".out").split("\n").find((l) => /^KILLED(:| by) /.test(l));
     if (code !== "0" && hit) {
       killed++;
-      console.log(`killed   ${String(i + 1).padStart(2)} ${name}  <- ${hit.slice(0, 110)}`);
+      console.log(`killed   ${String(i + 1).padStart(3)} ${name}  <- ${hit.slice(0, 110)}`);
     } else if (code !== "0") {
-      // the suite stopped without any assertion catching the defect: a crash is NOT a kill
+      // the suite ended without any assertion catching the defect (crash or timeout): NOT a kill
       errors++; surv.push(name);
-      const why = (rd("m" + i + ".err").split("\n").find((l) => /Error/.test(l)) || "no assertion line").slice(0, 100);
-      console.log(`ERROR    ${String(i + 1).padStart(2)} ${name}  <- crashed without an assertion (${why}); counted as NOT killed`);
-    } else { surv.push(name); console.log(`SURVIVED ${String(i + 1).padStart(2)} ${name}`); }
-  });
+      const why = (rd("m" + i + ".err").split("\n").find((l) => /Error/.test(l)) || "no verdict line (crash or timeout)").slice(0, 100);
+      console.log(`ERROR    ${String(i + 1).padStart(3)} ${name}  <- ${why}; counted as NOT killed`);
+    } else { surv.push(name); console.log(`SURVIVED ${String(i + 1).padStart(3)} ${name}`); }
+  };
+  const ids = Object.keys(planted).map(Number).sort((a, b) => a - b);
+  for (let c0 = 0; c0 < ids.length; c0 += CHUNK) {
+    const chunk = ids.slice(c0, c0 + CHUNK);
+    const cmds = chunk.map((i) => `MUTANT=1 timeout ${TIMEOUT} ${process.execPath} ${__filename} ${dir}/m${i}.html > ${dir}/m${i}.out 2> ${dir}/m${i}.err; echo $? > ${dir}/m${i}.code`);
+    fs.writeFileSync(path.join(dir, "cmds.txt"), cmds.join("\n") + "\n");
+    cp.spawnSync("sh", ["-c", `tr '\\n' '\\0' < ${dir}/cmds.txt | xargs -0 -P ${PAR} -I{} sh -c '{}'`], { stdio: "inherit" });
+    const k0 = killed, e0 = errors, s0 = surv.length;
+    chunk.forEach(classify);
+    console.log(`chunk ${chunk[0] + 1}-${chunk[chunk.length - 1] + 1}: ${killed - k0} killed, ${errors - e0} crashed/timed out, ${surv.length - s0 - (errors - e0)} survived`);
+  }
   console.log(`mutants run: ${ran} of ${MUT.length}, killed by an assertion: ${killed}, crashed without assertion: ${errors}, survived or not planted: ${surv.length - errors}`);
   process.exit(surv.length || (!process.env.MUT_NOBASE && rd("base.code").trim() !== "0") ? 1 : 0);
 }
 
 function check(name, cond, detail) {
   if (cond) pass++; else {
-    if (process.env.MUTANT) { console.log("KILLED by check: " + name); process.exit(1); } fail++; console.log("FAIL " + name + (detail ? "  :: " + detail : "")); }
+    fail++; if (!mutFirst) mutFirst = name;
+    console.log("FAIL " + name + (detail ? "  :: " + detail : ""));
+  }
 }
 
 function run(o) {
@@ -489,7 +507,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
     check(`v2.3 (${lang}) ins pending: A1 note is conditional, not 'must'`, /若 A 線成立|If line A applies/.test(p.L.a1.note) && !/^客戶權益受損，須於|^Customer rights harmed/.test(p.L.a1.note), p.L.a1.note);
     check(`v2.3 (${lang}) pending B estimate has the mark once in memo`, (p.OUT.memo.split("\n").filter(l => /72|B 線|line B|\(c\) Line B|（三）B/.test(l) && /2026-12-10/.test(l)).join("").match(/保守試算|conservative estimate/g) || []).length === 1, "");
   }
-  check("v2.11 footer version", /v2\.11/.test(html) && !/v2\.10/.test(html));
+  check("v2.12 footer version", /v2\.12/.test(html) && !/v2\.11/.test(html));
 
   // ===== v2.4 additions =====
   for (const lang of ["zh", "en"]) {
@@ -716,7 +734,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
       if (!oh.includes(vm.runInContext("T().emptyMissing", r.ctx)) || oh.includes('class="doc"')) note("B6 output panel not cleared after block", tag);
     };
     const viol = {}; let combos = 0, blockedSeen = 0, blockedExp = 0, rendered = 0, partialSeen = 0, partialExp = 0;
-    const note = (k, d) => { if (process.env.MUTANT) { console.log("KILLED by matrix rule: " + k); process.exit(1); } (viol[k] = viol[k] || []).push(d); };
+    const note = (k, d) => { (viol[k] = viol[k] || []).push(d); };
     const list = [];
     for (const lang of ["zh", "en"]) for (const sector of ["ins", "bank"])
       for (const harm of ["yes", "no", "pending"]) for (const impact of (sector === "ins" ? ["yes", "no", "pending"] : [""]))
@@ -724,10 +742,8 @@ for (const [n, o, a1, a2, b, manual] of ins) {
           for (const pd of ["yes", "no", "pending"]) for (const major of [true, false]) for (const leak of ["blank", "valid", "early"])
             for (const tm of TIMES) for (const cn of COUNTS) for (const cfm of ["ok", "blank"])
               list.push({ lang, sector, harm, impact, occurSet, repSet, pd, major, leak, tm, cn, cfm });
-    // mutation mode: visit the combinations in a scrambled, deterministic order so a defect is met early (same set, same checks)
-    const scr = process.env.MUTANT ? list.map((_, i) => list[(i * 7919) % list.length]) : list;
-    const order = process.env.MUTANT && !process.env.MUT_FULL ? scr.filter((_, i) => ((Math.imul(i + 1, 2654435761) >>> 0) >>> 12) % 12 === 0) : scr;
-    for (const c of order) {
+    // every run visits every combination in a fixed order, mutation runs included: no sampling, no early stop
+    for (const c of list) {
       combos++;
       const { lang, sector, harm, impact, occurSet, repSet, pd, major, leak, tm, cn, cfm } = c, X = LIT[lang];
       const FOUND = tm.found, CONF = tm.conf;
@@ -890,6 +906,17 @@ for (const [n, o, a1, a2, b, manual] of ins) {
         if (pd === "yes" ? !yesRe.test(tl) : (!pendRe.test(tl) || yesRe.test(tl))) note("C record timing wording vs pd", `${tag} :: ${tl.slice(0, 100)}`);
         if (recL.some((l) => l.includes(X.pdNoLine))) note("C record shows pd=no note outside pd=no", tag);
       }
+      // ---- memo C conclusion, checked independently of the page branches in both places it appears
+      {
+        const D = vm.runInContext("T().doc", r.ctx);
+        const wantC = pd === "yes" ? "yes" : pd === "no" ? "no" : "pend";
+        const m4dL = mline(/^\(d\) Line C |^（四）C 線/);
+        const cls1 = (line, cands) => { const hit = cands.filter(([k, s]) => s && line.includes(s)); return hit.length === 1 ? hit[0][0] : "ambiguous:" + hit.length; };
+        const g1 = cls1(st, [["blk", D.m3cBlk], ["no", D.m3cNo], ["pend", D.m3cPend], ["yes", D.m3cYes]]);
+        const g2 = cls1(m4dL, [["blk", D.m4dBlk], ["no", D.m4dNo], ["pend", D.m4dPend], ["yes", D.m4d]]);
+        if (g1 !== wantC) note("C1 memo status-line C conclusion does not follow pd", `${tag} want=${wantC} got=${g1} :: ${st.slice(0, 140)}`);
+        if (g2 !== wantC) note("C2 memo section-4 C conclusion does not follow pd", `${tag} want=${wantC} got=${g2} :: ${m4dL.slice(0, 140)}`);
+      }
       // ---- record: occurrence/discovery lines
       if (occurSet) { if (recHas(X.whenSet(OCC)) !== 1 || R.includes(X.whenNo)) note("T1 record occurrence line", tag); }
       else if (recHas(X.whenNo) !== 1 || recHas(X.foundRef(FOUND)) !== 1) note("T2 record occurrence/discovery lines", tag);
@@ -930,7 +957,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
     // ===== Whole-system property: any combination of one defect per line (A, B, C) blocks exactly those lines and nothing else =====
     {
       const viol2 = {}; let runs = 0;
-      const note2 = (k, d) => { if (process.env.MUTANT) { console.log("KILLED by matrix rule: " + k); process.exit(1); } (viol2[k] = viol2[k] || []).push(d); };
+      const note2 = (k, d) => { (viol2[k] = viol2[k] || []).push(d); };
       const ADEF = { ins: [["confirm blank", { confirm: "" }], ["confirm before discovery", { confirm: "2026-12-07T08:00" }]], bank: [["confirm blank", { confirm: "" }], ["confirm before discovery", { confirm: "2026-12-07T08:00" }], ["report before confirm", { report: "2026-12-07T09:00" }]] };
       const BDEF = [["early leak", "early"], ["unreadable leak", "garbage"], ["pd=no with major", "pdno"]];
       for (const lang of ["zh", "en"]) for (const sector of ["ins", "bank"]) for (const harm of ["yes", "no", "pending"]) for (const pd of ["yes", "no", "pending"]) for (const major of [true, false])
@@ -955,12 +982,12 @@ for (const [n, o, a1, a2, b, manual] of ins) {
           indepCheck(r, tw, bl, tag, note2);
         }
       const ks = Object.keys(viol2);
-      check(`whole-system independence: ${runs} defect combinations, each blocks exactly its own lines (${ks.length ? ks.length + " rule groups violated" : "0 violations"})`, runs > 1000 && ks.length === 0, ks.map((k) => `${k} x${viol2[k].length}: ${viol2[k].slice(0, 2).join(" ;; ")}`).join("\n    "));
+      check(`whole-system independence: ${runs} defect combinations, each blocks exactly its own lines (${ks.length ? ks.length + " rule groups violated" : "0 violations"})`, runs === 1554 && ks.length === 0, ks.map((k) => `${k} x${viol2[k].length}: ${viol2[k].slice(0, 2).join(" ;; ")}`).join("\n    "));
     }
     // ===== Defects shared by every line withhold everything, and nothing stale survives =====
     {
       const viol3 = {}; let n3 = 0;
-      const note3 = (k, d) => { if (process.env.MUTANT) { console.log("KILLED by check: " + k); process.exit(1); } (viol3[k] = viol3[k] || []).push(d); };
+      const note3 = (k, d) => { (viol3[k] = viol3[k] || []).push(d); };
       const COMMON = [["organisation blank", { org: "" }], ["discovery blank", { found: "" }], ["incident type blank", { type: "x" }, true], ["affected people blank", { count: "" }], ["occurrence after discovery", { occur: "2026-12-07T10:00" }], ["bad count while pd=yes", { pd: "yes", ng: "abc" }], ["bad special count while pd=yes", { pd: "yes", ns: "-1" }], ["bad extra holiday", { extra: "garbage line" }]];
       for (const lang of ["zh", "en"]) for (const sector of ["ins", "bank"]) for (const [name, o, skip] of COMMON) {
         if (skip) continue;
@@ -971,11 +998,11 @@ for (const [n, o, a1, a2, b, manual] of ins) {
         fullBlockCheck(r, `${lang}/${sector}/${name}`, note3);
       }
       const k3 = Object.keys(viol3);
-      check(`common defects: ${n3} cases withhold everything and clear stale output (${k3.length ? k3.length + " rule groups violated" : "0 violations"})`, n3 >= 28 && k3.length === 0, k3.map((k) => `${k} x${viol3[k].length}: ${viol3[k].slice(0, 2).join(" ;; ")}`).join("\n    "));
+      check(`common defects: ${n3} cases withhold everything and clear stale output (${k3.length ? k3.length + " rule groups violated" : "0 violations"})`, n3 === 28 && k3.length === 0, k3.map((k) => `${k} x${viol3[k].length}: ${viol3[k].slice(0, 2).join(" ;; ")}`).join("\n    "));
     }
 
     const expectedCombos = 2 * (9 * 2 + 3 * 2 * 2) * 3 * 2 * 3 * TIMES.length * COUNTS.length * 2;
-    if (!process.env.MUTANT || process.env.MUT_FULL) check(`oracle matrix: exactly ${expectedCombos} combinations`, combos === expectedCombos, `got ${combos}`);
+    check(`oracle matrix: exactly ${expectedCombos} combinations`, combos === expectedCombos, `got ${combos}`);
     check(`oracle matrix: blocked combinations ${blockedExp} all verified blocked (${blockedSeen}), ${rendered} rendered`, blockedSeen === blockedExp && partialSeen === partialExp && partialExp > 0 && blockedSeen + partialSeen + rendered === combos, `exp ${blockedExp} seen ${blockedSeen} partial ${partialSeen}/${partialExp} rendered ${rendered}`);
     check(`oracle matrix: ${partialSeen} partial-block combinations (one line blocked, the others independent) all checked against their unblocked twin`, partialSeen === partialExp && partialSeen > 0);
     check(`oracle matrix: 0 violations (${nViol} found)`, keys.length === 0, keys.map((k) => `${k} x${viol[k].length}: ${viol[k].slice(0, 2).join(" ;; ")}`).join("\n    "));
@@ -1026,7 +1053,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
     check(`UI (${lang}): a language-switch event does not void the output`, tt("OUT.script") !== "");
     doc.l.input({ target: { closest: () => null } });
     check(`UI (${lang}): editing a field voids the earlier output`, tt("OUT.script") === "" && r.els.output.innerHTML.includes(tt("T().stale")), r.els.output.innerHTML.slice(0, 80));
-    r.el("btnGen").handlers.click();
+    if (r.el("btnGen").handlers.click) r.el("btnGen").handlers.click();
     doc.l.change({ target: { closest: () => null } });
     check(`UI (${lang}): a change event also voids the output`, tt("OUT.script") === "");
     // sector switch and language buttons
@@ -1117,4 +1144,9 @@ for (const [n, o, a1, a2, b, manual] of ins) {
   check("copy success is reported", cf.el("toast").textContent === vm.runInContext("T().copied", cf.ctx));
 }
 console.log(`${pass} passed, ${fail} failed`);
+if (process.env.MUTANT) {
+  if (fail) { console.log(`KILLED: ${fail} assertion(s) failed; first: ${mutFirst}`); process.exit(1); }
+  console.log(`SURVIVED: all ${pass} checks passed`);
+  process.exit(0);
+}
 process.exit(fail ? 1 : 0);
