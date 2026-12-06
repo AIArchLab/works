@@ -205,6 +205,16 @@ if (process.argv.includes("--mutate")) {
     ["memo status line repeats the B line name when B is blocked (zh)", 'm3bBlk: "未計算"', 'm3bBlk: "B 線未計算"'],
     ["memo status line repeats the C line name when C is blocked (en)", 'm3cBlk: "not calculated"', 'm3cBlk: "line C not calculated"'],
     ["memo status line repeats the A line name when A is blocked (zh)", 'm3phoneBlk: "未計算"', 'm3phoneBlk: "電話通報未計算"'],
+    // v2.15: Pie's round-14 escapes (a contradicting sentence beside the correct C sentence, three places; a full-width space inside a repeated line name) and same-family variants
+    ["memo gets a contradicting sentence on its own line below the section-4 C line (zh)", '  o.push("   " + D.m4e);', '  o.push("   本案不必通知當事人。");\n  o.push("   " + D.m4e);'],
+    ["memo gets a contradicting sentence on its own line below the section-4 C line (en)", '  o.push("   " + D.m4e);', '  o.push("   No data subject notice is required.");\n  o.push("   " + D.m4e);'],
+    ["memo status line gets a contradicting sentence before the correct C sentence (zh)", '；C 線{c}。', '；C 線本案不必通知當事人。{c}。'],
+    ["memo status line gets a contradicting sentence before the correct C sentence (en)", '; line C {c}.', '; line C No data subject notice is required. {c}.'],
+    ["memo premise line gets a contradicting sentence before the correct C sentence", '(L.cBlk ? D.eC_blk :', '"本案不必通知當事人；" + (L.cBlk ? D.eC_blk :'],
+    ["memo premise line gets a contradicting sentence before the correct C sentence (en)", '(L.cBlk ? D.eC_blk :', '"No data subject notice is required; " + (L.cBlk ? D.eC_blk :'],
+    ["memo status line repeats the B line name behind a full-width space when B is blocked (zh)", 'm3bBlk: "未計算"', 'm3bBlk: "　B 線未計算"'],
+    ["memo status line repeats the B line name behind a line break when B is blocked (zh)", 'm3bBlk: "未計算"', 'm3bBlk: "\\nB 線未計算"'],
+    ["memo status line repeats the C line name behind a separator when C is blocked (en)", 'm3cBlk: "not calculated"', 'm3cBlk: "line C; line C not calculated"'],
   ];
   const fs = require("fs");
   const src = fs.readFileSync(file, "utf8");
@@ -229,10 +239,10 @@ if (process.argv.includes("--mutate")) {
   if (!process.env.MUT_NOBASE) cp.spawnSync("sh", ["-c", `MUTANT=1 ${process.execPath} ${__filename} ${file} > ${dir}/base.out 2> ${dir}/base.err; echo $? > ${dir}/base.code`], { stdio: "inherit" });
   console.log("baseline (unmutated page): " + (process.env.MUT_NOBASE ? "not re-run in this batch (run separately)" : rd("base.code").trim() === "0" ? "passes" : "FAILS, mutation test void"));
   console.log(`batching: PAR=${PAR} CHUNK=${CHUNK} TIMEOUT=${TIMEOUT}s; run a subset with MUT_FROM=<first> MUT_TO=<last> (1-based, inclusive); results print after every chunk of ${CHUNK}`);
-  let killed = 0, ran = 0, errors = 0; const surv = [];
+  let killed = 0, ran = 0, errors = 0, notPlanted = 0, survived = 0; const surv = [];
   MUT.forEach(([name], i) => {
     if (i < lo || i >= hi || planted[i]) return;
-    ran++; console.log(`NOT PLANTED ${String(i + 1).padStart(3)} ${name}`); surv.push(name);
+    notPlanted++; console.log(`NOT PLANTED ${String(i + 1).padStart(3)} ${name}`); surv.push(name);
   });
   const classify = (i) => {
     const name = MUT[i][0];
@@ -247,7 +257,7 @@ if (process.argv.includes("--mutate")) {
       errors++; surv.push(name);
       const why = (rd("m" + i + ".err").split("\n").find((l) => /Error/.test(l)) || "no verdict line (crash or timeout)").slice(0, 100);
       console.log(`ERROR    ${String(i + 1).padStart(3)} ${name}  <- ${why}; counted as NOT killed`);
-    } else { surv.push(name); console.log(`SURVIVED ${String(i + 1).padStart(3)} ${name}`); }
+    } else { survived++; surv.push(name); console.log(`SURVIVED ${String(i + 1).padStart(3)} ${name}`); }
   };
   const ids = Object.keys(planted).map(Number).sort((a, b) => a - b);
   for (let c0 = 0; c0 < ids.length; c0 += CHUNK) {
@@ -259,9 +269,11 @@ if (process.argv.includes("--mutate")) {
     chunk.forEach(classify);
     console.log(`chunk ${chunk[0] + 1}-${chunk[chunk.length - 1] + 1}: ${killed - k0} killed, ${errors - e0} crashed/timed out, ${surv.length - s0 - (errors - e0)} survived`);
   }
-  console.log(`mutants run: ${ran} of ${hi - lo} selected (range ${fromV}-${toV} of ${MUT.length} in total), killed by an assertion: ${killed}, crashed without assertion: ${errors}, survived or not planted: ${surv.length - errors}`);
-  if (ran === 0 || ran !== hi - lo) console.log(`FAIL: ${ran} mutants run but ${hi - lo} were selected`);
-  process.exit(ran === 0 || ran !== hi - lo || surv.length || (!process.env.MUT_NOBASE && rd("base.code").trim() !== "0") ? 1 : 0);
+  const selected = hi - lo, plantedN = Object.keys(planted).length;
+  console.log(`mutants selected: ${selected} (range ${fromV}-${toV} of ${MUT.length} in total), planted: ${plantedN}, not planted: ${notPlanted}, run: ${ran}, killed by an assertion: ${killed}, crashed or timed out without assertion: ${errors}, survived: ${survived}`);
+  const bad = ran === 0 || notPlanted > 0 || ran !== plantedN || plantedN + notPlanted !== selected || killed !== ran || (!process.env.MUT_NOBASE && rd("base.code").trim() !== "0");
+  if (bad) console.log(`FAIL: not every selected mutant was planted, run and killed${ran === 0 ? " (none was run)" : ""}`);
+  process.exit(bad ? 1 : 0);
 }
 
 function check(name, cond, detail) {
@@ -529,7 +541,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
     check(`v2.3 (${lang}) ins pending: A1 note is conditional, not 'must'`, /若 A 線成立|If line A applies/.test(p.L.a1.note) && !/^客戶權益受損，須於|^Customer rights harmed/.test(p.L.a1.note), p.L.a1.note);
     check(`v2.3 (${lang}) pending B estimate has the mark once in memo`, (p.OUT.memo.split("\n").filter(l => /72|B 線|line B|\(c\) Line B|（三）B/.test(l) && /2026-12-10/.test(l)).join("").match(/保守試算|conservative estimate/g) || []).length === 1, "");
   }
-  check("v2.14 footer version", /v2\.14/.test(html) && !/v2\.13/.test(html));
+  check("v2.15 footer version", /v2\.15/.test(html) && !/v2\.14/.test(html));
 
   // ===== v2.4 additions =====
   for (const lang of ["zh", "en"]) {
@@ -679,7 +691,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
         hdYes: "仍須儘速電話通報", hdNo: "A 線不成立", hdPend: "若認定為重大偶發事件", hdOld: "選「否」僅須儘速電話通報", hdBankNo: "第 7 款不成立",
         m2bYes: (a, b) => `（二）受影響個資：一般個資 ${a} 筆、特種個資 ${b} 筆；類型 〔請填入〕。`, m2bNo: "（二）受影響個資：不適用（已查明沒有個資受侵害）。",
         // v2.13: C-line conclusion and blocked-marker oracle strings are FIXED CONSTANTS typed into this harness, never read from the page under test
-        memoC: { stName: "C 線", stSep: "；", stEnd: "。", stMark: "未計算", dupRe: /([ABC] 線)\1/,
+        memoC: { stName: "C 線", cTalk: /當事人|C\s*線|不必|無須|不需|無需/, stSep: "；", stEnd: "。", stMark: "未計算", dupRe: /([ABC]\s*線)[\s,，、;；:：.。]*\1/,
           pol: ["", "另有立即通知治安或其他有關機關之獨立義務。", "若屬重大偶發事件，另有立即通知治安或其他有關機關之獨立義務，緊急補救不待評估結果。"],
           stBlk: "C 線未計算", stNo: "已查明沒有個資侵害，不適用",
           stPend: "個資侵害待查明；若符合個資法第 12 條要件，查明後即時通知當事人（通知狀態：〔請填列〕）",
@@ -711,7 +723,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
         whenSet: (d) => "Time of incident: " + dtW(d, "en"), whenNo: "Time of incident: unknown, manual review needed", foundRef: (d) => "Discovery time (for reference, not the occurrence time): " + dtW(d, "en"),
         hdYes: "still requires prompt telephone", hdNo: "does not arise", hdPend: "only if it is decided to be a major incidental event", hdOld: "No requires prompt telephone notification with no fixed", hdBankNo: "item 7 is not met",
         m2bYes: (a, b) => `(b) Personal data affected: ${a} general records and ${b} sensitive records. Types: 〔to be completed〕.`, m2bNo: "(b) Personal data affected: not applicable (established that no personal data was compromised).",
-        memoC: { stName: "line C ", stSep: "; ", stEnd: ".", stMark: "not calculated", dupRe: /\b(line [ABC])\s+\1\b/i,
+        memoC: { stName: "line C ", cTalk: /data subject|line\s*C|not required|no need|need not/i, stSep: "; ", stEnd: ".", stMark: "not calculated", dupRe: /\b(line\s*[ABC])[\s,;:.]*\1\b/i,
           pol: ["", " There is also a separate duty to notify the police or other relevant authorities immediately.", " If this is a major incidental event, there is also a separate duty to notify the police or other relevant authorities immediately; emergency remedial action does not wait for the assessment."],
           stBlk: "line C not calculated", stNo: "no compromise found, not applicable",
           stPend: "compromise still being established; if the Article 12 conditions are met, notify data subjects promptly once established (notice status: [complete])",
@@ -747,6 +759,13 @@ for (const [n, o, a1, a2, b, manual] of ins) {
       if (s4l !== s4w) note(pre + "a memo section-4 C line is not exactly the expected sentence", `${tag} want=${s4w} got=${s4l.slice(0, 200)}`);
       if (!sline.endsWith(MC.stSep + MC.stName + stw + MC.stEnd)) note(pre + "b memo status-line C segment is not exactly the expected text", `${tag} want tail=${MC.stSep + MC.stName + stw + MC.stEnd} got=${sline.slice(-160)}`);
       if (!MC.pol.some((p) => eline.endsWith((ew + p).trimEnd()))) note(pre + "c memo premise-line C segment is not exactly the expected text", `${tag} want=${ew} got=${eline.slice(-200)}`);
+      // whole-memo scan against fixed constants: the expected class's three C sentences occur exactly once each, no other class's sentence occurs, and once the expected ones are removed no other text in the memo may speak about the data subject notice or about line C
+      {
+        const triple = (c) => [MC.stSep + MC.stName + { blk: MC.stMark, no: MC.stNo, pend: MC.stPend, yes: MC.stYes }[c] + MC.stEnd, { blk: MC.s4Blk, no: MC.s4No, pend: MC.s4Pend, yes: MC.s4Yes }[c], { blk: MC.eBlk, no: MC.eNo, pend: MC.ePend, yes: MC.eYes }[c].trimEnd()];
+        for (const c of ["blk", "no", "pend", "yes"]) triple(c).forEach((t, i) => { const n = memoText.split(t).length - 1; if (n !== (c === cls ? 1 : 0)) note(pre + "e memo C sentence count wrong (" + c + " #" + i + (c === cls ? " expected once" : " must not appear") + ")", `${tag} n=${n} :: ${t.slice(0, 60)}`); });
+        let rest = memoText; for (const t of triple(cls)) rest = rest.replace(t, "");
+        const hit = rest.match(MC.cTalk); if (hit) note(pre + "f memo has an extra statement about line C or the data subject notice", `${tag} :: ${rest.slice(Math.max(0, hit.index - 30), hit.index + 60).replace(/\n/g, "|")}`);
+      }
       if (MC.dupRe.test(memoText)) note(pre + "d memo repeats a line name", `${tag} :: ${(memoText.match(MC.dupRe) || [""])[0]}`);
     };
     const indepCheck = (r, tw, bl, tag, note, pd, X) => {
