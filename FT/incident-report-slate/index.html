@@ -1475,6 +1475,7 @@ function draftMemo(v, L){
 }
 
 /* ===================== 畫面 ===================== */
+var OUTPUT_REVISION = 0;
 var OUT = { script:"", record:"", memo:"" };
 
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
@@ -1504,6 +1505,7 @@ function emptyLines(){
     '<div class="line off"><p class="ln">' + esc(L.c) + '</p><p class="lt">' + esc(L.na) + '</p><p class="lc">—</p></div>';
 }
 function generate(){
+  OUTPUT_REVISION++;
   var v = collect();
   var miss = validate(v);
   var aM = miss.a || [], bM = miss.b || [];
@@ -1545,12 +1547,18 @@ function toast(m){
   setTimeout(function(){ el.classList.remove("on"); }, 1700);
 }
 function copyText(text){
+  var revision = OUTPUT_REVISION;
+  function current(){ return revision === OUTPUT_REVISION; }
+  function fallback(){ if (current()) fallbackCopy(text, revision); }
   if (navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(function(){ toast(T().copied); })
-      .catch(function(){ fallbackCopy(text); });
-  } else fallbackCopy(text);
+    try {
+      navigator.clipboard.writeText(text).then(function(){ if (current()) toast(T().copied); })
+        .catch(function(){ fallback(); });
+    } catch(e){ fallback(); }
+  } else fallback();
 }
-function fallbackCopy(text){
+function fallbackCopy(text, revision){
+  if (revision !== undefined && revision !== OUTPUT_REVISION) return;
   var ta = document.createElement("textarea");
   ta.value = text; ta.style.position = "fixed"; ta.style.top = "-1000px";
   document.body.appendChild(ta); ta.select();
@@ -1580,6 +1588,7 @@ function fillSelect(sel, options, ph, prevOptions){
   sel.value = pi >= 0 ? options[pi] : (options.indexOf(cur) >= 0 ? cur : "");
 }
 function applyLang(lang){
+  OUTPUT_REVISION++;
   var prevLang = LANG;
   LANG = lang;
   var L = T();
@@ -1692,6 +1701,7 @@ function harmDefText(L){
 }
 document.getElementById("f_impact").addEventListener("change", function(){ document.getElementById("t_harm_def").textContent = harmDefText(T()); });
 function markStale(){
+  OUTPUT_REVISION++;
   if (!OUT.script && !OUT.record && !OUT.memo) return;
   OUT = { script:"", record:"", memo:"" };
   document.getElementById("output").innerHTML = '<p class="empty">' + T().stale + '</p>';
@@ -1707,6 +1717,7 @@ function markStale(){
 });
 document.getElementById("btnGen").addEventListener("click", generate);
 document.getElementById("btnReset").addEventListener("click", function(){
+  OUTPUT_REVISION++;
   ["f_org","f_pd","f_impact","f_occur","f_report","f_found","f_leak","f_confirm","f_type","f_sys","f_count","f_n_general","f_n_special",
    "f_data","f_status","f_summary","f_person","f_title","f_tel","f_mail","f_addr","f_extra"].forEach(function(id){
     var e = document.getElementById(id); if (e) e.value = "";

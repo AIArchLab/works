@@ -1,6 +1,0 @@
-baseline (unmutated page): not re-run in this batch (run separately)
-batching: PAR=1 CHUNK=4 TIMEOUT=300s; run a subset with MUT_FROM=<first> MUT_TO=<last> (1-based, inclusive); results print after every chunk of 4
-NOT PLANTED 141 memo status line repeats the A line name when A is blocked (zh)
-mutation accounting: selected=1, planted=0, started=0, completed=0, not_planted=1, crashed_or_timed_out=0
-mutants run: 0 of 1 selected (range 141-141 of 149 in total), killed by an assertion: 0, crashed without assertion: 0, survived or not planted: 1
-FAIL: 0 mutants run but 1 were selected

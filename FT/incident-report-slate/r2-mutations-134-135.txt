@@ -1,7 +1,0 @@
-baseline (unmutated page): not re-run in this batch (run separately)
-batching: PAR=2 CHUNK=4 TIMEOUT=300s; run a subset with MUT_FROM=<first> MUT_TO=<last> (1-based, inclusive); results print after every chunk of 4
-killed   134 memo status-line C written as established although still pending  <- KILLED: 3 assertion(s) failed; first: memo section 2 does not say C is handled immediately when pending or non
-killed   135 memo section-4 C line gets an opposite conclusion appended  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
-chunk 134-135: 2 killed, 0 crashed/timed out, 0 survived
-mutation accounting: selected=2, planted=2, started=2, completed=2, not_planted=0, crashed_or_timed_out=0
-mutants run: 2 of 2 selected (range 134-135 of 149 in total), killed by an assertion: 2, crashed without assertion: 0, survived or not planted: 0

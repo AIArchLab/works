@@ -42,6 +42,8 @@ function makeCtx() {
 }
 
 let pass = 0, fail = 0, mutFirst = "";
+const EXECUTED_PHASES = {main:0, independence:0, common:0};
+const REQUIRED_CHECKS = 623; // Updated only after a complete unmutated baseline.
 // ===== Mutation self-test: node test-harness.js index.html --mutate =====
 // Plants one deliberate defect at a time into a copy of the page. Every mutant must make this suite fail.
 if (process.argv.includes("--mutate")) {
@@ -213,6 +215,8 @@ if (process.argv.includes("--mutate")) {
     ["premise contradiction before first C label (bilingual)", "(L.cBlk ? D.eC_blk :", "(LANG === \"zh\" ? \"本案不必通知當事人。\" : \"No data subject notice is required. \") + (L.cBlk ? D.eC_blk :"],
     ["fourth C line followed by extra contradictory line (bilingual)", "o.push(\"   \" + (L.cBlk ? D.m4dBlk : v.pd === \"no\" ? D.m4dNo : v.pd === \"pending\" ? D.m4dPend : D.m4d));", "o.push(\"   \" + (L.cBlk ? D.m4dBlk : v.pd === \"no\" ? D.m4dNo : v.pd === \"pending\" ? D.m4dPend : D.m4d));\n  o.push(LANG === \"zh\" ? \"本案不必通知當事人。\" : \"No data subject notice is required.\");"],
     ["blocked B label repeats with fullwidth whitespace", "m3bBlk: \"未計算\"", "m3bBlk: \"　B 線未計算\""],
+    ["standalone contradictory line before memo sections and after final blank (bilingual)", "o.push(D.propose);", "o.push(LANG === \"zh\" ? \"本案不必通知當事人。\" : \"No data subject notice is required.\");\n  o.push(D.propose);"],
+    ["delayed clipboard callback ignores output revision", "function current(){ return revision === OUTPUT_REVISION; }", "function current(){ return true; }"],
   ];
   const fs = require("fs");
   const src = fs.readFileSync(file, "utf8");
@@ -230,48 +234,47 @@ if (process.argv.includes("--mutate")) {
     fs.writeFileSync(path.join(dir, "m" + i + ".html"), src.split(find).join(to));
     planted[i] = true;
   });
-  // every mutant runs the ENTIRE suite to completion: the full 17,280-combination oracle matrix and every other check, no sampling, no stop at the first failed assertion.
-  // A mutant prints one verdict line at the end: "KILLED: n assertion(s) failed; first: ..." or "SURVIVED: all n checks passed". A crash (no verdict line) is NOT a kill.
-  const TIMEOUT = Number(process.env.MUT_TIMEOUT || 300), PAR = Number(process.env.MUT_PAR || 1), CHUNK = Number(process.env.MUT_CHUNK || 4);
-  const rd = (f) => { try { return fs.readFileSync(path.join(dir, f), "utf8"); } catch (e) { return ""; } };
-  if (!process.env.MUT_NOBASE) cp.spawnSync("sh", ["-c", `MUTANT=1 ${process.execPath} ${__filename} ${file} > ${dir}/base.out 2> ${dir}/base.err; echo $? > ${dir}/base.code`], { stdio: "inherit" });
-  console.log("baseline (unmutated page): " + (process.env.MUT_NOBASE ? "not re-run in this batch (run separately)" : rd("base.code").trim() === "0" ? "passes" : "FAILS, mutation test void"));
-  console.log(`batching: PAR=${PAR} CHUNK=${CHUNK} TIMEOUT=${TIMEOUT}s; run a subset with MUT_FROM=<first> MUT_TO=<last> (1-based, inclusive); results print after every chunk of ${CHUNK}`);
-  let killed = 0, ran = 0, errors = 0, completed = 0; const surv = [];
-  MUT.forEach(([name], i) => {
-    if (i < lo || i >= hi || planted[i]) return;
-    console.log(`NOT PLANTED ${String(i + 1).padStart(3)} ${name}`); surv.push(name);
-  });
-  const classify = (i) => {
-    const name = MUT[i][0];
-    ran++;
-    const code = rd("m" + i + ".code").trim();
-    const hit = rd("m" + i + ".out").split("\n").find((l) => /^KILLED(:| by) /.test(l));
-    if (code === "1" && hit) {
-      completed++;
-      killed++;
-      console.log(`killed   ${String(i + 1).padStart(3)} ${name}  <- ${hit.slice(0, 110)}`);
-    } else if (code !== "0" || !/^SURVIVED: /m.test(rd("m" + i + ".out"))) {
-      // the suite ended without any assertion catching the defect (crash or timeout): NOT a kill
-      errors++; surv.push(name);
-      const why = (rd("m" + i + ".err").split("\n").find((l) => /Error/.test(l)) || "no verdict line (crash or timeout)").slice(0, 100);
-      console.log(`ERROR    ${String(i + 1).padStart(3)} ${name}  <- ${why}; counted as NOT killed`);
-    } else { completed++; surv.push(name); console.log(`SURVIVED ${String(i + 1).padStart(3)} ${name}`); }
-  };
-  const ids = Object.keys(planted).map(Number).sort((a, b) => a - b);
-  for (let c0 = 0; c0 < ids.length; c0 += CHUNK) {
-    const chunk = ids.slice(c0, c0 + CHUNK);
-    const cmds = chunk.map((i) => `MUTANT=1 timeout ${TIMEOUT} ${process.execPath} ${__filename} ${dir}/m${i}.html > ${dir}/m${i}.out 2> ${dir}/m${i}.err; echo $? > ${dir}/m${i}.code`);
-    fs.writeFileSync(path.join(dir, "cmds.txt"), cmds.join("\n") + "\n");
-    cp.spawnSync("sh", ["-c", `tr '\\n' '\\0' < ${dir}/cmds.txt | xargs -0 -P ${PAR} -I{} sh -c '{}'`], { stdio: "inherit" });
-    const k0 = killed, e0 = errors, s0 = surv.length;
-    chunk.forEach(classify);
-    console.log(`chunk ${chunk[0] + 1}-${chunk[chunk.length - 1] + 1}: ${killed - k0} killed, ${errors - e0} crashed/timed out, ${surv.length - s0 - (errors - e0)} survived`);
+  const crypto=require("crypto");
+  const TIMEOUT=Number(process.env.MUT_TIMEOUT||300), PAR=Number(process.env.MUT_PAR||1), CHUNK=Number(process.env.MUT_CHUNK||4);
+  if (!Number.isFinite(TIMEOUT)||TIMEOUT<=0||!Number.isSafeInteger(PAR)||PAR<1||!Number.isSafeInteger(CHUNK)||CHUNK<1) {console.error("INVALID RUNNER SETTINGS");process.exit(2);}
+  const rdJSON=f=>{try{return JSON.parse(fs.readFileSync(f,"utf8"));}catch(e){return null;}};
+  const hash=fileName=>crypto.createHash("sha256").update(fs.readFileSync(fileName)).digest("hex");
+  function validReceipt(receipt,token,input,code) {
+    return !!receipt && receipt.schema===1 && receipt.token===token && receipt.inputSha256===hash(input) && receipt.finished===true &&
+      receipt.checks===REQUIRED_CHECKS && Number.isSafeInteger(receipt.passed) && Number.isSafeInteger(receipt.failed) && receipt.passed>=0 && receipt.failed>=0 && receipt.passed+receipt.failed===receipt.checks &&
+      receipt.phases && receipt.phases.main===17280 && receipt.phases.independence===1554 && receipt.phases.common===28 &&
+      (receipt.failed>0 ? code===1 && !!receipt.firstFailure : code===0);
   }
-  console.log(`mutation accounting: selected=${hi-lo}, planted=${Object.keys(planted).length}, started=${ran}, completed=${completed}, not_planted=${hi-lo-Object.keys(planted).length}, crashed_or_timed_out=${errors}`);
-  console.log(`mutants run: ${ran} of ${hi - lo} selected (range ${fromV}-${toV} of ${MUT.length} in total), killed by an assertion: ${killed}, crashed without assertion: ${errors}, survived or not planted: ${surv.length - errors}`);
-  if (ran === 0 || ran !== hi - lo) console.log(`FAIL: ${ran} mutants run but ${hi - lo} were selected`);
-  process.exit(ran === 0 || ran !== hi - lo || surv.length || (!process.env.MUT_NOBASE && rd("base.code").trim() !== "0") ? 1 : 0);
+  if (!process.env.MUT_NOBASE) {
+    const token=crypto.randomBytes(24).toString("hex"), resultFile=path.join(dir,"baseline.json");
+    const base=cp.spawnSync(process.execPath,[__filename,file],{env:{...process.env,MUTANT:"1",SLATE_RUN_TOKEN:token,SLATE_RESULT_PATH:resultFile},encoding:"utf8",timeout:TIMEOUT*1000,maxBuffer:16*1024*1024});
+    const receipt=rdJSON(resultFile);
+    if (!validReceipt(receipt,token,file,base.status)||receipt.failed!==0) {console.log("baseline: FAIL or incomplete; mutation run invalid");console.log((base.stderr||"").slice(-1000));process.exit(1);}
+    console.log(`baseline: ${receipt.passed} checks passed; all three phases completed`);
+  } else console.log("baseline: not re-run in this batch; must have separately passed");
+  const jobs=Object.keys(planted).map(Number).sort((a,b)=>a-b).map(i=>({id:i,input:path.join(dir,"m"+i+".html"),token:crypto.randomBytes(24).toString("hex"),receipt:path.join(dir,"m"+i+".receipt.json"),out:path.join(dir,"m"+i+".out"),err:path.join(dir,"m"+i+".err")}));
+  let killed=0,started=0,completed=0,errors=0,survived=0,notStarted=0;
+  const notPlanted=hi-lo-jobs.length;
+  for(let i=lo;i<hi;i++) if(!planted[i]) console.log(`NOT PLANTED ${i+1} ${MUT[i][0]}`);
+  for(let offset=0;offset<jobs.length;offset+=CHUNK) {
+    const chunk=jobs.slice(offset,offset+CHUNK), reportFile=path.join(dir,"worker-"+offset+".json"), specFile=path.join(dir,"jobs-"+offset+".json");
+    fs.writeFileSync(specFile,JSON.stringify({jobs:chunk,report:reportFile,harness:__filename,cwd:process.cwd(),parallel:PAR,timeout:TIMEOUT}));
+    const launch=cp.spawnSync(process.execPath,[path.join(__dirname,"mutation-worker.js"),specFile],{encoding:"utf8",timeout:(Math.ceil(chunk.length/PAR)*TIMEOUT+15)*1000,maxBuffer:4*1024*1024});
+    const states=rdJSON(reportFile)||{};
+    for(const job of chunk) {
+      const state=states[job.id],receipt=rdJSON(job.receipt),name=MUT[job.id][0];
+      if(!state||state.started!==true) {notStarted++;console.log(`NOT STARTED ${job.id+1} ${name}`);continue;}
+      started++;
+      if(!state.closed||state.timedOut||state.signal||!validReceipt(receipt,job.token,job.input,state.code)) {errors++;console.log(`INCOMPLETE ${job.id+1} ${name}; code=${state.code}; timedOut=${state.timedOut}; no valid full-suite receipt`);continue;}
+      completed++;
+      if(receipt.failed>0){killed++;console.log(`killed ${job.id+1} ${name} <- ${receipt.failed} assertions; first: ${receipt.firstFailure}`);}
+      else {survived++;console.log(`SURVIVED ${job.id+1} ${name}`);}
+    }
+    console.log(`progress ${Math.min(offset+CHUNK,jobs.length)}/${jobs.length} planted jobs processed`);
+  }
+  console.log(`mutation accounting: selected=${hi-lo}, planted=${jobs.length}, started=${started}, completed=${completed}, not_planted=${notPlanted}, not_started=${notStarted}, crashed_or_incomplete=${errors}, killed=${killed}, survived=${survived}`);
+  process.exit(notPlanted||notStarted||errors||survived||started!==hi-lo||completed!==started||killed!==completed?1:0);
+
 }
 
 function check(name, cond, detail) {
@@ -468,6 +471,39 @@ for (const [n, o, a1, a2, b, manual] of ins) {
       partial.ctx.document.l[event]({ target: {} });
       check(`partial-output (${lang}/${event}): clears all drafts and visible output`, vm.runInContext('!OUT.script && !OUT.record && !OUT.memo', partial.ctx) && partial.els.output.innerHTML.includes(vm.runInContext('T().stale', partial.ctx)));
     }
+  }
+  // Pending asynchronous clipboard work must not revive an invalidated output.
+  for (const lang of ["zh","en"]) {
+    for (const action of ["input","change","reset","language","sector","regenerate"]) for (const outcome of ["resolve","reject"]) {
+      const r=run({lang,found:"2026-12-07T09:00",confirm:""});
+      const ready=vm.runInContext('!OUT.script && !!OUT.record && !!OUT.memo',r.ctx);
+      vm.runInContext(`document.__fallback=[];document.__messages=[];
+        fallbackCopy=function(text){document.__fallback.push(text);};
+        toast=function(text){document.__messages.push(text);};
+        navigator.clipboard={writeText:function(text){document.__copiedText=text;return {then:function(ok){document.__resolve=ok;return {catch:function(bad){document.__reject=bad;}};}};}};`,r.ctx);
+      r.el("output").handlers.click({target:{closest:()=>({getAttribute:k=>k==="data-t"?"memo":k==="data-act"?"copy":null})}});
+      const pending=!!r.ctx.document.__copiedText;
+      if(action==="input"||action==="change")r.ctx.document.l[action]({target:{}});
+      else if(action==="reset")r.el("btnReset").handlers.click();
+      else if(action==="language")vm.runInContext(`applyLang(${JSON.stringify(lang==="zh"?"en":"zh")})`,r.ctx);
+      else if(action==="sector"){r.el("f_sector").value="bank";r.el("f_sector").handlers.change.call(r.el("f_sector"));}
+      else vm.runInContext('generate()',r.ctx);
+      r.ctx.document.__messages=[];
+      r.ctx.document[outcome==="resolve"?"__resolve":"__reject"]();
+      check(`async copy (${lang}/${action}/${outcome}): old request cannot fallback or claim success`,ready&&pending&&r.ctx.document.__fallback.length===0&&r.ctx.document.__messages.length===0);
+    }
+    for(const outcome of ["resolve","reject"]){
+      const r=run({lang,found:"2026-12-07T09:00",confirm:""});
+      vm.runInContext(`document.__fallback=[];document.__messages=[];
+        fallbackCopy=function(text){document.__fallback.push(text);};toast=function(text){document.__messages.push(text);};
+        navigator.clipboard={writeText:function(text){return {then:function(ok){document.__resolve=ok;return {catch:function(bad){document.__reject=bad;}};}};}};
+        copyText(OUT.memo);`,r.ctx);
+      r.ctx.document[outcome==="resolve"?"__resolve":"__reject"]();
+      check(`async copy (${lang}/${outcome}): current request still works`,outcome==="resolve"?r.ctx.document.__messages.length===1&&r.ctx.document.__fallback.length===0:r.ctx.document.__fallback.length===1);
+    }
+    const throwing=run({lang,found:"2026-12-07T09:00",confirm:""});
+    vm.runInContext('document.__fallback=[]; fallbackCopy=function(text){document.__fallback.push(text);}; navigator.clipboard={writeText:function(){throw new Error("clipboard denied");}};copyText(OUT.memo);',throwing.ctx);
+    check(`async copy (${lang}): synchronous denial falls back for current output`,throwing.ctx.document.__fallback.length===1);
   }
   // Number fields
   check("full-width digits accepted", run({ found: "2026-12-07T09:00", confirm: "2026-12-07T09:30", count: "１２" }).v.count === "12");
@@ -776,7 +812,20 @@ for (const [n, o, a1, a2, b, manual] of ins) {
       }
       if (MC.dupRe.test(memoText)) note(pre + "d memo repeats a line name", `${tag} :: ${(memoText.match(MC.dupRe) || [""])[0]}`);
     };
+    const {expectedMemo} = require("./memo-reference");
+    const wholeMemo = (r, bl, lang, tag, note) => {
+      try {
+        const timing = vm.runInContext(`computeLines(collect(), ${!!bl.A}, ${!!bl.B}, ${!!bl.C})`, r.ctx);
+        const expected = expectedMemo(r.v, bl, lang, timing);
+        if (r.OUT.memo !== expected) {
+          const actualLines=r.OUT.memo.split("\n"), expectedLines=expected.split("\n");
+          const at=expectedLines.findIndex((line,i)=>line!==actualLines[i]);
+          note("WHOLE_MEMO complete document differs from input-selected contract", `${tag} line=${at+1} expected=${expectedLines[at]} actual=${actualLines[at]} lengths=${expectedLines.length}/${actualLines.length}`);
+        }
+      } catch(error) { note("WHOLE_MEMO reference or deadline contract error", `${tag}: ${error.message}`); }
+    };
     const indepCheck = (r, tw, bl, tag, note, pd, X) => {
+      wholeMemo(r, bl, r.v && vm.runInContext("LANG",r.ctx), tag, note);
       const BM = X.blkM;
       const any = bl.A || bl.B || bl.C;
       const al = r.el("alert"), alH = un(al.innerHTML);
@@ -852,7 +901,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
               list.push({ lang, sector, harm, impact, occurSet, repSet, pd, major, leak, tm, cn, cfm });
     // every run visits every combination in a fixed order, mutation runs included: no sampling, no early stop
     for (const c of list) {
-      combos++;
+      combos++; EXECUTED_PHASES.main++;
       const { lang, sector, harm, impact, occurSet, repSet, pd, major, leak, tm, cn, cfm } = c, X = LIT[lang];
       const FOUND = tm.found, CONF = tm.conf;
       const tag = `${lang}/${sector}/h=${harm}/i=${impact || "-"}/occ=${occurSet}/rep=${repSet}/pd=${pd}/maj=${major}/leak=${leak}/t=${tm.id}/n=${cn.join(",")}/cfm=${cfm}`;
@@ -873,6 +922,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
         continue;
       }
       rendered++;
+      wholeMemo(r, {A:false,B:false,C:false}, lang, tag, note);
       const lines = parseCards(r);
       if (lines.length !== 4) { note("S0 screen has not 4 cards", tag); continue; }
       const [cA1, cA2, cB, cC] = lines;
@@ -1087,7 +1137,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
           const bl = { A: !!ad, B: !!bd || cd, C: cd };
           const tag = `${lang}/${sector}/h=${harm}/pd=${effPd}/maj=${effMajor}/A=${ad ? ad[0] : "-"}/B=${bd ? bd[0] : "-"}/C=${cd ? "pd missing" : "-"}`;
           const r = run({ ...bad, reuse: "main" }), tw = run({ ...good, reuse: "twin" });
-          runs++;
+          runs++; EXECUTED_PHASES.independence++;
           if (tw.miss.length) { note2("P0 twin blocked", `${tag} :: ${tw.miss.join("|")}`); continue; }
           const got = { A: (r.miss.a || []).length > 0, B: (r.miss.b || []).length > 0, C: (r.miss.c || []).length > 0 };
           if (got.A !== bl.A || got.B !== bl.B || got.C !== bl.C || r.miss.length !== (r.miss.a.length + r.miss.b.length)) { note2("P1 wrong blocked set", `${tag} got ${JSON.stringify(got)} want ${JSON.stringify(bl)} :: ${r.miss.join("|")}`); continue; }
@@ -1104,7 +1154,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
       for (const lang of ["zh", "en"]) for (const sector of ["ins", "bank"]) for (const [name, o, skip] of COMMON) {
         if (skip) continue;
         const r = run({ lang, sector, harm: "yes", impact: sector === "ins" ? "yes" : "", found: "2026-12-07T09:00", confirm: "2026-12-07T09:30", occur: "2026-12-07T08:30", pd: "yes", major: true, ng: "5", ns: "0", ...o, reuse: "main" });
-        n3++;
+        n3++; EXECUTED_PHASES.common++;
         const common = r.miss.length - (r.miss.a || []).length - (r.miss.b || []).length;
         if (common < 1) { note3("F0 common defect not classed as common", `${lang}/${sector}/${name}`); continue; }
         fullBlockCheck(r, `${lang}/${sector}/${name}`, note3);
@@ -1254,6 +1304,12 @@ for (const [n, o, a1, a2, b, manual] of ins) {
   cf.ctx.document.__copyOk = true;
   vm.runInContext('fallbackCopy("x")', cf.ctx);
   check("copy success is reported", cf.el("toast").textContent === vm.runInContext("T().copied", cf.ctx));
+}
+if (process.env.SLATE_RESULT_PATH && process.env.SLATE_RUN_TOKEN) {
+  const crypto=require("crypto");
+  const receipt={schema:1,token:process.env.SLATE_RUN_TOKEN,inputSha256:crypto.createHash("sha256").update(html).digest("hex"),checks:pass+fail,passed:pass,failed:fail,phases:EXECUTED_PHASES,firstFailure:mutFirst,finished:true};
+  const tmp=process.env.SLATE_RESULT_PATH+".tmp";
+  fs.writeFileSync(tmp,JSON.stringify(receipt)); fs.renameSync(tmp,process.env.SLATE_RESULT_PATH);
 }
 console.log(`${pass} passed, ${fail} failed`);
 if (process.env.MUTANT) {

@@ -1,0 +1,5 @@
+baseline: not re-run in this batch; must have separately passed
+killed 150 standalone contradictory line before memo sections and after final blank (bilingual) <- 2 assertions; first: whole-system independence: 1554 defect combinations, each blocks exactly its own lines (1 rule groups violated)
+killed 151 delayed clipboard callback ignores output revision <- 24 assertions; first: async copy (zh/input/resolve): old request cannot fallback or claim success
+progress 2/2 planted jobs processed
+mutation accounting: selected=2, planted=2, started=2, completed=2, not_planted=0, not_started=0, crashed_or_incomplete=0, killed=2, survived=0
