@@ -1,17 +1,17 @@
-Mutation test output, v2.14. node test-harness.js index.html --mutate.
-Method, as run this round: the whole 141-mutant list was run in full against v2.14. Every mutant runs the ENTIRE suite to completion - the full 17,280-combination oracle matrix and every other check. No sampling, no stop at the first failed assertion. Each mutant ends with one verdict line ("KILLED: n assertion(s) failed; first: ..." or "SURVIVED: all n checks passed"); a mutant counts as killed only when at least one assertion failed. A crash or timeout has no verdict line and counts as NOT killed. Baseline (unmutated page): passes the same suite (585 checks, 0 failed, 4 time zones).
-Because of a per-command time limit on this machine the list was run as 7 parallel invocations (MUT_FROM/MUT_TO = 1-21, 22-41, 42-61, 62-81, 82-101, 102-121, 122-141), each of which validated its range and printed its own final line; the per-mutant lines below are those lines merged and sorted by number.
-New this round (135-141): the section-4 C line with an opposite conclusion appended (135), the same only when line B is blocked (136), the status-line C segment with one appended (137), the premise-line C segment with one appended (138), and the duplicate line name when B (zh, 139), C (en, 140) or A (zh, 141) is blocked.
+Mutation test output, v2.15. node test-harness.js index.html --mutate.
+Method, as run this round: the whole 150-mutant list was run in full against v2.15 in 7 parallel ranges (MUT_FROM/MUT_TO = 1-22, 23-44, 45-66, 67-88, 89-110, 111-130, 131-150). Every mutant runs the ENTIRE suite to completion - the full 17,280-combination oracle matrix and every other check. No sampling, no stop at the first failed assertion. A mutant counts as killed only when its run ends with a verdict line reporting failed assertions; a crash or timeout has no verdict line and counts as NOT killed.
+Honest account of that first full run: 136 mutants were killed by an assertion and 14 (numbers 6, 7, 28, 29, 50, 51, 72, 73, 94, 95, 116, 117, 136, 137) ended with ERROR, i.e. no verdict line within the 300 s limit, because the machine was overloaded by the seven parallel ranges. Under the runner's rules those 14 count as not killed in that run (its ranges exited 1). They were then re-run on their own, one pair per invocation, sequentially (ranges 6-7, 28-29, 50-51, 72-73, 94-95, 116-117, 136-137, each with MUT_NOBASE=1 since the baseline passes separately): all 14 killed by an assertion, 0 crashed. The lines below show the final verdict per mutant; the 14 re-run ones are marked. Baseline (unmutated page): passes the same suite (585 checks, 0 failed, 4 time zones).
+New this round (142-150): a contradicting sentence on its own line below the section-4 C line (zh 142, en 143); before the correct C sentence in the status line (zh 144, en 145); before it in the premise line (zh 146, en 147); the B line name repeated behind a full-width space (148) and behind a line break (149), zh; the C line name repeated behind a separator (150), en.
 
-SUMMARY (aggregate of the 7 ranges): mutants run: 141 of 141, killed by an assertion: 141, crashed without assertion: 0, survived or not planted: 0
+SUMMARY: mutants 150 of 150 killed by an assertion, 0 survived, 0 not planted; 136 in the first full run, the remaining 14 in the re-run described above.
 
 killed     1 record panel not rendered  <- KILLED: 18 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactl
 killed     2 alert text cleared  <- KILLED: 1 assertion(s) failed; first: common defects: 28 cases withhold everything and clear stale output (1 r
 killed     3 deadline cards not cleared after block  <- KILLED: 1 assertion(s) failed; first: common defects: 28 cases withhold everything and clear stale output (2 r
 killed     4 bank A2 stand-in start = discovery instead of confirmation  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (832 found)
 killed     5 insurer A2 stand-in start = confirmation instead of discovery  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (1440 found)
-killed     6 30 minute rule becomes 31  <- KILLED: 12 assertion(s) failed; first: ins case 1 A1
-killed     7 72 hour rule becomes 71  <- KILLED: 20 assertion(s) failed; first: ins case 1 B (no leak time: carries the provisional mark)
+killed     6 30 minute rule becomes 31  <- KILLED: 12 assertion(s) failed; first: ins case 1 A1   [first full run: timed out without verdict under machine overload; re-run on its own: killed]
+killed     7 72 hour rule becomes 71  <- KILLED: 20 assertion(s) failed; first: ins case 1 B (no leak time: carries the provisional mark)   [first full run: timed out without verdict under machine overload; re-run on its own: killed]
 killed     8 7 business days becomes 6  <- KILLED: 15 assertion(s) failed; first: ins case 1 A2
 killed     9 A1 counted from discovery, not confirmation  <- KILLED: 10 assertion(s) failed; first: ins case 1 A1
 killed    10 B ignores the leak time  <- KILLED: 5 assertion(s) failed; first: v2.5 (zh) B uses leak time when given (+72h from 14:00)
@@ -32,8 +32,8 @@ killed    24 summary no longer required  <- KILLED: 2 assertion(s) failed; first
 killed    25 system no longer required  <- KILLED: 2 assertion(s) failed; first: validation (zh): system missing: blocked with exactly one message
 killed    26 status no longer required  <- KILLED: 2 assertion(s) failed; first: validation (zh): status missing: blocked with exactly one message
 killed    27 incident type no longer required  <- KILLED: 2 assertion(s) failed; first: validation (zh): incident type missing: blocked with exactly one message
-killed    28 personal data status no longer required  <- KILLED: 8 assertion(s) failed; first: pd required
-killed    29 customer harm no longer required  <- KILLED: 8 assertion(s) failed; first: independence (zh): harm not chosen blocks only A
+killed    28 personal data status no longer required  <- KILLED: 8 assertion(s) failed; first: pd required   [first full run: timed out without verdict under machine overload; re-run on its own: killed]
+killed    29 customer harm no longer required  <- KILLED: 8 assertion(s) failed; first: independence (zh): harm not chosen blocks only A   [first full run: timed out without verdict under machine overload; re-run on its own: killed]
 killed    30 people count format check removed  <- KILLED: 4 assertion(s) failed; first: decimal count rejected
 killed    31 special count format check removed  <- KILLED: 13 assertion(s) failed; first: common defects: 28 cases withhold everything and clear stale output (1 
 killed    32 extra holiday errors ignored  <- KILLED: 4 assertion(s) failed; first: same day as holiday and workday rejected
@@ -54,8 +54,8 @@ killed    46 disclaimer dropped from drafts  <- KILLED: 4 assertion(s) failed; f
 killed    47 memo subject uses organisation, not system  <- KILLED: 4 assertion(s) failed; first: carried fields (zh/bank): memo subject names the system, not the organis
 killed    48 memo shows discovery time as confirmation time  <- KILLED: 4 assertion(s) failed; first: carried fields (zh/bank): memo facts line has discovery and confirmation
 killed    49 affected people count not formatted  <- KILLED: 4 assertion(s) failed; first: carried fields (zh/bank): people count formatted with separators in reco
-killed    50 record system line uses wrong count  <- KILLED: 4 assertion(s) failed; first: carried fields (zh/bank): people count formatted with separators in reco
-killed    51 status line dropped from record  <- KILLED: 4 assertion(s) failed; first: carried fields (zh/bank): record carries organisation, summary, status
+killed    50 record system line uses wrong count  <- KILLED: 4 assertion(s) failed; first: carried fields (zh/bank): people count formatted with separators in reco   [first full run: timed out without verdict under machine overload; re-run on its own: killed]
+killed    51 status line dropped from record  <- KILLED: 4 assertion(s) failed; first: carried fields (zh/bank): record carries organisation, summary, status   [first full run: timed out without verdict under machine overload; re-run on its own: killed]
 killed    52 summary dropped from record  <- KILLED: 4 assertion(s) failed; first: carried fields (zh/bank): record carries organisation, summary, status
 killed    53 extra holidays ignored in A2  <- KILLED: 2 assertion(s) failed; first: extra holiday (zh): an entered closing day moves the A2 date from 12-16 
 killed    54 incident type ticked although compromise not established  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (3840 found)
@@ -76,8 +76,8 @@ killed    68 notice timing wording ignores pending  <- KILLED: 1 assertion(s) fa
 killed    69 memo says B applies even if compromise pending  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (1200 found)
 killed    70 memo status line drops reconcile note  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (1200 found)
 killed    71 memo premise for pending impact dropped  <- KILLED: 3 assertion(s) failed; first: v2.7 (zh) ins impact=pending harm=no: status says prompt notice rests on
-killed    72 memo stand-in wording swapped  <- KILLED: 7 assertion(s) failed; first: v2.6 (zh) pending B, leak blank: memo says incident time is a stand-in
-killed    73 memo police line dropped  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (2080 found)
+killed    72 memo stand-in wording swapped  <- KILLED: 7 assertion(s) failed; first: v2.6 (zh) pending B, leak blank: memo says incident time is a stand-in   [first full run: timed out without verdict under machine overload; re-run on its own: killed]
+killed    73 memo police line dropped  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (2080 found)   [first full run: timed out without verdict under machine overload; re-run on its own: killed]
 killed    74 B screen text ignores reconcile state  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (1200 found)
 killed    75 C pending card shows the confirmed wording  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (2400 found)
 killed    76 insurer prompt-only note when impact pending  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (832 found)
@@ -98,8 +98,8 @@ killed    90 blocked A line shows no placeholder in the memo  <- KILLED: 2 asser
 killed    91 blocked B line shows no placeholder in the memo  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
 killed    92 blocked A card shows a date  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
 killed    93 blocked B/C cards not marked off  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
-killed    94 memo confirm time shows a date when A is blocked  <- KILLED: 9098 assertion(s) failed; first: page must not throw on input {"lang":"zh","sector":"ins","harm":"yes"
-killed    95 early leak classed as a B and C defect  <- KILLED: 8 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
+killed    94 memo confirm time shows a date when A is blocked  <- KILLED: 9098 assertion(s) failed; first: page must not throw on input {"lang":"zh","sector":"ins","harm":"yes"   [first full run: timed out without verdict under machine overload; re-run on its own: killed]
+killed    95 early leak classed as a B and C defect  <- KILLED: 8 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly   [first full run: timed out without verdict under machine overload; re-run on its own: killed]
 killed    96 missing compromise status blocks only B  <- KILLED: 3 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
 killed    97 general count validated although compromise not established  <- KILLED: 8 assertion(s) failed; first: independence (zh): bad personal data count while pd=no blocks only none
 killed    98 special count validated although compromise not established  <- KILLED: 4 assertion(s) failed; first: independence (zh): bad personal data count while pd=no blocks only none
@@ -120,8 +120,8 @@ killed   112 sector select not bound  <- KILLED: 4 assertion(s) failed; first: U
 killed   113 editing a field no longer voids the output  <- KILLED: 5 assertion(s) failed; first: edit voids earlier output
 killed   114 copy button copies nothing  <- KILLED: 2 assertion(s) failed; first: UI (zh): Copy puts the whole script on the clipboard path and confirms
 killed   115 download uses the wrong file name  <- KILLED: 2 assertion(s) failed; first: UI (zh): Download names the file and clicks it
-killed   116 urgent card style removed  <- KILLED: 1 assertion(s) failed; first: style: an urgent card has its own border and background
-killed   117 urgent date colour removed  <- KILLED: 1 assertion(s) failed; first: style: an urgent card shows its date in the warning colour
+killed   116 urgent card style removed  <- KILLED: 1 assertion(s) failed; first: style: an urgent card has its own border and background   [first full run: timed out without verdict under machine overload; re-run on its own: killed]
+killed   117 urgent date colour removed  <- KILLED: 1 assertion(s) failed; first: style: an urgent card shows its date in the warning colour   [first full run: timed out without verdict under machine overload; re-run on its own: killed]
 killed   118 urgent class never applied  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (5728 found)
 killed   119 A1 card never urgent  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (1664 found)
 killed   120 B card never urgent  <- KILLED: 1 assertion(s) failed; first: oracle matrix: 0 violations (2400 found)
@@ -140,9 +140,18 @@ killed   132 memo premise-line C written as no-compromise although established  
 killed   133 memo section-4 C written as not applicable although established  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
 killed   134 memo status-line C written as established although still pending  <- KILLED: 3 assertion(s) failed; first: memo section 2 does not say C is handled immediately when pending or non
 killed   135 memo section-4 C line gets an opposite conclusion appended  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
-killed   136 memo section-4 C line gets an opposite conclusion appended only when line B is blocked  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
-killed   137 memo status-line C segment gets an opposite conclusion appended  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
+killed   136 memo section-4 C line gets an opposite conclusion appended only when line B is blocked  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly   [first full run: timed out without verdict under machine overload; re-run on its own: killed]
+killed   137 memo status-line C segment gets an opposite conclusion appended  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly   [first full run: timed out without verdict under machine overload; re-run on its own: killed]
 killed   138 memo premise-line C segment gets an opposite conclusion appended  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
 killed   139 memo status line repeats the B line name when B is blocked (zh)  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
 killed   140 memo status line repeats the C line name when C is blocked (en)  <- KILLED: 1 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
 killed   141 memo status line repeats the A line name when A is blocked (zh)  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
+killed   142 memo gets a contradicting sentence on its own line below the section-4 C line (zh)  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
+killed   143 memo gets a contradicting sentence on its own line below the section-4 C line (en)  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
+killed   144 memo status line gets a contradicting sentence before the correct C sentence (zh)  <- KILLED: 3 assertion(s) failed; first: memo section 2 does not say C is handled immediately when pending or non
+killed   145 memo status line gets a contradicting sentence before the correct C sentence (en)  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
+killed   146 memo premise line gets a contradicting sentence before the correct C sentence  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
+killed   147 memo premise line gets a contradicting sentence before the correct C sentence (en)  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
+killed   148 memo status line repeats the B line name behind a full-width space when B is blocked (zh)  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
+killed   149 memo status line repeats the B line name behind a line break when B is blocked (zh)  <- KILLED: 2 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
+killed   150 memo status line repeats the C line name behind a separator when C is blocked (en)  <- KILLED: 1 assertion(s) failed; first: whole-system independence: 1554 defect combinations, each blocks exactly
