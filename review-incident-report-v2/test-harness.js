@@ -197,11 +197,24 @@ if (process.argv.includes("--mutate")) {
     ["memo premise-line C written as no-compromise although established", 'C 線已查明個資受侵害，如符合個資法第 12 條要件須通知當事人；', 'C 線已查明沒有個資侵害，不適用；'],
     ["memo section-4 C written as not applicable although established", 'L.cBlk ? D.m4dBlk : v.pd === "no" ? D.m4dNo : v.pd === "pending" ? D.m4dPend : D.m4d', 'L.cBlk ? D.m4dBlk : v.pd === "no" ? D.m4dNo : v.pd === "pending" ? D.m4dPend : D.m4dNo'],
     ["memo status-line C written as established although still pending", 'v.pd === "pending" ? D.m3cPend : D.m3cYes', 'v.pd === "pending" ? D.m3cYes : D.m3cYes'],
+    // v2.14: Pie's round-13 escapes (appended opposite conclusion; duplicate line name) and same-family variants
+    ["memo section-4 C line gets an opposite conclusion appended", ': D.m4d));', ': D.m4d) + "本案不必通知當事人");'],
+    ["memo section-4 C line gets an opposite conclusion appended only when line B is blocked", ': D.m4d));', ': D.m4d) + (L.bBlk ? "本案不必通知當事人" : ""));'],
+    ["memo status-line C segment gets an opposite conclusion appended", 'v.pd === "pending" ? D.m3cPend : D.m3cYes));', 'v.pd === "pending" ? D.m3cPend : D.m3cYes) + "，本案不必通知當事人");'],
+    ["memo premise-line C segment gets an opposite conclusion appended", ': D.eC_yes)) +', ': D.eC_yes)) + "本案不必通知當事人；" +'],
+    ["memo status line repeats the B line name when B is blocked (zh)", 'm3bBlk: "未計算"', 'm3bBlk: "B 線未計算"'],
+    ["memo status line repeats the C line name when C is blocked (en)", 'm3cBlk: "not calculated"', 'm3cBlk: "line C not calculated"'],
+    ["memo status line repeats the A line name when A is blocked (zh)", 'm3phoneBlk: "未計算"', 'm3phoneBlk: "電話通報未計算"'],
   ];
   const fs = require("fs");
   const src = fs.readFileSync(file, "utf8");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mut-"));
-  const lo = Number(process.env.MUT_FROM || 1) - 1, hi = Number(process.env.MUT_TO || MUT.length);
+  const fromV = process.env.MUT_FROM === undefined ? 1 : Number(process.env.MUT_FROM), toV = process.env.MUT_TO === undefined ? MUT.length : Number(process.env.MUT_TO);
+  if (!Number.isInteger(fromV) || !Number.isInteger(toV) || fromV < 1 || toV > MUT.length || fromV > toV) {
+    console.log(`INVALID RANGE: MUT_FROM=${process.env.MUT_FROM} MUT_TO=${process.env.MUT_TO}; valid ranges are whole numbers 1 <= FROM <= TO <= ${MUT.length}. No mutant was run.`);
+    process.exit(2);
+  }
+  const lo = fromV - 1, hi = toV;
   const planted = {};
   MUT.forEach(([name, find, to], i) => {
     if (i < lo || i >= hi) return;
@@ -246,8 +259,9 @@ if (process.argv.includes("--mutate")) {
     chunk.forEach(classify);
     console.log(`chunk ${chunk[0] + 1}-${chunk[chunk.length - 1] + 1}: ${killed - k0} killed, ${errors - e0} crashed/timed out, ${surv.length - s0 - (errors - e0)} survived`);
   }
-  console.log(`mutants run: ${ran} of ${MUT.length}, killed by an assertion: ${killed}, crashed without assertion: ${errors}, survived or not planted: ${surv.length - errors}`);
-  process.exit(surv.length || (!process.env.MUT_NOBASE && rd("base.code").trim() !== "0") ? 1 : 0);
+  console.log(`mutants run: ${ran} of ${hi - lo} selected (range ${fromV}-${toV} of ${MUT.length} in total), killed by an assertion: ${killed}, crashed without assertion: ${errors}, survived or not planted: ${surv.length - errors}`);
+  if (ran === 0 || ran !== hi - lo) console.log(`FAIL: ${ran} mutants run but ${hi - lo} were selected`);
+  process.exit(ran === 0 || ran !== hi - lo || surv.length || (!process.env.MUT_NOBASE && rd("base.code").trim() !== "0") ? 1 : 0);
 }
 
 function check(name, cond, detail) {
@@ -515,7 +529,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
     check(`v2.3 (${lang}) ins pending: A1 note is conditional, not 'must'`, /若 A 線成立|If line A applies/.test(p.L.a1.note) && !/^客戶權益受損，須於|^Customer rights harmed/.test(p.L.a1.note), p.L.a1.note);
     check(`v2.3 (${lang}) pending B estimate has the mark once in memo`, (p.OUT.memo.split("\n").filter(l => /72|B 線|line B|\(c\) Line B|（三）B/.test(l) && /2026-12-10/.test(l)).join("").match(/保守試算|conservative estimate/g) || []).length === 1, "");
   }
-  check("v2.13 footer version", /v2\.13/.test(html) && !/v2\.12/.test(html));
+  check("v2.14 footer version", /v2\.14/.test(html) && !/v2\.13/.test(html));
 
   // ===== v2.4 additions =====
   for (const lang of ["zh", "en"]) {
@@ -665,7 +679,9 @@ for (const [n, o, a1, a2, b, manual] of ins) {
         hdYes: "仍須儘速電話通報", hdNo: "A 線不成立", hdPend: "若認定為重大偶發事件", hdOld: "選「否」僅須儘速電話通報", hdBankNo: "第 7 款不成立",
         m2bYes: (a, b) => `（二）受影響個資：一般個資 ${a} 筆、特種個資 ${b} 筆；類型 〔請填入〕。`, m2bNo: "（二）受影響個資：不適用（已查明沒有個資受侵害）。",
         // v2.13: C-line conclusion and blocked-marker oracle strings are FIXED CONSTANTS typed into this harness, never read from the page under test
-        memoC: { stBlk: "C 線未計算", stNo: "已查明沒有個資侵害，不適用",
+        memoC: { stName: "C 線", stSep: "；", stEnd: "。", stMark: "未計算", dupRe: /([ABC] 線)\1/,
+          pol: ["", "另有立即通知治安或其他有關機關之獨立義務。", "若屬重大偶發事件，另有立即通知治安或其他有關機關之獨立義務，緊急補救不待評估結果。"],
+          stBlk: "C 線未計算", stNo: "已查明沒有個資侵害，不適用",
           stPend: "個資侵害待查明；若符合個資法第 12 條要件，查明後即時通知當事人（通知狀態：〔請填列〕）",
           stYes: "已查明個資受侵害；如符合個資法第 12 條要件，須即時通知當事人（通知狀態：〔請填列〕）",
           s4Blk: "（四）C 線通知當事人：未計算（欄位缺漏或矛盾）。", s4No: "（四）C 線通知當事人：不適用（已查明沒有個資侵害）。",
@@ -674,7 +690,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
           eBlk: "C 線未計算（欄位缺漏或矛盾）；", eNo: "C 線不適用（已查明沒有個資侵害）。",
           ePend: "C 線待查明；若符合第 12 條要件，查明後即時通知當事人；", eYes: "C 線已查明個資受侵害，如符合個資法第 12 條要件須通知當事人；" },
         blkM: { eA: "A 線未計算（欄位缺漏或矛盾）；", eB: "B 線未計算（欄位缺漏或矛盾）；", eC: "C 線未計算（欄位缺漏或矛盾）；",
-          phone: "A 線未計算", b: "B 線未計算", c: "C 線未計算",
+          phone: "A 線電話通報未計算", b: "B 線未計算", c: "C 線未計算",
           m3d: "（四）立即通知治安或其他有關機關：A 線未計算（欄位缺漏或矛盾），待補齊後重新產出。",
           m4a: "（一）A 線電話通報期限：未計算（欄位缺漏或矛盾）。", m4b: "（二）A 線函報期限：未計算（欄位缺漏或矛盾）。",
           m4c: "（三）B 線重大個資事故通報期限：未計算（欄位缺漏或矛盾）。", m4d: "（四）C 線通知當事人：未計算（欄位缺漏或矛盾）。",
@@ -695,7 +711,9 @@ for (const [n, o, a1, a2, b, manual] of ins) {
         whenSet: (d) => "Time of incident: " + dtW(d, "en"), whenNo: "Time of incident: unknown, manual review needed", foundRef: (d) => "Discovery time (for reference, not the occurrence time): " + dtW(d, "en"),
         hdYes: "still requires prompt telephone", hdNo: "does not arise", hdPend: "only if it is decided to be a major incidental event", hdOld: "No requires prompt telephone notification with no fixed", hdBankNo: "item 7 is not met",
         m2bYes: (a, b) => `(b) Personal data affected: ${a} general records and ${b} sensitive records. Types: 〔to be completed〕.`, m2bNo: "(b) Personal data affected: not applicable (established that no personal data was compromised).",
-        memoC: { stBlk: "line C not calculated", stNo: "no compromise found, not applicable",
+        memoC: { stName: "line C ", stSep: "; ", stEnd: ".", stMark: "not calculated", dupRe: /\b(line [ABC])\s+\1\b/i,
+          pol: ["", " There is also a separate duty to notify the police or other relevant authorities immediately.", " If this is a major incidental event, there is also a separate duty to notify the police or other relevant authorities immediately; emergency remedial action does not wait for the assessment."],
+          stBlk: "line C not calculated", stNo: "no compromise found, not applicable",
           stPend: "compromise still being established; if the Article 12 conditions are met, notify data subjects promptly once established (notice status: [complete])",
           stYes: "compromise established; if the Article 12 conditions are met, data subjects must be notified immediately (notice status: [complete])",
           s4Blk: "(d) Line C data subject notice: not calculated (a field is missing or inconsistent).", s4No: "(d) Line C data subject notice: not applicable (established that no personal data was compromised).",
@@ -705,7 +723,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
           ePend: "line C: still being established; if the Article 12 conditions are met, notify data subjects promptly once established.",
           eYes: "line C: personal data compromise established; if the Article 12 conditions are met, data subjects must be notified." },
         blkM: { eA: "line A not calculated (a field is missing or inconsistent); ", eB: "line B not calculated (a field is missing or inconsistent); ", eC: "line C not calculated (a field is missing or inconsistent); ",
-          phone: "line A not calculated", b: "line B not calculated", c: "line C not calculated",
+          phone: "Line A telephone notification not calculated", b: "line B not calculated", c: "line C not calculated",
           m3d: "(d) Immediate notice to the police or other relevant authorities: line A not calculated (a field is missing or inconsistent); generate again once completed.",
           m4a: "(a) Line A telephone notice deadline: not calculated (a field is missing or inconsistent).", m4b: "(b) Line A written report deadline: not calculated (a field is missing or inconsistent).",
           m4c: "(c) Line B major personal data incident notification deadline: not calculated (a field is missing or inconsistent).", m4d: "(d) Line C data subject notice: not calculated (a field is missing or inconsistent).",
@@ -721,6 +739,16 @@ for (const [n, o, a1, a2, b, manual] of ins) {
     const parseCardsOf = (rr) => [...un(rr.els.lines.innerHTML).matchAll(/<div class="line([^"]*)"><p class="ln">([\s\S]*?)<\/p><p class="lt">([\s\S]*?)<\/p><p class="lc">([\s\S]*?)<\/p>(?:<p class="lnote">([\s\S]*?)<\/p>)?<\/div>/g)]
       .map((m) => ({ cls: m[1], name: m[2], text: m[3], lc: m[4], note: m[5] || "" }));
     // Independence: every blocked line shows "not calculated" and nothing else about itself; every other line, panel and memo sentence is identical to the unblocked twin
+    // v2.14: whole-line / whole-segment exact checks of the memo C conclusion against fixed constants; an appended extra sentence, in either direction, is rejected
+    const exactC = (MC, cls, sline, s4l, eline, memoText, tag, note, pre) => {
+      const s4w = { blk: MC.s4Blk, no: MC.s4No, pend: MC.s4Pend, yes: MC.s4Yes }[cls];
+      const stw = { blk: MC.stMark, no: MC.stNo, pend: MC.stPend, yes: MC.stYes }[cls];
+      const ew = { blk: MC.eBlk, no: MC.eNo, pend: MC.ePend, yes: MC.eYes }[cls];
+      if (s4l !== s4w) note(pre + "a memo section-4 C line is not exactly the expected sentence", `${tag} want=${s4w} got=${s4l.slice(0, 200)}`);
+      if (!sline.endsWith(MC.stSep + MC.stName + stw + MC.stEnd)) note(pre + "b memo status-line C segment is not exactly the expected text", `${tag} want tail=${MC.stSep + MC.stName + stw + MC.stEnd} got=${sline.slice(-160)}`);
+      if (!MC.pol.some((p) => eline.endsWith((ew + p).trimEnd()))) note(pre + "c memo premise-line C segment is not exactly the expected text", `${tag} want=${ew} got=${eline.slice(-200)}`);
+      if (MC.dupRe.test(memoText)) note(pre + "d memo repeats a line name", `${tag} :: ${(memoText.match(MC.dupRe) || [""])[0]}`);
+    };
     const indepCheck = (r, tw, bl, tag, note, pd, X) => {
       const BM = X.blkM;
       const any = bl.A || bl.B || bl.C;
@@ -764,6 +792,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
         if (w1 !== wantC) note("I10a memo status-line C conclusion does not follow the compromise status under a partial block", `${tag} want=${wantC} got=${w1} :: ${sline.slice(0, 140)}`);
         if (w2 !== wantC) note("I10b memo section-4 C conclusion does not follow the compromise status under a partial block", `${tag} want=${wantC} got=${w2} :: ${s4l.slice(0, 140)}`);
         if (w3 !== wantC) note("I10c memo premise-line C conclusion does not follow the compromise status under a partial block", `${tag} want=${wantC} got=${w3} :: ${eline.slice(0, 140)}`);
+        exactC(MC, wantC, sline.trim(), s4l, eline.trim(), ml.join("\n"), tag, note, "I11");
       }
       for (const i of diff) if (![].concat(MK.A, MK.B, MK.C).some((m) => ml[i].includes(m)) && !(bl.A && ml[i].includes("〔" + BM.ph + "〕"))) note("I8d changed memo line is not a blocked-line note", `${tag} :: ${ml[i].slice(0, 100)}`);
       [[0, "A"], [1, "A"], [2, "B"], [3, "C"]].forEach(([i, k]) => { if (bl[k] && /\d{4}-\d\d-\d\d/.test(ts[i].lc) && (O.memo.includes(ts[i].lc) || oh2.includes(ts[i].lc))) note("I9 blocked line's date still shown", `${tag} :: ${ts[i].lc}`); });
@@ -971,6 +1000,7 @@ for (const [n, o, a1, a2, b, manual] of ins) {
         if (g1 !== wantC) note("C1 memo status-line C conclusion does not follow pd", `${tag} want=${wantC} got=${g1} :: ${st.slice(0, 140)}`);
         if (g2 !== wantC) note("C2 memo section-4 C conclusion does not follow pd", `${tag} want=${wantC} got=${g2} :: ${m4dL.slice(0, 140)}`);
         if (g3 !== wantC) note("C3 memo premise-line C conclusion does not follow pd", `${tag} want=${wantC} got=${g3} :: ${eline.slice(0, 140)}`);
+        exactC(MC, wantC, st.trim(), m4dL, eline, M, tag, note, "C4");
       }
       // ---- record: occurrence/discovery lines
       if (occurSet) { if (recHas(X.whenSet(OCC)) !== 1 || R.includes(X.whenNo)) note("T1 record occurrence line", tag); }
