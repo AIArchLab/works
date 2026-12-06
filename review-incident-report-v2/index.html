@@ -478,7 +478,7 @@ zh: {
   disc3: "本工具於瀏覽器本機產生文字，不傳送、不儲存任何輸入資料。請勿於公開或共用裝置輸入真實個人資料。",
   refH: "法規依據（查證日期 2026-12-05）",
   refNote: "註：個人資料保護法第 12 條於 114.11.11 修正，增訂「符合一定通報範圍應通報主管機關」及授權訂定通報辦法，惟該次修正施行日期由行政院定之，截至查證日尚未生效。目前金融業 72 小時通報義務的依據為金管會上開辦法第 6 條，非個資法第 12 條。現行第 12 條規定於「查明」後以適當方式通知當事人；修正條文改為「知悉」後通知，待施行後才適用。",
-  footVer: "版本日期：2026-12-05（v2.10 審查版）",
+  footVer: "版本日期：2026-12-05（v2.11 審查版）",
   footCredit: "AIArchLab · 參考範本",
   copy: "複製", dl: "下載", copied: "已複製全文", copyFail: "複製失敗，請手動選取", downloaded: "已下載 ",
   names: { script:"電話通報腳本.txt", record:"個資侵害事故通報與紀錄表.txt", memo:"內部簽呈.txt" },
@@ -551,8 +551,8 @@ zh: {
     pdLine: "涉及個人資料：一般個資 {a} 筆、特種個資 {b} 筆。",
     pdLineNo: "涉及個人資料：不適用（已查明沒有個資受侵害）。",
     blkDocScript: "電話稿未產出：A 線欄位缺漏或矛盾（見上方提示）；B、C 線不受影響。",
-    blkDocRecord: "通報紀錄表未產出：B／C 線欄位缺漏或矛盾（見上方提示）；A 線不受影響。",
-    eA_blk: "A 線未計算（欄位缺漏或矛盾）；", eBC_blk: "B、C 線未計算（欄位缺漏或矛盾）；",
+    blkDocRecord: "通報紀錄表未產出：B 線欄位缺漏或矛盾（見上方提示）；A、C 線不受影響。",
+    eA_blk: "A 線未計算（欄位缺漏或矛盾）；", eB_blk: "B 線未計算（欄位缺漏或矛盾）；", eC_blk: "C 線未計算（欄位缺漏或矛盾）；",
     m3phoneBlk: "A 線未計算", m3bBlk: "B 線未計算", m3cBlk: "C 線未計算",
     m3dBlk: "（四）立即通知治安或其他有關機關：A 線未計算（欄位缺漏或矛盾），待補齊後重新產出。",
     m4aBlk: "（一）A 線電話通報期限：未計算（欄位缺漏或矛盾）。",
@@ -710,7 +710,7 @@ en: {
   disc3: "All text is generated locally in the browser. No input is transmitted or stored. Do not enter real personal data on a shared or public device.",
   refH: "Legal basis (verified 2026-12-05)",
   refNote: "Note: Article 12 of the Personal Data Protection Act was amended on 11 November 2025 to add mandatory notification to the competent authority for defined reporting scopes and to authorise implementing regulations. That amendment's commencement date is set by the Executive Yuan and had not taken effect as of the verification date. The current 72-hour obligation for financial institutions rests on Article 6 of the FSC regulations above, not on Article 12. The current Article 12 requires notifying data subjects after the facts have been ascertained; the amended text, once in force, will run from the time the institution becomes aware.",
-  footVer: "Version date: 2026-12-05 (v2.10 review build)",
+  footVer: "Version date: 2026-12-05 (v2.11 review build)",
   footCredit: "AIArchLab · Reference template",
   copy: "Copy", dl: "Download", copied: "Full text copied", copyFail: "Copy failed, select the text manually", downloaded: "Downloaded ",
   names: { script:"notification-script.txt", record:"personal-data-incident-record.txt", memo:"internal-memo.txt" },
@@ -784,8 +784,8 @@ en: {
     pdLine: "Personal data involved: {a} general records, {b} sensitive records.",
     pdLineNo: "Personal data involved: not applicable (established that no personal data was compromised).",
     blkDocScript: "Call script not produced: a line A field is missing or inconsistent (see the notice above); lines B and C are not affected.",
-    blkDocRecord: "Notification record not produced: a line B/C field is missing or inconsistent (see the notice above); line A is not affected.",
-    eA_blk: "line A not calculated (a field is missing or inconsistent); ", eBC_blk: "lines B and C not calculated (a field is missing or inconsistent); ",
+    blkDocRecord: "Notification record not produced: a line B field is missing or inconsistent (see the notice above); lines A and C are not affected.",
+    eA_blk: "line A not calculated (a field is missing or inconsistent); ", eB_blk: "line B not calculated (a field is missing or inconsistent); ", eC_blk: "line C not calculated (a field is missing or inconsistent); ",
     m3phoneBlk: "line A not calculated", m3bBlk: "line B not calculated", m3cBlk: "line C not calculated",
     m3dBlk: "(d) Immediate notice to the police or other relevant authorities: line A not calculated (a field is missing or inconsistent); generate again once completed.",
     m4aBlk: "(a) Line A telephone notice deadline: not calculated (a field is missing or inconsistent).",
@@ -1101,9 +1101,10 @@ function collect(){
   };
 }
 function validate(v){
-  var miss = [], aL = [], bL = [];
+  var miss = [], aL = [], bL = [], cL = [];
   var pa = function(m){ miss.push(m); aL.push(m); };
   var pb = function(m){ miss.push(m); bL.push(m); };
+  var pc = function(m){ miss.push(m); bL.push(m); cL.push(m); };
   var L = T();
   var strip = function(s){ return s.replace(/<[^>]+>/g,"").replace(/\s*\*$/,""); };
   if (!v.org) miss.push(strip(L.org));
@@ -1122,25 +1123,25 @@ function validate(v){
   if (!v.sys) miss.push(strip(L.sys));
   if (!v.count) miss.push(strip(L.count));
   else if (!/^\d{1,12}$/.test(v.count)) miss.push(strip(L.count) + (LANG === "zh" ? "（須為非負整數）" : " (must be a non-negative whole number)"));
-  if (v.nGeneral && !/^\d{1,12}$/.test(v.nGeneral)) miss.push(strip(L.n_general) + (LANG === "zh" ? "（須為非負整數）" : " (must be a non-negative whole number)"));
-  if (v.nSpecial && !/^\d{1,12}$/.test(v.nSpecial)) miss.push(strip(L.n_special) + (LANG === "zh" ? "（須為非負整數）" : " (must be a non-negative whole number)"));
-  if (!v.pd) pb(strip(L.pd));
+  if (v.pd === "yes" && v.nGeneral && !/^\d{1,12}$/.test(v.nGeneral)) miss.push(strip(L.n_general) + (LANG === "zh" ? "（須為非負整數）" : " (must be a non-negative whole number)"));
+  if (v.pd === "yes" && v.nSpecial && !/^\d{1,12}$/.test(v.nSpecial)) miss.push(strip(L.n_special) + (LANG === "zh" ? "（須為非負整數）" : " (must be a non-negative whole number)"));
+  if (!v.pd) pc(strip(L.pd));
   if (v.pd === "no" && v.major) pb(strip(L.major) + (LANG === "zh" ? "（與「已查明沒有個資侵害」矛盾）" : " (contradicts \"established that none was compromised\")"));
   if (!v.harm) pa(strip(L.harm));
   if (v.sector !== "bank" && !v.impact) pa(strip(L.impact));
   if (!v.status) miss.push(strip(L.status));
   if (!v.summary) miss.push(strip(L.summary));
   if (v.extra && v.extra.bad.length) miss.push(strip(L.extra) + (LANG === "zh" ? "（格式錯誤：" : " (invalid format: ") + v.extra.bad.join(" | ") + (LANG === "zh" ? "）" : ")"));
-  miss.a = aL; miss.b = bL;
+  miss.a = aL; miss.b = bL; miss.c = cL;
   return miss;
 }
 
 /* ===================== 三線計算 ===================== */
-function computeLines(v, blkA, blkB){
+function computeLines(v, blkA, blkB, blkC){
   var L = T().lines;
   var SEP = LANG === "zh" ? "、" : ", ";
   var out = {};
-  out.aBlk = !!blkA; out.bBlk = !!blkB;
+  out.aBlk = !!blkA; out.bBlk = !!blkB; out.cBlk = !!blkC;
   var isBank = v.sector === "bank";
   if (blkA){
     out.a1 = { name: L.a1, text: L.blk, cutoff: "—", note: "", off: true, blocked: true };
@@ -1193,7 +1194,6 @@ function computeLines(v, blkA, blkB){
   }
   if (blkB){
     out.b = { name: L.b, text: L.blk, cutoff: "—", note: "", off: true, blocked: true };
-    out.c = { name: L.c, text: L.blk, cutoff: "—", note: "", off: true, blocked: true };
   } else {
   var b = { name: L.b };
   var leakKnown = !!(v.leak && !isNaN(v.leak.getTime()));
@@ -1219,10 +1219,11 @@ function computeLines(v, blkA, blkB){
   }
   out.b = b;
 
-  if (v.pd === "no") out.c = { name: L.c, text: L.cna, cutoff: L.na, note: "", off: true };
+  }
+  if (blkC) out.c = { name: L.c, text: L.blk, cutoff: "—", note: "", off: true, blocked: true };
+  else if (v.pd === "no") out.c = { name: L.c, text: L.cna, cutoff: L.na, note: "", off: true };
   else if (v.pd === "pending") out.c = { name: L.c, text: L.cpend, cutoff: L.cpendCut, note: L.cnote };
   else out.c = { name: L.c, text: L.ctext, cutoff: L.instantCond, note: L.cnote };
-  }
   if (!out.a1.off && out.a1pend && v.harm !== "no") out.a1.cutoff += L.pendMark;
   if (!out.a2.off && aState === "pending") out.a2.cutoff += L.pendMark;
   return out;
@@ -1442,8 +1443,8 @@ function draftMemo(v, L){
   o.push("   " + D.m2d + D.fill);
   o.push("   " + D.e_head +
     (L.aBlk ? D.eA_blk : L.aState === "off" ? D.eA_off : L.aState === "pending" ? D.eA_pend : D.eA_on) +
-    (L.bBlk ? D.eBC_blk : (v.major ? (v.pd === "pending" ? D.eB_onClar : D.eB_on) : v.pd === "no" ? D.eB_na : D.eB_off) +
-    (v.pd === "no" ? D.eC_no : v.pd === "pending" ? D.eC_pend : D.eC_yes)) +
+    (L.bBlk ? D.eB_blk : (v.major ? (v.pd === "pending" ? D.eB_onClar : D.eB_on) : v.pd === "no" ? D.eB_na : D.eB_off)) +
+    (L.cBlk ? D.eC_blk : (v.pd === "no" ? D.eC_no : v.pd === "pending" ? D.eC_pend : D.eC_yes)) +
     (L.aState === "on" ? D.ePolice : L.aState === "pending" ? D.ePolicePend : ""));
   o.push("   " + D.m2f + D.fill);
   o.push("");
@@ -1452,7 +1453,7 @@ function draftMemo(v, L){
   o.push("   " + D.m3b + D.m3bline
       .replace("{phone}", L.aBlk ? D.m3phoneBlk : L.a1.off ? D.m3phoneOff : v.harm === "no" ? (L.aState === "pending" ? D.m3phoneNoPend : D.m3phoneNo) : L.a1pend ? D.m3phonePend : D.m3phoneYes)
       .replace("{b}", L.bBlk ? D.m3bBlk : v.major ? (v.pd === "pending" ? D.m3bClar : D.m3bYes) : v.pd === "no" ? D.m3bNo : D.m3bPend)
-      .replace("{c}", L.bBlk ? D.m3cBlk : v.pd === "no" ? D.m3cNo : v.pd === "pending" ? D.m3cPend : D.m3cYes));
+      .replace("{c}", L.cBlk ? D.m3cBlk : v.pd === "no" ? D.m3cNo : v.pd === "pending" ? D.m3cPend : D.m3cYes));
   o.push("   " + D.m3c);
   o.push("   " + (L.aBlk ? D.m3dBlk : L.a1.off ? D.m3dOff : L.aState === "pending" ? D.m3dPend : D.m3d));
   o.push("");
@@ -1461,7 +1462,7 @@ function draftMemo(v, L){
   o.push("   " + (L.aBlk ? D.m4bBlk : D.m4b + (L.a2.off ? L.a2.text : L.a2.cutoff + " " + D.m4bline.replace("{n}", CFG.bizDays).replace("{h}", L.a2.basis))));
   if (L.a2.manualNote) o.push("   " + L.a2.manualNote);
   o.push("   " + (L.bBlk ? D.m4cBlk : D.m4c + (v.major || v.pd === "no" ? L.b.cutoff : L.b.est) + (v.major ? (L.b.leakKnown ? D.m4cyesLeak : D.m4cyes) : v.pd === "no" ? D.m4cno : (L.b.leakKnown ? D.m4cpendLeak : D.m4cpendStand))));
-  o.push("   " + (L.bBlk ? D.m4dBlk : v.pd === "no" ? D.m4dNo : v.pd === "pending" ? D.m4dPend : D.m4d));
+  o.push("   " + (L.cBlk ? D.m4dBlk : v.pd === "no" ? D.m4dNo : v.pd === "pending" ? D.m4dPend : D.m4d));
   o.push("   " + D.m4e);
   o.push("   " + D.m4f);
   o.push("   " + D.m4g);
@@ -1506,11 +1507,12 @@ function generate(){
   var v = collect();
   var miss = validate(v);
   var aM = miss.a || [], bM = miss.b || [];
+  var cM = miss.c || [];
   var common = miss.length - aM.length - bM.length;
   var alertBox = document.getElementById("alert");
   var outBox = document.getElementById("output");
 
-  if (common > 0 || (aM.length && bM.length)){
+  if (common > 0){
     alertBox.hidden = false;
     alertBox.innerHTML = T().missHead + "<ul>" + miss.map(function(m){ return "<li>" + esc(m) + "</li>"; }).join("") + "</ul>";
     outBox.innerHTML = '<p class="empty">' + T().emptyMissing + '</p>';
@@ -1523,7 +1525,7 @@ function generate(){
     alertBox.innerHTML = T().missHeadPart + "<ul>" + miss.map(function(m){ return "<li>" + esc(m) + "</li>"; }).join("") + "</ul>";
   } else alertBox.hidden = true;
 
-  var L = computeLines(v, aM.length > 0, bM.length > 0);
+  var L = computeLines(v, aM.length > 0, bM.length > 0, cM.length > 0);
   document.getElementById("lines").innerHTML = renderLine(L.a1) + renderLine(L.a2) + renderLine(L.b) + renderLine(L.c);
 
   OUT.script = aM.length ? "" : draftScript(v, L);
