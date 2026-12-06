@@ -478,7 +478,7 @@ zh: {
   disc3: "本工具於瀏覽器本機產生文字，不傳送、不儲存任何輸入資料。請勿於公開或共用裝置輸入真實個人資料。",
   refH: "法規依據（查證日期 2026-12-05）",
   refNote: "註：個人資料保護法第 12 條於 114.11.11 修正，增訂「符合一定通報範圍應通報主管機關」及授權訂定通報辦法，惟該次修正施行日期由行政院定之，截至查證日尚未生效。目前金融業 72 小時通報義務的依據為金管會上開辦法第 6 條，非個資法第 12 條。現行第 12 條規定於「查明」後以適當方式通知當事人；修正條文改為「知悉」後通知，待施行後才適用。",
-  footVer: "版本日期：2026-12-06（v2.16 審查版）",
+  footVer: "版本日期：2026-12-06（v2.17 審查版）",
   footCredit: "AIArchLab · 參考範本",
   copy: "複製", dl: "下載", copied: "已複製全文", copyFail: "複製失敗，請手動選取", downloaded: "已下載 ",
   names: { script:"電話通報腳本.txt", record:"個資侵害事故通報與紀錄表.txt", memo:"內部簽呈.txt" },
@@ -710,7 +710,7 @@ en: {
   disc3: "All text is generated locally in the browser. No input is transmitted or stored. Do not enter real personal data on a shared or public device.",
   refH: "Legal basis (verified 2026-12-05)",
   refNote: "Note: Article 12 of the Personal Data Protection Act was amended on 11 November 2025 to add mandatory notification to the competent authority for defined reporting scopes and to authorise implementing regulations. That amendment's commencement date is set by the Executive Yuan and had not taken effect as of the verification date. The current 72-hour obligation for financial institutions rests on Article 6 of the FSC regulations above, not on Article 12. The current Article 12 requires notifying data subjects after the facts have been ascertained; the amended text, once in force, will run from the time the institution becomes aware.",
-  footVer: "Version date: 2026-12-06 (v2.16 review build)",
+  footVer: "Version date: 2026-12-06 (v2.17 review build)",
   footCredit: "AIArchLab · Reference template",
   copy: "Copy", dl: "Download", copied: "Full text copied", copyFail: "Copy failed, select the text manually", downloaded: "Downloaded ",
   names: { script:"notification-script.txt", record:"personal-data-incident-record.txt", memo:"internal-memo.txt" },
@@ -1153,11 +1153,11 @@ function computeLines(v, blkA, blkB, blkC){
   a1.text = L.a1target + HOT() + (SECTOR === "bank" ? (LANG === "zh" ? "；再儘速續以網際網路申報系統通報（ebank.banking.gov.tw，程式代號 WB020W）；若屬重大偶發事件且非第 9 款，另應儘速通報中央銀行（02-23571433）；存款保險公司（mcr@cdic.gov.tw）另限第 3 點第（三）款所列機構，未確定請人工判定（見下方說明）" : "; then file through the online system as soon as possible (ebank.banking.gov.tw, program WB020W); if this is a major incidental event other than item 9, also notify the Central Bank (02-23571433) as soon as possible; the Central Deposit Insurance Corporation (mcr@cdic.gov.tw) is further limited to the institutions listed in point 3(3), so decide manually if unsure (see the note below)") : "");
   if (v.harm === "yes"){
     a1.cutoff = fmt(addMin(v.confirm, CFG.minuteRule));
-    a1.note = L.a1urgent.replace("{m}", CFG.minuteRule).replace("{t}", fmt(v.confirm));
+    a1.note = L.a1urgent.replace("{m}", function(){ return CFG.minuteRule; }).replace("{t}", function(){ return fmt(v.confirm); });
     a1.urgent = true;
   } else if (v.harm === "pending"){
     a1.cutoff = fmt(addMin(v.confirm, CFG.minuteRule));
-    a1.note = L.a1pending.replace("{m}", CFG.minuteRule);
+    a1.note = L.a1pending.replace("{m}", function(){ return CFG.minuteRule; });
     a1.urgent = true;
   } else {
     a1.cutoff = (SECTOR !== "bank" && v.impact === "pending") ? L.a1fastCond : L.a1fast;
@@ -1170,19 +1170,19 @@ function computeLines(v, blkA, blkB, blkC){
   var aState = aOff ? "off" : (isBank ? v.harm === "pending" : v.impact === "pending") ? "pending" : "on";
   out.aState = aState;
   out.a1pend = aState !== "off" && (aState === "pending" || v.harm === "pending");
-  if (!isBank && v.impact === "pending"){ a1.note = v.harm === "no" ? a1.note : (v.harm === "yes" ? L.a1cond.replace("{m}", CFG.minuteRule).replace("{t}", fmt(v.confirm)) : a1.note) + L.impactPend; }
+  if (!isBank && v.impact === "pending"){ a1.note = v.harm === "no" ? a1.note : (v.harm === "yes" ? L.a1cond.replace("{m}", function(){ return CFG.minuteRule; }).replace("{t}", function(){ return fmt(v.confirm); }) : a1.note) + L.impactPend; }
   if (isBank && v.harm === "pending"){ a1.note += ""; }
   var baseT = isBank ? v.report : v.occur;
   var occurKnown = !!(baseT && !isNaN(baseT.getTime()));
   var bd = addBizDays(occurKnown ? baseT : (isBank ? v.confirm : v.found), CFG.bizDays, v.extra);
-  out.a2 = { name: L.a2, text: L.a2text.replace("{n}", CFG.bizDays), cutoff: fmtDay(bd.date) + (occurKnown ? "" : L.a2manual),
+  out.a2 = { name: L.a2, text: L.a2text.replace("{n}", function(){ return CFG.bizDays; }), cutoff: fmtDay(bd.date) + (occurKnown ? "" : L.a2manual),
     note: "", manual: !occurKnown };
-  var basis = L.holnote.replace("{y}", officialYears().join(SEP)) + (v.extra && (Object.keys(v.extra.hol).length || Object.keys(v.extra.work).length) ? L.holExtra : "");
-  var warn = bd.derivedYears.length ? L.holWarn.replace("{y}", bd.derivedYears.join(SEP)) : "";
+  var basis = L.holnote.replace("{y}", function(){ return officialYears().join(SEP); }) + (v.extra && (Object.keys(v.extra.hol).length || Object.keys(v.extra.work).length) ? L.holExtra : "");
+  var warn = bd.derivedYears.length ? L.holWarn.replace("{y}", function(){ return bd.derivedYears.join(SEP); }) : "";
   out.a2.basis = basis + (warn ? " " + warn : "");
   out.a2.warn = warn;
   out.a2.manualNote = occurKnown ? "" : L.a2manualNote;
-  out.a2.note = (occurKnown ? "" : L.a2manualNote + " ") + L.a2deliv + " " + basis + (bd.skipped.length ? L.holSome.replace("{list}", bd.skipped.join(SEP)) : L.holNone) + (warn ? " " + warn : "");
+  out.a2.note = (occurKnown ? "" : L.a2manualNote + " ") + L.a2deliv + " " + basis + (bd.skipped.length ? L.holSome.replace("{list}", function(){ return bd.skipped.join(SEP); }) : L.holNone) + (warn ? " " + warn : "");
   out.bd = bd;
   if (!isBank && v.impact === "pending"){ out.a2.note = L.impactPend + " " + out.a2.note; }
   if (isBank && v.harm === "pending"){ out.a2.note = L.a2pend + " " + out.a2.note; }
@@ -1201,9 +1201,9 @@ function computeLines(v, blkA, blkB, blkC){
   b.leakKnown = leakKnown;
   var bEst = fmt(addHour(bBase, CFG.hourRule));
   if (v.major){
-    b.text = (v.pd === "pending" ? L.btextClar : L.btext).replace("{h}", CFG.hourRule);
+    b.text = (v.pd === "pending" ? L.btextClar : L.btext).replace("{h}", function(){ return CFG.hourRule; });
     b.cutoff = bEst + (v.pd === "pending" ? L.bClarMark : "") + (leakKnown ? "" : L.bStandMark);
-    b.note = (leakKnown ? L.bnoteLeak : L.bnote).replace("{t}", fmt(bBase)) + (leakKnown ? "" : L.bstand);
+    b.note = (leakKnown ? L.bnoteLeak : L.bnote).replace("{t}", function(){ return fmt(bBase); }) + (leakKnown ? "" : L.bstand);
     b.urgent = true;
   } else if (v.pd === "no"){
     b.text = L.bna;
@@ -1214,7 +1214,7 @@ function computeLines(v, blkA, blkB, blkC){
     b.text = L.boff;
     b.est = bEst;
     b.cutoff = b.est + L.bconsMark;
-    b.note = L.boffnote + (leakKnown ? L.bstartLeak : L.bstartFound).replace("{t}", fmt(bBase));
+    b.note = L.boffnote + (leakKnown ? L.bstartLeak : L.bstartFound).replace("{t}", function(){ return fmt(bBase); });
     b.off = true;
   }
   out.b = b;
@@ -1269,7 +1269,8 @@ function box(on){ return on ? "■" : "□"; }
 function orPh(s, ph){ return s ? s : "〔" + ph + "〕"; }
 
 /* ===================== 三份草稿 ===================== */
-function draftScript(v, L){
+function draftScript(v, L){ return decB(draftScript_(encV(v), L)); }
+function draftScript_(v, L){
   var D = T().doc, o = [];
   var harmLabel = v.harm === "yes" ? T().harmYes : v.harm === "no" ? T().harmNo : T().harmPending;
   o.push(D.scriptTitle);
@@ -1290,7 +1291,7 @@ function draftScript(v, L){
     o.push(D.offHint);
     o.push("");
     o.push(D.disc);
-    o.push(D.refs1.replace("{v}", CFG.verified));
+    o.push(D.refs1.replace("{v}", function(){ return CFG.verified; }));
     return o.join("\n");
   }
   o.push("");
@@ -1302,11 +1303,11 @@ function draftScript(v, L){
   o.push(D.contentHead);
   o.push("");
   o.push(D.s1);
-  o.push("   " + D.repLine.replace("{p}", orPh(v.person, D.ph)).replace("{t}", orPh(v.title, D.phTitle)).replace("{o}", v.org));
-  o.push("   " + D.telLine.replace("{tel}", orPh(v.tel, D.ph)).replace("{mail}", orPh(v.mail, D.ph)));
+  o.push("   " + D.repLine.replace("{p}", function(){ return orPh(v.person, D.ph); }).replace("{t}", function(){ return orPh(v.title, D.phTitle); }).replace("{o}", function(){ return v.org; }));
+  o.push("   " + D.telLine.replace("{tel}", function(){ return orPh(v.tel, D.ph); }).replace("{mail}", function(){ return orPh(v.mail, D.ph); }));
   o.push("");
   o.push(D.s2);
-  o.push("   " + D.eventLine.replace("{o}", v.org).replace("{f}", fmt(v.found)).replace("{s}", v.sys).replace("{t}", v.type));
+  o.push("   " + D.eventLine.replace("{o}", function(){ return v.org; }).replace("{f}", function(){ return fmt(v.found); }).replace("{s}", function(){ return v.sys; }).replace("{t}", function(){ return v.type; }));
   o.push("   " + D.summaryL + v.summary);
   o.push("   " + D.statusL + v.status);
   o.push("");
@@ -1316,13 +1317,13 @@ function draftScript(v, L){
   o.push("   " + D.nowL + D.fillNow);
   o.push("");
   o.push(D.s4);
-  o.push("   " + D.sysLine.replace("{s}", v.sys).replace("{o}", v.org));
+  o.push("   " + D.sysLine.replace("{s}", function(){ return v.sys; }).replace("{o}", function(){ return v.org; }));
   o.push("   " + D.locLine + D.fill);
   o.push("");
   o.push(D.s5);
-  o.push("   " + (v.pd === "no" ? D.pdLineNo : D.pdLine.replace("{a}", (v.pd === "yes" && v.nGeneral) || D.r_unknown).replace("{b}", (v.pd === "yes" && v.nSpecial) || D.r_unknown)));
+  o.push("   " + (v.pd === "no" ? D.pdLineNo : D.pdLine.replace("{a}", function(){ return (v.pd === "yes" && v.nGeneral) || D.r_unknown; }).replace("{b}", function(){ return (v.pd === "yes" && v.nSpecial) || D.r_unknown; })));
   o.push("   " + D.dataL + orPh(v.data, D.ph));
-  o.push("   " + D.countL.replace("{n}", nf(v.count)));
+  o.push("   " + D.countL.replace("{n}", function(){ return nf(v.count); }));
   o.push("");
   o.push(D.s6);
   o.push("   " + D.opL + D.fill);
@@ -1336,17 +1337,18 @@ function draftScript(v, L){
   if (L.a2.off){
     o.push("   " + L.a2.text);
   } else {
-    o.push("   " + (L.aState === "pending" ? D.followPend : D.followL).replace("{n}", CFG.bizDays).replace("{d}", L.a2.cutoff));
+    o.push("   " + (L.aState === "pending" ? D.followPend : D.followL).replace("{n}", function(){ return CFG.bizDays; }).replace("{d}", function(){ return L.a2.cutoff; }));
     if (L.a2.manualNote) o.push("   " + L.a2.manualNote);
-    o.push("   " + D.basisL.replace("{n}", L.a2.basis));
+    o.push("   " + D.basisL.replace("{n}", function(){ return L.a2.basis; }));
   }
   o.push("");
   o.push(D.disc);
-  o.push(D.refs1.replace("{v}", CFG.verified));
+  o.push(D.refs1.replace("{v}", function(){ return CFG.verified; }));
   return o.join("\n");
 }
 
-function draftRecord(v, L){
+function draftRecord(v, L){ return decB(draftRecord_(encV(v), L)); }
+function draftRecord_(v, L){
   var D = T().doc, o = [];
   var ki = officialKindIndex(v.type);
   var kindName = D.kinds[ki];
@@ -1369,8 +1371,8 @@ function draftRecord(v, L){
   o.push("");
   var pdSure = v.pd === "yes";
   o.push(D.r_kind + D.kinds.map(function(k,i){ return box(pdSure && i===ki) + k; }).join(LANG==="zh"?"　":"   "));
-  if (!pdSure) o.push(D.kindHold.replace("{s}", v.pd === "no" ? D.pdNoName : D.pdPendName).replace("{t}", v.type));
-  else if (ki === 5 && D.kinds.indexOf(v.type) < 0) o.push(D.kindNote.replace("{t}", v.type));
+  if (!pdSure) o.push(D.kindHold.replace("{s}", function(){ return v.pd === "no" ? D.pdNoName : D.pdPendName; }).replace("{t}", function(){ return v.type; }));
+  else if (ki === 5 && D.kinds.indexOf(v.type) < 0) o.push(D.kindNote.replace("{t}", function(){ return v.type; }));
   o.push("");
   if (v.pd === "no") o.push(D.r_total + D.r_totalNo);
   else o.push(D.r_total + box(pdSure && Number(v.nGeneral) > 0) + D.r_general + " " + (pdSure ? (v.nGeneral || D.r_unknown) : D.r_unknown) + D.r_unit +
@@ -1378,7 +1380,7 @@ function draftRecord(v, L){
   o.push("");
   o.push(D.r_reason);
   o.push("   " + v.summary);
-  o.push("   " + D.r_sysline.replace("{s}", v.sys).replace("{n}", nf(v.count)));
+  o.push("   " + D.r_sysline.replace("{s}", function(){ return v.sys; }).replace("{n}", function(){ return nf(v.count); }));
   o.push("   " + D.r_dataline + orPh(v.data, D.ph));
   o.push("");
   o.push(D.r_damage);
@@ -1404,41 +1406,42 @@ function draftRecord(v, L){
   if (v.major){
     if (v.pd === "pending") o.push(D.r_72clar);
     o.push(D.r_72 + box(false) + D.r_yes + (LANG==="zh"?"　":"   ") + box(false) + D.r_no + D.r_reasonL + "____");
-    o.push("   " + (L.b.leakKnown ? D.r_72dueLeak : D.r_72due).replace("{d}", L.b.cutoff));
+    o.push("   " + (L.b.leakKnown ? D.r_72dueLeak : D.r_72due).replace("{d}", function(){ return L.b.cutoff; }));
   } else if (v.pd === "no"){
     o.push(D.r_72 + D.r_72na);
   } else {
     o.push(D.r_72 + box(false) + D.r_yes + (LANG==="zh"?"　":"   ") + box(false) + D.r_no + D.r_reasonL + "____");
     o.push("   " + D.r_72no);
-    o.push("   " + (L.b.leakKnown ? D.r_72estLeak : D.r_72est).replace("{d}", L.b.est));
+    o.push("   " + (L.b.leakKnown ? D.r_72estLeak : D.r_72est).replace("{d}", function(){ return L.b.est; }));
   }
   o.push("");
   o.push(D.r_note1);
   o.push(D.r_note2);
   o.push("");
   o.push(D.disc);
-  o.push(D.refs2.replace("{v}", CFG.verified));
+  o.push(D.refs2.replace("{v}", function(){ return CFG.verified; }));
   return o.join("\n");
 }
 
-function draftMemo(v, L){
+function draftMemo(v, L){ return decB(draftMemo_(encV(v), L)); }
+function draftMemo_(v, L){
   var D = T().doc, o = [];
   var harmLabel = v.harm === "yes" ? T().harmYes : v.harm === "no" ? T().harmNo : v.harm === "pending" ? T().harmPending : orPh("", D.ph);
   o.push(D.memoTitle);
   o.push("==================================================");
   o.push("");
-  o.push(D.memoSubject.replace("{s}", v.sys).replace("{t}", v.type));
+  o.push(D.memoSubject.replace("{s}", function(){ return v.sys; }).replace("{t}", function(){ return v.type; }));
   o.push("");
   o.push(D.memoHead);
   o.push("");
   o.push(D.m1);
-  o.push("   " + D.m1line1.replace("{o}", v.org).replace("{f}", fmt(v.found)).replace("{s}", v.sys).replace("{t}", v.type).replace("{c}", L.aBlk ? orPh("", D.ph) : fmt(v.confirm)));
+  o.push("   " + D.m1line1.replace("{o}", function(){ return v.org; }).replace("{f}", function(){ return fmt(v.found); }).replace("{s}", function(){ return v.sys; }).replace("{t}", function(){ return v.type; }).replace("{c}", function(){ return L.aBlk ? orPh("", D.ph) : fmt(v.confirm); }));
   o.push("   " + v.summary);
   o.push("   " + D.m1status + v.status);
   o.push("");
   o.push(D.m2);
-  o.push("   " + D.m2a.replace("{n}", nf(v.count)));
-  o.push("   " + (v.pd === "no" ? D.m2bNo : D.m2b.replace("{a}", (v.pd === "yes" && v.nGeneral) || D.r_unknown).replace("{b}", (v.pd === "yes" && v.nSpecial) || D.r_unknown).replace("{d}", orPh(v.data, D.ph))));
+  o.push("   " + D.m2a.replace("{n}", function(){ return nf(v.count); }));
+  o.push("   " + (v.pd === "no" ? D.m2bNo : D.m2b.replace("{a}", function(){ return (v.pd === "yes" && v.nGeneral) || D.r_unknown; }).replace("{b}", function(){ return (v.pd === "yes" && v.nSpecial) || D.r_unknown; }).replace("{d}", function(){ return orPh(v.data, D.ph); })));
   o.push("   " + D.m2c + harmLabel);
   o.push("   " + D.m2d + D.fill);
   o.push("   " + D.e_head +
@@ -1451,15 +1454,15 @@ function draftMemo(v, L){
   o.push(D.m3);
   o.push("   " + D.m3a + D.fill);
   o.push("   " + D.m3b + D.m3bline
-      .replace("{phone}", L.aBlk ? D.m3phoneBlk : L.a1.off ? D.m3phoneOff : v.harm === "no" ? (L.aState === "pending" ? D.m3phoneNoPend : D.m3phoneNo) : L.a1pend ? D.m3phonePend : D.m3phoneYes)
-      .replace("{b}", L.bBlk ? D.m3bBlk : v.major ? (v.pd === "pending" ? D.m3bClar : D.m3bYes) : v.pd === "no" ? D.m3bNo : D.m3bPend)
-      .replace("{c}", L.cBlk ? D.m3cBlk : v.pd === "no" ? D.m3cNo : v.pd === "pending" ? D.m3cPend : D.m3cYes));
+      .replace("{phone}", function(){ return L.aBlk ? D.m3phoneBlk : L.a1.off ? D.m3phoneOff : v.harm === "no" ? (L.aState === "pending" ? D.m3phoneNoPend : D.m3phoneNo) : L.a1pend ? D.m3phonePend : D.m3phoneYes; })
+      .replace("{b}", function(){ return L.bBlk ? D.m3bBlk : v.major ? (v.pd === "pending" ? D.m3bClar : D.m3bYes) : v.pd === "no" ? D.m3bNo : D.m3bPend; })
+      .replace("{c}", function(){ return L.cBlk ? D.m3cBlk : v.pd === "no" ? D.m3cNo : v.pd === "pending" ? D.m3cPend : D.m3cYes; }));
   o.push("   " + D.m3c);
   o.push("   " + (L.aBlk ? D.m3dBlk : L.a1.off ? D.m3dOff : L.aState === "pending" ? D.m3dPend : D.m3d));
   o.push("");
   o.push(D.m4);
-  o.push("   " + (L.aBlk ? D.m4aBlk : D.m4a.replace("{h}", HOT()) + L.a1.cutoff));
-  o.push("   " + (L.aBlk ? D.m4bBlk : D.m4b + (L.a2.off ? L.a2.text : L.a2.cutoff + " " + D.m4bline.replace("{n}", CFG.bizDays).replace("{h}", L.a2.basis))));
+  o.push("   " + (L.aBlk ? D.m4aBlk : D.m4a.replace("{h}", function(){ return HOT(); }) + L.a1.cutoff));
+  o.push("   " + (L.aBlk ? D.m4bBlk : D.m4b + (L.a2.off ? L.a2.text : L.a2.cutoff + " " + D.m4bline.replace("{n}", function(){ return CFG.bizDays; }).replace("{h}", function(){ return L.a2.basis; }))));
   if (L.a2.manualNote) o.push("   " + L.a2.manualNote);
   o.push("   " + (L.bBlk ? D.m4cBlk : D.m4c + (v.major || v.pd === "no" ? L.b.cutoff : L.b.est) + (v.major ? (L.b.leakKnown ? D.m4cyesLeak : D.m4cyes) : v.pd === "no" ? D.m4cno : (L.b.leakKnown ? D.m4cpendLeak : D.m4cpendStand))));
   o.push("   " + (L.cBlk ? D.m4dBlk : v.pd === "no" ? D.m4dNo : v.pd === "pending" ? D.m4dPend : D.m4d));
@@ -1470,13 +1473,24 @@ function draftMemo(v, L){
   o.push(D.propose);
   o.push("");
   o.push(D.disc);
-  o.push(D.refs3.replace("{v}", CFG.verified));
+  o.push(D.refs3.replace("{v}", function(){ return CFG.verified; }));
   return o.join("\n");
 }
 
 /* ===================== 畫面 ===================== */
 var OUT = { script:"", record:"", memo:"" };
+var DRAFT_VER = 0; /* 每次清除或重產草稿加 1；非同步複製回呼比對，過期就不動作 */
+function clearOut(){ DRAFT_VER++; OUT = { script:"", record:"", memo:"" }; }
 
+/* 使用者文字進入範本前編碼大括號，避免被後面的 {x} 置換再次取代；輸出前還原（無損） */
+function encS(t){ return String(t).replace(/\uE000/g, "\uE000c").replace(/\{/g, "\uE000a").replace(/\}/g, "\uE000b"); }
+function decB(t){ return String(t).replace(/\uE000([abc])/g, function(m, k){ return k === "a" ? "{" : k === "b" ? "}" : "\uE000"; }); }
+function encV(v){
+  var o = {};
+  for (var k in v) o[k] = v[k];
+  ["org","type","sys","count","nGeneral","nSpecial","data","status","summary","person","title","tel","mail","addr"].forEach(function(k){ if (typeof o[k] === "string") o[k] = encS(o[k]); });
+  return o;
+}
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 function markPh(txt){ return esc(txt).replace(/〔[^〕]*〕|\[[^\]]*\]/g, function(m){ return '<span class="ph">' + m + '</span>'; }); }
 function renderLine(l){
@@ -1517,7 +1531,7 @@ function generate(){
     alertBox.innerHTML = T().missHead + "<ul>" + miss.map(function(m){ return "<li>" + esc(m) + "</li>"; }).join("") + "</ul>";
     outBox.innerHTML = '<p class="empty">' + T().emptyMissing + '</p>';
     emptyLines();
-    OUT = { script:"", record:"", memo:"" };
+    clearOut();
     return;
   }
   if (miss.length){
@@ -1528,6 +1542,7 @@ function generate(){
   var L = computeLines(v, aM.length > 0, bM.length > 0, cM.length > 0);
   document.getElementById("lines").innerHTML = renderLine(L.a1) + renderLine(L.a2) + renderLine(L.b) + renderLine(L.c);
 
+  DRAFT_VER++;
   OUT.script = aM.length ? "" : draftScript(v, L);
   OUT.record = bM.length ? "" : draftRecord(v, L);
   OUT.memo = draftMemo(v, L);
@@ -1544,13 +1559,16 @@ function toast(m){
   el.textContent = m; el.classList.add("on");
   setTimeout(function(){ el.classList.remove("on"); }, 1700);
 }
-function copyText(text){
+function copyText(text, ver){
+  if (ver === undefined) ver = DRAFT_VER;
   if (navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(function(){ toast(T().copied); })
-      .catch(function(){ fallbackCopy(text); });
-  } else fallbackCopy(text);
+    navigator.clipboard.writeText(text).then(function(){ if (ver === DRAFT_VER) toast(T().copied); })
+      .catch(function(){ if (ver === DRAFT_VER) fallbackCopy(text, ver); });
+  } else fallbackCopy(text, ver);
 }
-function fallbackCopy(text){
+function fallbackCopy(text, ver){
+  if (ver === undefined) ver = DRAFT_VER;
+  if (ver !== DRAFT_VER) return;
   var ta = document.createElement("textarea");
   ta.value = text; ta.style.position = "fixed"; ta.style.top = "-1000px";
   document.body.appendChild(ta); ta.select();
@@ -1675,7 +1693,7 @@ function applyLang(lang){
   document.getElementById("output").innerHTML = '<p class="empty">' + L.empty + '</p>';
   emptyLines();
   document.getElementById("alert").hidden = true;
-  OUT = { script:"", record:"", memo:"" };
+  clearOut();
   try { localStorage.setItem("ir_lang", lang); } catch(e){}
 }
 
@@ -1693,7 +1711,7 @@ function harmDefText(L){
 document.getElementById("f_impact").addEventListener("change", function(){ document.getElementById("t_harm_def").textContent = harmDefText(T()); });
 function markStale(){
   if (!OUT.script && !OUT.record && !OUT.memo) return;
-  OUT = { script:"", record:"", memo:"" };
+  clearOut();
   document.getElementById("output").innerHTML = '<p class="empty">' + T().stale + '</p>';
   document.getElementById("lines").innerHTML = "";
   emptyLines();
@@ -1716,7 +1734,7 @@ document.getElementById("btnReset").addEventListener("click", function(){
   document.getElementById("alert").hidden = true;
   document.getElementById("output").innerHTML = '<p class="empty">' + T().empty + '</p>';
   emptyLines();
-  OUT = { script:"", record:"", memo:"" };
+  clearOut();
 });
 document.getElementById("output").addEventListener("click", function(e){
   var b = e.target.closest ? e.target.closest("button[data-act]") : null;
@@ -1724,7 +1742,7 @@ document.getElementById("output").addEventListener("click", function(e){
   var key = b.getAttribute("data-t");
   var text = OUT[key];
   if (!text) return;
-  if (b.getAttribute("data-act") === "copy") copyText(text);
+  if (b.getAttribute("data-act") === "copy") copyText(text, DRAFT_VER);
   else download(text, T().names[key]);
 });
 document.querySelectorAll(".lang button").forEach(function(b){
