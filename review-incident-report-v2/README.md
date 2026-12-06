@@ -1,4 +1,4 @@
-# 審查包 v2.12（第十二輪審查後修正）：金融業資安事件通報草稿產生器（看這裡）
+# 審查包 v2.13（第十三輪審查後修正）：金融業資安事件通報草稿產生器（看這裡）
 
 這個分支只放審查用材料，不影響 main 與線上頁面。內容只有程式、法條原文與測試案例。
 
@@ -7,9 +7,30 @@
 - acceptance-cases.md：測試案例與預期值
 - REVIEW_INSTRUCTIONS_A.md：審查者 A 的指示
 - REVIEW_INSTRUCTIONS_B.md：審查者 B 的指示
-- test-harness.js：node 自動測試（node test-harness.js index.html），載入頁面自己的程式碼對照手算結果
-- mutation-results.txt：變異測試逐項輸出（128 個變異，每隻完整跑完全部檢查、不抽樣、不在第一個斷言停止，方法見 acceptance-cases.md）
+- test-harness.js：node 自動測試，載入頁面自己的程式碼對照手算結果
+- mutation-results.txt：變異測試逐項輸出（134 個變異，每隻完整跑完全部檢查、不抽樣、不在第一個斷言停止，方法見 acceptance-cases.md）
 - dom-test-mk.py、dom-test-run.sh：用 headless Chrome 跑真實頁面的測試腳本
+
+可直接複製的指令（變異預設每 4 隻印一次進度，單隻上限 300 秒；下列每批 12 隻，單批可在一般環境跑完）：
+
+    node test-harness.js index.html                              # 全部 585 項檢查
+    TZ=UTC node test-harness.js index.html                       # 用 UTC 時區重跑
+    TZ=America/Los_Angeles node test-harness.js index.html       # 用洛杉磯時區重跑
+    TZ=Pacific/Auckland node test-harness.js index.html          # 用奧克蘭時區重跑
+    MUT_FROM=1 MUT_TO=12 node test-harness.js index.html --mutate
+    MUT_FROM=13 MUT_TO=24 node test-harness.js index.html --mutate
+    MUT_FROM=25 MUT_TO=36 node test-harness.js index.html --mutate
+    MUT_FROM=37 MUT_TO=48 node test-harness.js index.html --mutate
+    MUT_FROM=49 MUT_TO=60 node test-harness.js index.html --mutate
+    MUT_FROM=61 MUT_TO=72 node test-harness.js index.html --mutate
+    MUT_FROM=73 MUT_TO=84 node test-harness.js index.html --mutate
+    MUT_FROM=85 MUT_TO=96 node test-harness.js index.html --mutate
+    MUT_FROM=97 MUT_TO=108 node test-harness.js index.html --mutate
+    MUT_FROM=109 MUT_TO=120 node test-harness.js index.html --mutate
+    MUT_FROM=121 MUT_TO=132 node test-harness.js index.html --mutate
+    MUT_FROM=133 MUT_TO=134 node test-harness.js index.html --mutate
+
+跑不動可再調：MUT_TIMEOUT（單隻秒數上限，預設 300）、MUT_PAR（同時跑幾隻，預設 1）、MUT_CHUNK（幾隻印一次進度，預設 4）、MUT_FROM／MUT_TO（起訖編號）。
 
 審查回覆只需列出問題、位置與依據。這個分支審完後會刪除。
 
