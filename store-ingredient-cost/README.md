@@ -1,39 +1,50 @@
 # store-ingredient-cost
 
-A live Excel dashboard that turns store-by-ingredient usage variance into one-line exception stories.
+A live Excel sample that estimates, by store and ingredient, theoretical ingredient cost, actual consumption cost, and where the signed difference is largest.
 
 **Status:** Sample
-**Evidence state:** Workbook structure, formulas, dashboard, Q&A, and acceptance checks A1-A10 verified locally on 2026-12-10. Scenario values are illustrative and are not operational results.
+**Evidence state:** Workbook structure, formulas, dashboard, store summary, Q&A, acceptance checks A1-A10, and scenario tests verified locally on 2026-12-10. All values are synthetic and are not operational results.
 **Scenario and data:** fictional. Any resemblance to real organizations is coincidental.
 
-## What it shows
+## Assumed method
 
-The work separates data entry from interpretation. Sales and inventory inputs stay in one place, recipe standards stay in another, calculation is locked, and the dashboard brings the result together as one store-by-ingredient table, one estimated-vs-actual bar chart, per-store actual-cost totals using fictional sample unit prices, and a selectable Q&A.
+Monthly, NT$ ex-tax, ingredients only. The demo excludes packaging, labour, rent, inter-store transfers, and central-kitchen semi-finished goods. It is a management estimate of store consumption, not a real client's cost, financial reconciliation, or integration commitment.
 
-Each exception is framed as one sentence: who, how much, what may have caused it, and what to check first. The sample story is Store 03, Sample Ingredient 1, 18% over estimate, with portioning, unrecorded waste, and stock-count error as the first checks.
+- Theoretical quantity = servings by store/period/dish × standard usage per ingredient. Actual servings take priority. Without servings, an order rate is restored only as rate × its matching base: per-100-orders rate ÷ 100 × orders, or sales-share rate × total applicable servings. An order-share rate where one order can contain multiple servings cannot restore servings.
+- Actual total consumption = opening quantity + net purchases − ending quantity. Actual cost = opening amount + net purchase amount − ending amount.
+- Weighted-average price = (opening amount + net purchase amount) ÷ (opening quantity + net purchase quantity); ending amount = ending quantity × that price. Purchases are not consumption.
+- Recorded waste is already inside the stock-count difference. It is shown separately and is not deducted or added again in actual cost. Status uses after-recorded-waste difference = actual − theoretical − recorded waste.
+- Cost rate = theoretical or actual cost ÷ the same store-period ex-tax net revenue. The chain rate sums complete-store costs and revenue; it never averages store percentages.
+
+Each exception is one sentence: who, how much, what may have caused it, and what to check first. The sample story is Store 03, Sample Ingredient 1, 18% over theoretical after recorded waste.
 
 ## How to use / run
 
 Open `store-ingredient-cost.xlsx`.
 
-1. Paste sales and inventory values into the yellow cells on `01_貼資料`.
-2. Adjust standard usage, fictional sample unit prices, or tolerance on `02_配方` when needed.
-3. Read the locked 135-row calculation on `03_計算`.
-4. Use `04_儀表板`: red means above tolerance, green means within tolerance. Select a question in the Q&A area to get a formula-driven answer. The Q&A is formula-driven inside Excel; it is not a model, does not connect online, and is not generative AI.
+1. Paste keyed sales/order-rate, revenue, inventory, and purchase-detail rows into the yellow cells on `01_貼資料`. Store code + period + dish/ingredient code identify rows; paste order does not matter. Purchase detail IDs are de-duplicated; returns use negative quantity/amount. Explicit zero waste and explicit no-purchase confirmation are required where applicable.
+2. Adjust standard usage, fixed base units, or demo thresholds on `02_配方`. Blank recipe cells mean missing, not zero. Demo thresholds are 2% accurate / 5% anomaly and are not an industry benchmark.
+3. Read the locked 135-row calculation on `03_計算`, the one-table/one-chart dashboard and formula-driven Q&A on `04_儀表板`, and completeness-aware store totals on `05_門市成本`.
+4. Incomplete store totals display as known subtotals (`x/9，未完整`), not complete totals or cost rates. Missing price downgrades amounts only; unknown amounts are never shown as NT$0.
 
-To rebuild and validate the workbook:
+The Q&A is formula-driven inside Excel; it is not a model, does not connect online, and is not generative AI.
+
+To rebuild and validate:
 
 ```bash
 python3 build_mvp.py
+python3 /opt/muse/assets/artifacts/scripts/recalc_xlsx.py store-ingredient-cost.xlsx
 python3 validate.py
+python3 test_scenarios.py
 ```
 
 ## Contents
 
-- `store-ingredient-cost.xlsx` — the live Excel dashboard MVP
-- `SPEC.md` — SPEC v0.5.0 and acceptance criteria A1-A10
+- `store-ingredient-cost.xlsx` — live Excel sample workbook
+- `SPEC.md` — SPEC v0.6.0 and acceptance criteria A1-A10
 - `build_mvp.py` — reproducible workbook generator
 - `validate.py` — A1-A10 acceptance validator
+- `test_scenarios.py` — mutated-copy scenario tests recalculated with LibreOffice
 - `requirements.txt` — Python dependency for generation and validation
 - `manifest.json` — work metadata
 
@@ -45,4 +56,4 @@ python3 validate.py
 
 ## Limits
 
-This is a sample MVP with fictional stores, dishes, ingredients, and values. It does not prove cost savings, operational accuracy, or readiness for a specific business. Real deployment requires the owner's actual source tables, agreed field mapping for order-rate and purchasing data, units, recipe standards, unit-price basis, whether cost rate uses revenue, tolerance rules, and review of exception causes. The sample unit prices and totals are illustrative only.
+This is a synthetic sample using an assumed cost method. It does not prove cost savings, operational accuracy, readiness for a specific business, or fit to any real source-table format. Real use would require agreed field definitions, units, recipe standards, price basis, revenue scope, transfer handling, and exception-cause review. Unsupported transfer rows are flagged and excluded from actual cost in this demo.

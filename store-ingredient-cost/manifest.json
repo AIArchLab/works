@@ -18,7 +18,8 @@
         "dashboard",
         "operations",
         "variance-analysis",
-        "inventory"
+        "inventory",
+        "cost-accounting"
     ],
-    "title": "store-ingredient-cost: live Excel dashboard for store-by-ingredient usage variance"
+    "title": "store-ingredient-cost: synthetic Excel sample for theoretical vs actual ingredient cost"
 }
