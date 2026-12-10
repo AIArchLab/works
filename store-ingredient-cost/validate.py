@@ -57,11 +57,11 @@ def main():
     val_dash = wb_value["04_儀表板"]
 
     # A2: live dependency chain 01/02 -> 03 -> dashboard table/story/Q&A.
-    calc_formulas = [ws_calc.cell(row=r, column=c).value for r in range(5, 140) for c in range(3, 9)]
+    calc_formulas = [ws_calc.cell(row=r, column=c).value for r in range(5, 140) for c in range(3, 13)]
     dash_formulas = [ws_dash.cell(row=r, column=c).value for r in range(5, 20) for c in range(2, 11)]
     a2 = (
-        all(is_formula(v) and "01_貼資料" in v and "02_配方" in v for v in calc_formulas[0::6])
-        and all(is_formula(v) and "01_貼資料" in v for v in calc_formulas[1::6])
+        all(is_formula(v) and "01_貼資料" in v and "02_配方" in v for v in calc_formulas[0::10])
+        and all(is_formula(v) and "01_貼資料" in v and "COUNT" in v for v in calc_formulas[1::10])
         and all(is_formula(v) and "03_計算" in v for v in dash_formulas)
         and is_formula(ws_dash["B41"].value)
         and "03_計算" in ws_dash["B41"].value
@@ -73,30 +73,36 @@ def main():
     locked = all(
         ws_calc.cell(row=r, column=c).protection.locked
         for r in range(5, 140)
-        for c in range(3, 9)
+        for c in range(3, 13)
     )
+    edge_ok = all("無理論用量" in str(v) for v in calc_formulas[3::10]) and all("資料不足" in str(v) for v in calc_formulas[4::10])
+    money_ok = [ws_calc.cell(row=4, column=c).value for c in range(9, 13)] == ["範例單價", "預估成本", "實際成本", "差異金額"]
     check(
         "A3",
         len(calc_keys) == 135
         and len(set(calc_keys)) == 135
         and all(is_formula(v) for v in calc_formulas)
         and locked
+        and edge_ok
+        and money_ok
         and ws_calc.protection.sheet,
         f"rows={len(calc_keys)} unique={len(set(calc_keys))} locked={locked} protected={ws_calc.protection.sheet}",
     )
 
-    # A4: dashboard has one visible 15x9 matrix and exactly one chart.
-    matrix_headers = [ws_dash.cell(row=4, column=c).value for c in range(1, 11)]
+    # A4: dashboard has one visible 15x9 matrix plus store cost totals, and exactly one chart.
+    matrix_headers = [ws_dash.cell(row=4, column=c).value for c in range(1, 12)]
     matrix_stores = [ws_dash.cell(row=r, column=1).value for r in range(5, 20)]
     helper_hidden = all(ws_dash.column_dimensions[col].hidden for col in "LMNOPQRS")
     check(
         "A4",
         len(ws_dash._charts) == 1
         and matrix_headers[0] == "門市"
-        and matrix_headers[1:] == [f"範例食材{i}" for i in range(1, 10)]
+        and matrix_headers[1:10] == [f"範例食材{i}" for i in range(1, 10)]
+        and matrix_headers[10] == "實際成本總計（元）"
+        and all(is_formula(ws_dash.cell(row=r, column=11).value) and "SUMIF" in ws_dash.cell(row=r, column=11).value for r in range(5, 20))
         and matrix_stores == [f"門市{i:02d}" for i in range(1, 16)]
         and helper_hidden,
-        f"charts={len(ws_dash._charts)} matrix=15x9 helper_columns_hidden={helper_hidden}",
+        f"charts={len(ws_dash._charts)} matrix=15x9+cost_total helper_columns_hidden={helper_hidden}",
     )
 
     # A5: red/green conditional formatting is driven by the tolerance cell.
@@ -165,7 +171,7 @@ def main():
     # A8: paste/input areas are values; calculation/dashboard are formulas.
     paste_values = [ws_in.cell(row=r, column=c).value for r in range(6, 21) for c in range(2, 5)]
     paste_values += [ws_in.cell(row=r, column=c).value for r in range(24, 159) for c in range(3, 7)]
-    recipe_values = [ws_recipe.cell(row=r, column=c).value for r in range(8, 11) for c in range(2, 11)]
+    recipe_values = [ws_recipe.cell(row=r, column=c).value for r in range(8, 12) for c in range(2, 11)]
     check(
         "A8",
         all(isinstance(v, (int, float)) for v in paste_values)
@@ -174,7 +180,7 @@ def main():
         f"paste_numeric_cells={len(paste_values)} recipe_numeric_cells={len(recipe_values)}",
     )
 
-    # A9: de-identified sample only; no currency/supplier/client identifiers.
+    # A9: de-identified sample only; sample prices are fictional, no supplier/client identifiers.
     all_text = []
     for ws in wb_formula.worksheets:
         for row in ws.iter_rows():
@@ -186,7 +192,7 @@ def main():
     sample_labels = all(f"範例食材{i}" in joined for i in range(1, 10))
     check(
         "A9",
-        sample_labels and not any(word in joined for word in forbidden) and "$" not in joined,
+        sample_labels and "範例單價" in joined and not any(word in joined for word in forbidden),
         f"sample_labels={sample_labels} forbidden_found={[w for w in forbidden if w in joined]}",
     )
 
