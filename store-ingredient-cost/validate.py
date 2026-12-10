@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the synthetic 15-store ingredient-cost workbook (SPEC v0.6.0, A1-A10)."""
+"""Validate the synthetic 15-store ingredient-cost workbook (SPEC v0.6.1, A1-A10)."""
 from pathlib import Path
 import sys, zipfile
 from openpyxl import load_workbook

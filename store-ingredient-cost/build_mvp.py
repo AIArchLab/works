@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build synthetic 15-store ingredient-cost workbook (SPEC v0.6.0).
+"""Build synthetic 15-store ingredient-cost workbook (SPEC v0.6.1).
 
 Assumed method only: monthly, NT$ ex-tax, ingredients only, no transfers.
 01 keyed inputs + 02 recipe -> 03 calculation -> 04 dashboard / 05 summary.
@@ -138,7 +138,7 @@ def demo_rows():
 def build():
     wb = Workbook()
     wb.properties.title = "15間門市食材成本 MVP"; wb.properties.creator = "AIArchLab"
-    wb.properties.description = "Synthetic formula-driven Excel sample (SPEC v0.6.0); assumed method only."
+    wb.properties.description = "Synthetic formula-driven Excel sample (SPEC v0.6.1); assumed method only."
     ws_in = wb.active; ws_in.title = "01_貼資料"
     ws_rec = wb.create_sheet("02_配方"); ws_calc = wb.create_sheet("03_計算")
     ws_dash = wb.create_sheet("04_儀表板"); ws_store = wb.create_sheet("05_門市成本")

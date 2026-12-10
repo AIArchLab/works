@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
 """Scenario tests: mutate workbook copies, recalculate with LibreOffice, assert values."""
 from pathlib import Path
-import random, shutil, subprocess, sys, tempfile
+import random, tempfile
 from openpyxl import load_workbook
+
+from recalc_xlsx import recalculate
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "store-ingredient-cost.xlsx"
-RECALC = Path("/opt/muse/assets/artifacts/scripts/recalc_xlsx.py")
 PERIOD = "2026-11"
 FAILURES = []
+CHECKS = 0
 
 def check(name, cond, detail=""):
+    global CHECKS
+    CHECKS += 1
     print(f"{'PASS' if cond else 'FAIL'} {name} {detail}")
     if not cond: FAILURES.append(name)
 
@@ -20,10 +24,7 @@ def approx(a, b, tol=1e-6):
 def recalc(wb, tmp, name):
     path = Path(tmp) / f"{name}.xlsx"
     wb.save(path)
-    out = subprocess.run([sys.executable, str(RECALC), str(path)],
-                         capture_output=True, text=True, timeout=180)
-    if out.returncode != 0:
-        raise RuntimeError(f"recalc failed {name}: {out.stdout} {out.stderr}")
+    recalculate(path)
     return load_workbook(path, data_only=True)
 
 def find(ws, rows, criteria):
@@ -254,12 +255,12 @@ def scenario_shuffle_duplicate(tmp):
           f"{store}/{ing} before={before} after=({calc.cell(row=r,column=8).value},{calc.cell(row=r,column=11).value})")
 
 def main():
-    if not SRC.exists() or not RECALC.exists():
-        print(f"FAIL missing workbook or recalc script: {SRC} {RECALC}"); return 1
+    if not SRC.exists():
+        print(f"FAIL missing workbook: {SRC}"); return 1
     with tempfile.TemporaryDirectory() as tmp:
         scenario_acceptance(tmp); scenario_edges(tmp); scenario_missing(tmp)
         scenario_thresholds(tmp); scenario_chain(tmp); scenario_shuffle_duplicate(tmp)
-    print(f"RESULT {'PASS' if not FAILURES else 'FAIL'} failures={FAILURES}")
+    print(f"RESULT {'PASS' if not FAILURES else 'FAIL'} {CHECKS-len(FAILURES)}/{CHECKS} failures={FAILURES}")
     return 0 if not FAILURES else 1
 
 if __name__ == "__main__":

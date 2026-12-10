@@ -33,7 +33,7 @@ To rebuild and validate:
 
 ```bash
 python3 build_mvp.py
-python3 /opt/muse/assets/artifacts/scripts/recalc_xlsx.py store-ingredient-cost.xlsx
+python3 recalc_xlsx.py store-ingredient-cost.xlsx
 python3 validate.py
 python3 test_scenarios.py
 ```
@@ -41,10 +41,11 @@ python3 test_scenarios.py
 ## Contents
 
 - `store-ingredient-cost.xlsx` — live Excel sample workbook
-- `SPEC.md` — SPEC v0.6.0 and acceptance criteria A1-A10
+- `SPEC.md` — SPEC v0.6.1 and acceptance criteria A1-A10
 - `build_mvp.py` — reproducible workbook generator
 - `validate.py` — A1-A10 acceptance validator
-- `test_scenarios.py` — mutated-copy scenario tests recalculated with LibreOffice
+- `test_scenarios.py` — 31 mutated-copy scenario checks
+- `recalc_xlsx.py` — local LibreOffice recalculation helper used by the scenario tests (requires soffice/libreoffice on PATH)
 - `requirements.txt` — Python dependency for generation and validation
 - `manifest.json` — work metadata
 

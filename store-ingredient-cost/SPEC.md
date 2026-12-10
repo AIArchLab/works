@@ -1,4 +1,4 @@
-# SPEC v0.6.0
+# SPEC v0.6.1
 
 ## Purpose and assumptions
 
@@ -52,4 +52,4 @@ Validate numeric values, unique keys, and units before arithmetic. Blank and for
 - A9 Synthetic/de-identified sample only; no client, supplier, platform, or case identifiers.
 - A10 Excel itself is the live dashboard; chart uses theoretical/actual cost with `#N/A` gaps for incomplete totals, and the demo store summary is complete 15/15.
 
-Scenario tests in `test_scenarios.py` cover the worked weighted-average example, zero/blank/explicit-zero edges, missing price/revenue/ingredient completeness, threshold signs and boundaries, summed chain rate, shuffled paste order, and duplicate purchase-detail exclusion.
+The 31 scenario checks in `test_scenarios.py` cover the worked weighted-average example, zero/blank/explicit-zero edges, missing price/revenue/ingredient completeness, threshold signs and boundaries, summed chain rate, shuffled paste order, and duplicate purchase-detail exclusion.
