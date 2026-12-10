@@ -1,0 +1,24 @@
+{
+    "deidentification_checklist": {
+        "all_claims_sourced_or_marked_source_missing": true,
+        "no_budgets_or_prices": true,
+        "no_client_names": true,
+        "no_platform_names_in_case_content": true,
+        "no_private_strategy_layer": true,
+        "principal_referred_only_as_founder": true
+    },
+    "id": "0014",
+    "language": "en",
+    "license": "MIT",
+    "published": "2026-12-10",
+    "slug": "store-ingredient-cost",
+    "status": "sample",
+    "tags": [
+        "excel",
+        "dashboard",
+        "operations",
+        "variance-analysis",
+        "inventory"
+    ],
+    "title": "store-ingredient-cost: live Excel dashboard for store-by-ingredient usage variance"
+}
