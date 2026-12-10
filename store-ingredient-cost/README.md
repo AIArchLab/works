@@ -19,7 +19,7 @@ Open `store-ingredient-cost.xlsx`.
 1. Paste sales and inventory values into the yellow cells on `01_貼資料`.
 2. Adjust standard usage or tolerance on `02_配方` when needed.
 3. Read the locked 135-row calculation on `03_計算`.
-4. Use `04_儀表板`: red means above tolerance, green means within tolerance. Select a question in the Q&A area to get a formula-driven answer.
+4. Use `04_儀表板`: red means above tolerance, green means within tolerance. Select a question in the Q&A area to get a formula-driven answer. The Q&A is formula-driven inside Excel; it is not a model, does not connect online, and is not generative AI.
 
 To rebuild and validate the workbook:
 
@@ -31,7 +31,7 @@ python3 validate.py
 ## Contents
 
 - `store-ingredient-cost.xlsx` — the live Excel dashboard MVP
-- `SPEC.md` — SPEC v0.4.0 and acceptance criteria A1-A10
+- `SPEC.md` — SPEC v0.4.1 and acceptance criteria A1-A10
 - `build_mvp.py` — reproducible workbook generator
 - `validate.py` — A1-A10 acceptance validator
 - `requirements.txt` — Python dependency for generation and validation

@@ -126,24 +126,40 @@ def main():
         story,
     )
 
-    # A7: Q&A dropdown exists and the default answer is live/correct.
+    # A7: four Q&A choices exist; B41 is a live formula keyed to B40.
     validations = list(ws_dash.data_validations.dataValidation)
+    questions = [
+        "門市03有什麼問題？",
+        "哪一間門市異常最多？",
+        "哪一種食材異常最多？",
+        "整體有幾項高於誤差？",
+    ]
     qa_ok = any(
-        dv.type == "list" and "門市03有什麼問題？" in str(dv.formula1)
+        dv.type == "list" and all(q in str(dv.formula1) for q in questions)
         for dv in validations
     )
+    answer_formula = ws_dash["B41"].value or ""
     answer = val_dash["B41"].value or ""
     check(
         "A7",
         qa_ok
+        and ws_dash["A39"].value == "問答（選問題，直接答）"
+        and "公式驅動" in str(ws_dash["A43"].value)
+        and "不是模型" in str(ws_dash["A43"].value)
+        and "不是連網" in str(ws_dash["A43"].value)
+        and "不是生成式 AI" in str(ws_dash["A43"].value)
         and ws_dash["B40"].value == "門市03有什麼問題？"
+        and is_formula(answer_formula)
+        and "$B$40" in answer_formula
+        and all(q in answer_formula for q in questions[:3])
+        and "COUNTIF" in answer_formula
         and "門市03" in answer
         and "範例食材1" in answer
         and "+18%" in answer
         and "份量" in answer
         and "報廢" in answer
         and "盤點" in answer,
-        f"question={ws_dash['B40'].value}; answer={answer}",
+        f"questions={len(questions)}; question={ws_dash['B40'].value}; answer={answer}",
     )
 
     # A8: paste/input areas are values; calculation/dashboard are formulas.

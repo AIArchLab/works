@@ -1,4 +1,4 @@
-# SPEC v0.4.0
+# SPEC v0.4.1
 
 ## Core principle
 
@@ -19,7 +19,7 @@ Data stays separate. Interpretation comes together. The workbook has four sheets
 
 - Top: one store-by-ingredient table. Red means above tolerance; green means within tolerance.
 - Below: one chart only, estimated vs actual usage as a bar chart.
-- Below: Q&A. Select a question and get a direct answer.
+- Below: Q&A. Select a question and get a direct answer. The Q&A is formula-driven inside Excel; it is not a model, does not connect online, and is not generative AI.
 - Stores belong in the table. The chart is a picture of the table, not a store chart.
 
 The grain is store by ingredient: 135 rows. It is not one cost per store and not one cost per ingredient.

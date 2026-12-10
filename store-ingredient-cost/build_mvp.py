@@ -510,10 +510,10 @@ def build():
     chart.series[1].graphicalProperties.solidFill = "F59E0B"
     ws_dash.add_chart(chart, "A23")
 
-    # AI Q&A: in this Excel MVP the answer is formula-driven from 03_計算,
+    # Q&A: in this Excel MVP the answer is formula-driven from 03_計算,
     # so changing inputs changes the answer without an external service.
     ws_dash.merge_cells("A39:J39")
-    ws_dash["A39"] = "AI問答（選問題，直接答）"
+    ws_dash["A39"] = "問答（選問題，直接答）"
     ws_dash["A39"].font = SECTION_FONT
     ws_dash["A39"].fill = SECTION_FILL
     ws_dash["A40"] = "選擇問題"
@@ -534,9 +534,9 @@ def build():
     ]
     dv = DataValidation(type="list", formula1='"' + ",".join(questions) + '"', allow_blank=False)
     dv.error = "請從清單選擇問題。"
-    dv.errorTitle = "AI問答"
+    dv.errorTitle = "問答"
     dv.prompt = "選一個問題，回答會依03_計算即時更新。"
-    dv.promptTitle = "AI問答"
+    dv.promptTitle = "問答"
     dv.showDropDown = False
     dv.showErrorMessage = True
     ws_dash.add_data_validation(dv)
@@ -563,6 +563,10 @@ def build():
     )
     ws_dash["B41"].font = Font(name="Microsoft JhengHei", size=12, color=DARK)
     ws_dash["B41"].alignment = Alignment(wrap_text=True, vertical="top")
+    ws_dash.merge_cells("A43:J43")
+    ws_dash["A43"] = "註：問答由 Excel 公式驅動，不是模型、不是連網、不是生成式 AI。"
+    ws_dash["A43"].font = Font(name="Microsoft JhengHei", size=9, italic=True, color="64748B")
+    ws_dash["A43"].alignment = Alignment(vertical="center")
     ws_dash["B41"].border = BORDER
     for row in (41, 42):
         ws_dash.row_dimensions[row].height = 20
